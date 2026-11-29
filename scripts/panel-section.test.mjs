@@ -101,10 +101,11 @@ test('panel surfaces use the active profile and share one border with their cont
   const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
   const profile = validateSharedUiProfile(read('../site/tokens/shared-ui-profile.json'))
   const surface = profile.tokens.find(token => token.key === 'surface.panel.background')
-  surface.value = surface.value.replace('--kg-panel-bg', '--kg-border')
+  surface.value = surface.value.replace('--agentic-theme-panel-bg', '--kg-panel-bg')
   assert.throws(() => validateSharedUiProfile(JSON.stringify(profile)), /Invalid shared UI profile/)
 
   const controls = read('../site/vendor/shared-ui-profile.css')
+  for (const [, name] of controls.matchAll(/var\(\s*(--[\w-]+)/gu)) assert.match(name, /^--agentic-/u)
   assert.ok(read('../site/floating-panel.css').includes('--agentic-panel-control-border: var(--agentic-panel-border)'))
   assert.ok(controls.includes('border: var(--agentic-panel-control-border, var(--agentic-control-border))'))
   for (const [path, selector] of [
