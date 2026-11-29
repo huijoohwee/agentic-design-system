@@ -12,6 +12,10 @@ export interface AnnotationTargetAuditOptions {
   minTargets?: number
   /** Scroll each target into view before testing its geometry and pointer hit target. */
   scrollIntoView?: boolean
+  /** Exact surface names that must be present and own at least one pointer hit. */
+  requiredTargets?: readonly string[]
+  /** Require a shadow-root stylesheet to apply under the live document CSP. */
+  checkOverlayStylesheet?: boolean
 }
 
 export interface AnnotationTargetAuditRow {

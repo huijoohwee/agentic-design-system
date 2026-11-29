@@ -33,7 +33,9 @@ try {
     await trigger.waitFor({ state: 'visible' });
     await page.evaluate(async () => {
       const { assertAnnotationTargets } = await import('./annotation-targets.js');
-      assertAnnotationTargets(document.querySelector('[data-selection-target="floating-panel-preview-trigger"]'));
+      assertAnnotationTargets(document.querySelector('[data-selection-target="floating-panel-preview-trigger"]'), {
+        requiredTargets: ['floating-panel-preview-trigger'], checkOverlayStylesheet: true,
+      });
     });
     const triggerBox = await trigger.boundingBox();
     if (profile.hasTouch) {
@@ -46,7 +48,9 @@ try {
     await dialog.waitFor({ state: 'visible' });
     const report = await page.evaluate(async () => {
       const { assertAnnotationTargets } = await import('./annotation-targets.js');
-      return assertAnnotationTargets(document.querySelector('[data-selection-target="floating-panel-preview-dialog"]'));
+      return assertAnnotationTargets(document.querySelector('[data-selection-target="floating-panel-preview-dialog"]'), {
+        requiredTargets: ['floating-panel-preview-dialog'], checkOverlayStylesheet: true,
+      });
     });
     assert.equal(report.targets[0].name, 'floating-panel-preview-dialog');
     const bounds = await dialog.boundingBox();
@@ -55,6 +59,17 @@ try {
       device + ' FloatingPanel outside browser viewport ' + JSON.stringify(bounds));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, device + ' horizontal overflow');
     assert.deepEqual(pageErrors, []);
+    await assert.rejects(page.evaluate(async () => {
+      const { assertAnnotationTargets } = await import('./annotation-targets.js');
+      return assertAnnotationTargets({ requiredTargets: ['missing-product-surface'] });
+    }), /required-target-missing/u);
+    const blocked = await context.newPage();
+    await blocked.setContent(`<meta http-equiv="Content-Security-Policy" content="style-src 'none'">
+      <button data-selection-target="fixture">Fixture</button>`);
+    const { assertAnnotationTargets } = await import('agentic-design-system/annotation-targets');
+    await assert.rejects(blocked.evaluate(assertAnnotationTargets, {
+      requiredTargets: ['fixture'], checkOverlayStylesheet: true,
+    }), /overlay-stylesheet-blocked/u);
     process.stdout.write(`${device} rendered annotation targets passed: ${report.targetCount}\n`);
     await context.close();
   }

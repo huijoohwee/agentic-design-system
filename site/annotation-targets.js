@@ -16,8 +16,13 @@ export function assertAnnotationTargets(rootOrOptions = globalThis.document, opt
   const auditSchema = 'agentic-design-system/annotation-target-audit/v1';
   const hasRoot = typeof rootOrOptions?.querySelectorAll === 'function';
   const root = hasRoot ? rootOrOptions : globalThis.document;
-  const { minTargets = 1, scrollIntoView = false } = hasRoot ? options : rootOrOptions ?? {};
+  const { minTargets = 1, scrollIntoView = false, requiredTargets = [], checkOverlayStylesheet = false } = hasRoot ? options : rootOrOptions ?? {};
   if (!Number.isSafeInteger(minTargets) || minTargets < 0) throw new TypeError('Minimum annotation target count must be non-negative');
+  if (!Array.isArray(requiredTargets) || new Set(requiredTargets).size !== requiredTargets.length
+    || requiredTargets.some(name => typeof name !== 'string' || !/^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/u.test(name))) {
+    throw new TypeError('Expected unique, valid required annotation target names');
+  }
+  if (typeof checkOverlayStylesheet !== 'boolean') throw new TypeError('Expected a boolean overlay stylesheet check');
   const visibleText = node => {
     if (node.nodeType === 3) return node.nodeValue ?? node.textContent ?? '';
     if (node.nodeType !== 1 || node.hidden || node.inert || node.getAttribute('aria-hidden') === 'true') return '';
@@ -33,7 +38,7 @@ export function assertAnnotationTargets(rootOrOptions = globalThis.document, opt
     names.set(name, (names.get(name) ?? 0) + 1);
     return { name, element };
   });
-  const issues = [];
+  const issues = requiredTargets.filter(name => !names.has(name)).map(name => name + ':required-target-missing');
   const rows = targets.map(({ name, element }) => {
     const tag = element?.tagName?.toLowerCase() ?? '';
     const role = element?.getAttribute?.('role')?.trim().toLowerCase() ?? '';
@@ -92,7 +97,7 @@ export function assertAnnotationTargets(rootOrOptions = globalThis.document, opt
     const hitTestable = visible && visiblePoints.length > 0 && typeof doc?.elementFromPoint === 'function'
       && visiblePoints.some(([x, y]) => {
         const hit = doc.elementFromPoint(x, y);
-        return hit === element || element.contains(hit);
+        return requiredTargets.includes(name) ? hit?.closest(selector) === element : hit === element || element.contains(hit);
       });
     if (visible && visiblePoints.length > 0 && typeof doc?.elementFromPoint !== 'function') itemIssues.push('hit-test-unavailable');
     if (visible && visiblePoints.length === 0) itemIssues.push('outside-viewport');
@@ -100,6 +105,22 @@ export function assertAnnotationTargets(rootOrOptions = globalThis.document, opt
     return { name, tag, accessibleName, ok: itemIssues.length === 0, issues: itemIssues };
   });
   for (const row of rows) issues.push(...row.issues.map(issue => `${row.name || '(unnamed)'}:${issue}`));
+  if (checkOverlayStylesheet) {
+    const doc = root.ownerDocument ?? root;
+    const host = doc.createElement('div');
+    host.hidden = true;
+    const shadow = host.attachShadow({ mode: 'open' });
+    const stylesheet = doc.createElement('style');
+    const probe = doc.createElement('span');
+    stylesheet.textContent = 'span { color: rgb(1, 2, 3) }';
+    shadow.append(stylesheet, probe);
+    doc.body.append(host);
+    try {
+      if (doc.defaultView.getComputedStyle(probe).color !== 'rgb(1, 2, 3)') issues.push('overlay-stylesheet-blocked');
+    } finally {
+      host.remove();
+    }
+  }
   const report = { schema: auditSchema, targetCount: rows.length,
     ok: issues.length === 0, targets: rows, issues };
   if (report.targetCount < minTargets) throw new Error(`Expected at least ${minTargets} annotation target(s); found ${report.targetCount}`);
