@@ -1,3 +1,4 @@
+import { previewRevisionHeaders } from 'agentic-os/dev-release';
 import { createLayoutService } from './dashboard-layout-service.mjs';
 import { homedir } from 'node:os';
 import { constants } from "node:fs";
@@ -8,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { prepareLocalDevHtml } from "./dev-csp.mjs";
 
+const revisionHeaders = previewRevisionHeaders(fileURLToPath(new URL('..', import.meta.url)));
 const site = resolve(fileURLToPath(new URL("../site", import.meta.url)));
 const host = "127.0.0.1";
 const requestedHost = process.env.HOST;
@@ -76,6 +78,7 @@ const server = createServer(async (request, response) => {
       return;
     }
     const headers = {
+      ...revisionHeaders,
       "Content-Length": body.byteLength,
       "Content-Type": types.get(extname(relativePath)) ?? "application/octet-stream",
       "Cache-Control": "no-store",
