@@ -3,7 +3,6 @@ import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import graphProfile from "../site/tokens/graph-profile.json" with { type: "json" };
 import { dashboardLayoutCss } from "./dashboard-layout-css.mjs";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -14,7 +13,7 @@ const TOKEN_KEY = /^[a-z][a-z0-9.-]{0,95}$/u;
 const CSS_VAR = /^--agentic-[a-z0-9-]{1,64}$/u;
 const DIMENSION = /^(?:0|[0-9]+(?:\.[0-9]+)?)(?:px|rem|em)$/u;
 const RESPONSIVE_DIMENSION = /^(?:0|[0-9]+(?:\.[0-9]+)?)(?:px|rem|em|vw|vh|dvh|%)$/u;
-const BORDER = /^(?:1px solid var\(--agentic-base-border, var\(--commerce-control-border, var\(--kg-border, ButtonBorder\)\)\)|1px solid var\(--agentic-panel-border-color\))$/u;
+const BORDER = /^(?:1px solid var\(--agentic-base-border, var\(--agentic-theme-control-border, var\(--agentic-theme-border, ButtonBorder\)\)\)|1px solid var\(--agentic-panel-border-color\))$/u;
 const TOOLBAR_SHADOW = /^0 1px 2px rgb\(0 0 0 \/ \.04\)$/u;
 // Closed inventory: CSS values are validated before projection.
 const channel = String.raw`(?:0|[1-9][0-9]{0,2})(?:\.[0-9]+)?`;
@@ -22,9 +21,9 @@ const oklch = String.raw`oklch\(${channel}% ${channel} ${channel}(?: / 0\.[0-9]+
 const color = String.raw`(?:${oklch}|#[a-f0-9]{6}|rgb\(${channel} ${channel} ${channel}(?: / 0\.[0-9]+)?\))`;
 const THEMED_COLOR = new RegExp(String.raw`^light-dark\(${color}, ${color}\)$`, "iu");
 const panelThemeRoles = new Map([
-  ["surface.panel.background", "--kg-panel-bg"],
-  ["surface.panel.foreground", "--kg-text-primary"],
-  ["surface.panel.border-color", "--kg-border"],
+  ["surface.panel.background", "--agentic-theme-panel-bg"],
+  ["surface.panel.foreground", "--agentic-theme-text-primary"],
+  ["surface.panel.border-color", "--agentic-theme-border"],
 ]);
 
 function validThemedColor(key, value) {
@@ -240,7 +239,7 @@ export function validateSharedUiProfile(source) {
   const profile = JSON.parse(source);
   exactKeys(profile, ["schema", "id", "version", "status", "scope", "tokens"], "root");
   if (profile.schema !== "agentic-design-system/shared-ui-profile/v1" || profile.id !== "shared-ui"
-    || profile.version !== "0.14.0" || profile.status !== "candidate") fail("identity");
+    || profile.version !== "0.15.0" || profile.status !== "candidate") fail("identity");
   exactKeys(profile.scope, ["repository", "surfaces"], "scope");
   if (profile.scope.repository !== "github.com/huijoohwee/agentic-design-system"
     || JSON.stringify(profile.scope.surfaces) !== JSON.stringify(["shared-interface"])) fail("scope");
@@ -274,14 +273,6 @@ export function renderTypographyCss(profile) {
     const { cssVar, value } = profile.tokens.find(token => token.key === 'typography.' + key);
     return `var(${cssVar}, ${value})`;
   };
-  // Workbook and edge shells can load this projection without loading the Graph theme.
-  const compact = key => {
-    const { cssVar, values } = graphProfile.tokens.find(token => token.key === key);
-    if (!DIMENSION.test(values.light) || !Object.values(values).every(value => value === values.light)) {
-      fail('standalone typography needs a common dimension for ' + key);
-    }
-    return `var(${cssVar}, ${values.light})`;
-  };
   const label = ':where(dt), .agentic-fact-label';
   const data = '[data-agentic-typography] :where(dd, code, pre, samp, kbd, time)';
   return `:where([data-agentic-typography]) {
@@ -295,7 +286,7 @@ ${label} {
 }
 ${label}, .agentic-text-detail, .agentic-mono-detail, ${data},
 .agentic-dashboard-eyebrow, .agentic-dashboard-description, .agentic-dashboard-detail {
-  font-size: ${compact('text-xs')}; line-height: ${compact('text-xs-line')};
+  font-size: var(--agentic-theme-text-xs, 0.75rem); line-height: var(--agentic-theme-text-xs-line, 1rem);
 }
 `;
 }
@@ -321,7 +312,7 @@ ${declarations.join("\n")}
   scrollbar-width: none; border: var(--agentic-panel-control-border, var(--agentic-control-border));
   border-radius: var(--agentic-control-radius); background: var(--agentic-panel-background);
   color: var(--agentic-panel-foreground);
-  font: 500 var(--kg-text-xs, .75rem)/var(--kg-text-xs-line, 1rem) var(--agentic-font-sans);
+  font: 500 var(--agentic-theme-text-xs, .75rem)/var(--agentic-theme-text-xs-line, 1rem) var(--agentic-font-sans);
 }
 .agentic-toggle-group > button {
   display: inline-flex; flex: none; align-items: center; justify-content: center; gap: var(--agentic-control-padding-block);
@@ -397,7 +388,7 @@ ${annotationTarget} {
 .agentic-ktv-value > * { min-inline-size: 0; max-inline-size: 100%; }
 .agentic-icon { display: block; flex: 0 0 auto; inline-size: var(--agentic-icon-size-default); block-size: var(--agentic-icon-size-default); stroke-width: var(--agentic-icon-stroke-width); }
 .agentic-icon-compact { inline-size: var(--agentic-icon-size-compact); block-size: var(--agentic-icon-size-compact); }
-.agentic-icon-color { color: var(--agentic-base-muted, var(--kg-text-secondary, CanvasText)); }
+.agentic-icon-color { color: var(--agentic-base-muted, var(--agentic-theme-text-secondary, CanvasText)); }
 .agentic-icon-hover:is(:hover, :focus-visible) { background: var(--agentic-control-hover-background); }
 .agentic-icon-padding { padding: var(--agentic-control-padding-block); }
 .agentic-icon-pill, .agentic-icon-badge { display: inline-flex; align-items: center; justify-content: center; gap: var(--agentic-control-padding-block); min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box; min-block-size: var(--agentic-control-height); padding: 0 var(--agentic-control-padding-inline); border: var(--agentic-panel-control-border, var(--agentic-control-border)); border-radius: var(--agentic-control-radius); white-space: nowrap; }
@@ -434,21 +425,21 @@ textarea.agentic-form-control, .agentic-form-controls :where(textarea) {
   opacity: .5; cursor: not-allowed;
 }
 select:not([multiple]):not([size]:not([size="1"])) {
-  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground, var(--kg-text-primary, CanvasText)));
-  background-color: var(--agentic-base-surface, var(--agentic-panel-background, var(--kg-panel-bg, Canvas)));
+  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground, var(--agentic-theme-text-primary, CanvasText)));
+  background-color: var(--agentic-base-surface, var(--agentic-panel-background, var(--agentic-theme-panel-bg, Canvas)));
   color-scheme: inherit;
 }
 select:not([multiple]):not([size]:not([size="1"])) option {
-  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground, var(--kg-text-primary, CanvasText)));
-  background-color: var(--agentic-base-surface, var(--agentic-panel-background, var(--kg-panel-bg, Canvas)));
+  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground, var(--agentic-theme-text-primary, CanvasText)));
+  background-color: var(--agentic-base-surface, var(--agentic-panel-background, var(--agentic-theme-panel-bg, Canvas)));
 }
 .agentic-menu {
   box-sizing: border-box; margin: 0; padding: var(--agentic-menu-padding); list-style: none;
   display: flex; flex-direction: column; gap: var(--agentic-menu-gap); min-inline-size: 0;
-  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground, var(--kg-text-primary, CanvasText)));
-  background: var(--agentic-base-surface, var(--kg-panel-bg, Canvas));
+  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground, var(--agentic-theme-text-primary, CanvasText)));
+  background: var(--agentic-base-surface, var(--agentic-theme-panel-bg, Canvas));
   border: var(--agentic-panel-control-border, var(--agentic-control-border));
-  border-radius: var(--agentic-control-radius); box-shadow: var(--agentic-base-shadow-overlay, var(--kg-shadow-overlay, 0 8px 24px rgb(0 0 0 / .12)));
+  border-radius: var(--agentic-control-radius); box-shadow: var(--agentic-base-shadow-overlay, var(--agentic-theme-shadow-overlay, 0 8px 24px rgb(0 0 0 / .12)));
   font: var(--agentic-font-size-body)/var(--agentic-line-height-body) var(--agentic-font-sans);
   max-block-size: calc(100dvh - var(--agentic-menu-edge-gap) - var(--agentic-menu-edge-gap));
   overflow: auto; overscroll-behavior: contain;
@@ -461,13 +452,13 @@ select:not([multiple]):not([size]:not([size="1"])) option {
 }
 .agentic-menu-option:is(:hover, :focus-visible) { background: var(--agentic-control-hover-background); }
 .agentic-menu-option:is([aria-checked="true"], [aria-selected="true"], [data-selected="true"], .agentic-menu-selected) {
-  color: var(--agentic-base-accent, var(--kg-accent, LinkText)); background: var(--agentic-base-selected, var(--kg-accent-soft-bg, color-mix(in srgb, Highlight 12%, Canvas)));
-  border-color: var(--agentic-base-focus, var(--kg-accent, Highlight));
+  color: var(--agentic-base-accent, var(--agentic-theme-accent, LinkText)); background: var(--agentic-base-selected, var(--agentic-theme-accent-soft-bg, color-mix(in srgb, Highlight 12%, Canvas)));
+  border-color: var(--agentic-base-focus, var(--agentic-theme-accent, Highlight));
 }
 .agentic-menu-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-inline-size: 0; }
 .agentic-menu-mark { inline-size: var(--agentic-icon-size-default); flex: 0 0 auto; text-align: center; }
 .agentic-select-source { display: none !important; }
-.agentic-select-trigger { background: var(--agentic-base-surface, var(--kg-panel-bg, Canvas)); color: var(--agentic-base-text-primary, var(--agentic-panel-foreground, var(--kg-text-primary, CanvasText))); color-scheme: inherit; display: inline-flex; align-items: center; gap: var(--agentic-control-padding-inline); inline-size: 100%; text-align: start; }
+.agentic-select-trigger { background: var(--agentic-base-surface, var(--agentic-theme-panel-bg, Canvas)); color: var(--agentic-base-text-primary, var(--agentic-panel-foreground, var(--agentic-theme-text-primary, CanvasText))); color-scheme: inherit; display: inline-flex; align-items: center; gap: var(--agentic-control-padding-inline); inline-size: 100%; text-align: start; }
 .agentic-menu-popup { position: fixed; z-index: 2147483000; }
 ${dashboardLayoutCss(profile)}
 @media (pointer: coarse), (max-width: 768px) {
