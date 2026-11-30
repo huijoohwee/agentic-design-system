@@ -321,6 +321,10 @@ ${declarations.join("\n")}
 }
 .agentic-toggle-group > button:where(:enabled:hover) { background: var(--agentic-control-hover-background); }
 ${selected} { color: var(--agentic-control-selected-foreground); background-color: var(--agentic-control-selected-background); }
+.agentic-selection-outline {
+  outline: var(--agentic-control-focus-width) solid var(--agentic-control-selected-foreground);
+  outline-offset: calc(-1 * var(--agentic-control-focus-width));
+}
 ${activeCell} { position: relative; }
 ${activeCell}::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;

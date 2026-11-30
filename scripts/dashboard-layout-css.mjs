@@ -33,11 +33,6 @@ export function dashboardLayoutCss(profile) {
   margin: 0; font: var(--agentic-font-size-body)/var(--agentic-line-height-body) var(--agentic-font-sans);
   color: var(--agentic-base-dashboard-text-secondary); overflow-wrap: anywhere;
 }
-[data-dashboard-primitive="disclosure"] {
-  min-width: 0; padding: var(--agentic-dashboard-card-gap); border: 1px solid var(--agentic-base-dashboard-border);
-  border-radius: var(--agentic-control-radius); background: var(--agentic-base-dashboard-panel-bg); color: var(--agentic-base-dashboard-text-primary);
-}
-[data-dashboard-primitive="disclosure"] > summary { cursor: pointer; font: 600 var(--agentic-font-size-body)/var(--agentic-line-height-body) var(--agentic-font-sans); }
 [data-dashboard-primitive="divider"] { width: 100%; margin: 0; border: 0; border-block-start: 1px solid var(--agentic-base-dashboard-border); }
 .agentic-dashboard-hero { height: var(--agentic-dashboard-hero-height); }
 .agentic-dashboard-observation { margin: 0; color: var(--agentic-base-dashboard-text-tertiary, var(--agentic-theme-text-tertiary, GrayText)); font-size: .75rem; }
