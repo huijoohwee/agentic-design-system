@@ -130,7 +130,8 @@
     "mcp": "node scripts/design-registry.mjs mcp"
   },
   "devDependencies": {
-    "agentic-os": "https://codeload.github.com/huijoohwee/agentic-os/tar.gz/0cbc7e41a848ec0cd9983298f9abc419a3ac0b9d",
+    "@types/react": "^18.3.12",
+    "agentic-os": "https://codeload.github.com/huijoohwee/agentic-os/tar.gz/617b777793d9b8e5d9649ad97039bc6d8ce2af80",
     "playwright": "1.62.1"
   }
 }
