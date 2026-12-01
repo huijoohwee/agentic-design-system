@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { validateSharedUiProfile } from './design-system-icon-profile.mjs'
-import { PANEL_SECTION, recoverSectionFocus, isSectionGroupCollapsed, updateSectionGroup,
+import { PANEL_SECTION, panelHeadingFontSizePx, recoverSectionFocus, isSectionGroupCollapsed, updateSectionGroup,
   installPanelSections, setPanelSectionExpanded } from '../site/panel-section.js'
 
 function fixture() {
@@ -73,6 +73,27 @@ test('focus recovery is local and invalid native contracts fail loudly', () => {
   assert.throws(() => installPanelSections({}), TypeError)
   const f = fixture(), a = f.makeSection(); a.section.querySelector = () => null
   assert.throws(() => installPanelSections(f.root), /direct summary/)
+})
+
+test('chrome headings, permalinks and chevrons share one token scale', () => {
+  const css = readFileSync(new URL('../site/panel-section.css', import.meta.url), 'utf8')
+  const root = css.match(/:root \{([^}]+)\}/)[1]
+  const fallback = name => root.match(new RegExp(`${name}:\\s*var\\([^,]+,\\s*([0-9.]+rem)\\)`))[1]
+  const px = rem => parseFloat(rem) * 16
+  const chrome = ['4xl,2.5rem', '3xl,2.25rem', '2xl,2rem', 'xl,1.75rem', 'lg,1.75rem', 'base,1.5rem']
+  chrome.forEach((pair, index) => {
+    const [sizeToken, line] = pair.split(',')
+    const level = index + 1
+    assert.equal(fallback(`--agentic-heading-${level}-size`), { '4xl': '2.25rem', '3xl': '1.875rem', '2xl': '1.5rem', xl: '1.25rem', lg: '1.125rem', base: '1rem' }[sizeToken])
+    assert.equal(fallback(`--agentic-heading-${level}-line`), line)
+    assert.equal(panelHeadingFontSizePx(level, false), px(fallback(`--agentic-heading-${level}-size`)))
+  })
+  assert.equal(root.includes('--agentic-heading-action-size: var(--agentic-control-height)'), true)
+  assert.match(css, /inline-size: var\(--agentic-heading-action-size\)/)
+  assert.match(css, /\.agentic-action-heading > bdi \{[^}]*text-overflow: ellipsis/)
+  for (let level = 1; level <= 6; level += 1) {
+    assert.match(css, new RegExp(`h${level}\\.agentic-action-heading \\{ font-size: var\\(--agentic-heading-${level}-size\\)`))
+  }
 })
 
 test('React adapts the owner contract and uses native buttons without duplicate key handlers', () => {

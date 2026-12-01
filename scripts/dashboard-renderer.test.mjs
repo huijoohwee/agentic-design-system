@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createDashboardRenderer, createNativeDashboard } from '../site/dashboard.mjs';
 
 const tree = createDashboardRenderer((tag, props, ...children) => ({ tag, props, children: children.filter(item => item != null) }));
@@ -31,6 +32,47 @@ test('Mission card content, keys and actions remain host supplied', () => {
   assert.equal(card.children[1].children[0],eventTarget);
 });
 
+test('dashboard disclosure reuses the minimized panel height and rejects local chrome', () => {
+  const css = readFileSync(new URL('../site/floating-panel.css', import.meta.url), 'utf8');
+  assert.match(css, /\.agentic-base-floating-panel\[data-agentic-base-panel-minimized="true"\] \{\s*block-size: var\(--agentic-toolbar-height\);/);
+  assert.match(css, /\.agentic-panel-surface\.agentic-panel-disclosure \{\s*padding: 0;\s*\}/);
+  assert.match(css, /\.agentic-panel-disclosure:not\(\[open\]\) \{\s*block-size: var\(--agentic-toolbar-height\); min-block-size: var\(--agentic-toolbar-height\); max-block-size: var\(--agentic-toolbar-height\);/);
+  assert.match(css, /:is\(\.agentic-base-floating-panel-inner, \.agentic-panel-disclosure\) > \.agentic-panel-body/);
+  const disclosure = tree.DashboardPrimitive({
+    kind: 'disclosure', title: 'Markdown dashboard', ariaLabel: 'Create Markdown dashboard', children: 'form', 'data-kg-dashboard': '1',
+  });
+  assert.equal(disclosure.tag, 'details');
+  assert.equal(disclosure.props.className, 'agentic-panel-surface agentic-panel-disclosure');
+  assert.equal(disclosure.props['aria-label'], 'Create Markdown dashboard');
+  assert.equal(disclosure.props['data-dashboard-primitive'], 'disclosure');
+  assert.equal(disclosure.props['data-kg-dashboard'], '1');
+  assert.equal(disclosure.props.open, undefined);
+  assert.equal(disclosure.props.id, 'markdown-dashboard');
+  assert.equal(disclosure.children[0].props.className, 'agentic-panel-header');
+  assert.equal(disclosure.children[0].children[0].tag, 'h2');
+  assert.equal(disclosure.children[0].children[0].props.className, 'agentic-panel-title');
+  assert.equal(disclosure.children[0].children[0].children[0], 'Markdown dashboard');
+  const actions = disclosure.children[0].children[1];
+  assert.equal(actions.props.className, 'agentic-heading-actions');
+  assert.equal(actions.children[0].props.className, 'agentic-heading-action');
+  assert.equal(actions.children[0].props.href, '#markdown-dashboard');
+  assert.equal(actions.children[0].props['aria-label'], 'Permalink');
+  assert.equal(actions.children[1].props.className, 'agentic-heading-action');
+  assert.equal(actions.children[1].props['data-agentic-disclosure-chevron'], '');
+  assert.match(css, /font: var\(--agentic-heading-weight, 600\)/);
+  assert.match(css, /\.agentic-panel-disclosure > summary\.agentic-panel-header > \.agentic-heading-actions \{ margin-inline-start: auto; \}/);
+  const sections = readFileSync(new URL('../site/panel-section.css', import.meta.url), 'utf8');
+  assert.match(sections, /inline-size: var\(--agentic-heading-action-size\)/);
+  assert.equal(disclosure.children[1].props.className, 'agentic-panel-body');
+  assert.equal(disclosure.children[1].children[0], 'form');
+  const opened = tree.DashboardPrimitive({ kind: 'disclosure', title: 'Rows and columns', open: true, onToggle() {} });
+  assert.equal(opened.props.open, true);
+  assert.equal(typeof opened.props.onToggle, 'function');
+  assert.throws(() => tree.DashboardPrimitive({ kind: 'disclosure', title: 'Markdown dashboard', className: 'p-3' }), /consumer visual overrides/);
+  assert.throws(() => tree.DashboardPrimitive({ kind: 'heading', children: 'Title', style: { padding: 12 } }), /consumer visual overrides/);
+  assert.throws(() => tree.DashboardPrimitive({ kind: 'disclosure' }), /requires a title/);
+});
+
 test('native adapter moves host nodes and appends literal text', () => {
   const document = { createElement(tag) { return { tag, attrs:{}, children:[],
     setAttribute(name,value){ this.attrs[name]=value; }, append(value){this.children.push(value);} }; } };
@@ -40,6 +82,12 @@ test('native adapter moves host nodes and appends literal text', () => {
   assert.equal(shell.attrs.class, 'agentic-dashboard-layout agentic-base-dashboard-layout');
   assert.equal(shell.children[0].children[0].children[0], heading);
   assert.deepEqual(heading.children,['<literal>']);
+  const disclosure = DashboardPrimitive({kind:'disclosure', title:'Markdown dashboard', ariaLabel:'Create Markdown dashboard', children:'form'});
+  assert.equal(disclosure.attrs.class, 'agentic-panel-surface agentic-panel-disclosure');
+  assert.equal(disclosure.attrs.open, undefined);
+  assert.equal(disclosure.children[0].attrs.class, 'agentic-panel-header');
+  assert.equal(disclosure.children[1].attrs.class, 'agentic-panel-body');
+  assert.equal(disclosure.children[1].children[0], 'form');
 });
 
 test('range widget preserves intervals, handles a flat series and navigates the source index', async () => {

@@ -14,7 +14,15 @@ export type CardGridProps<T> = {
   descriptionClassName?: string; accentClassNameByRole?: Partial<Record<DashboardCardAccent, string>>;
 };
 export type PrimitiveProps<T> = { kind: 'heading'; level?: 1 | 2 | 3 | 4; children: T }
-  | { kind: 'text'; children: T } | { kind: 'divider' } | { kind: 'container'; columns: 2 | 3 | 4; children: T };
+  | { kind: 'text'; children: T } | { kind: 'divider' } | { kind: 'container'; columns: 2 | 3 | 4; children: T }
+  | ({ kind: 'disclosure'; title: T; children?: T; open?: boolean; ariaLabel?: string; headingId?: string; level?: 1 | 2 | 3 | 4 | 5 | 6; onToggle?: (expanded: boolean) => void } & DataAttributes);
+export const DASHBOARD_DISCLOSURE: {
+  readonly className: 'agentic-panel-surface agentic-panel-disclosure';
+  readonly summaryClassName: 'agentic-panel-header';
+  readonly titleClassName: 'agentic-panel-title';
+  readonly bodyClassName: 'agentic-panel-body';
+  readonly chevronAttribute: 'data-agentic-disclosure-chevron';
+};
 type DashboardRenderer<T, R> = {
   DashboardCanvasLayout(props: LayoutProps<T>): R;
   DashboardCardGrid(props: CardGridProps<T>): R;
