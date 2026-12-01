@@ -31,13 +31,15 @@ export type FloatingPanelShellProps = Omit<CanonicalFloatingPanelShellProps, 'ro
   rootStyle?: RootGeometry
   panelStyle?: PanelGeometry
   theme?: 'system' | 'light' | 'dark'
+  onHeaderClick?: React.MouseEventHandler<HTMLElement>
+  onHeaderDoubleClick?: React.MouseEventHandler<HTMLElement>
 }
 
 /** One Design System shell for MainPanel, FloatingPanel, and BottomPanel content. */
 export const FloatingPanelShell = React.forwardRef<HTMLElement, FloatingPanelShellProps>(function FloatingPanelShell({
   panelKind = 'floating', rootPlacement = 'flow', rootStyle, panelStyle, theme = 'inherit', ariaLabel = 'Floating panel', minimized = false,
   pinned = true, rowHeight, fieldLine, onHeaderPointerDown, onPointerDownCapture, onFocusCapture,
-  panelLayer, selectionTarget, selected = false, dataAttributes, header, children,
+  onHeaderClick, onHeaderDoubleClick, panelLayer, selectionTarget, selected = false, dataAttributes, header, children,
 }, ref) {
   assertProductDataAttributes(dataAttributes)
   const kindClasses = panelKind === 'main'
@@ -52,15 +54,14 @@ export const FloatingPanelShell = React.forwardRef<HTMLElement, FloatingPanelShe
   return <section className="agentic-base-floating-panel-root" style={{ ...rootStyle, colorScheme: theme === 'system' ? 'light dark' : theme }}
     data-agentic-floating-panel-placement={rootPlacement === 'flow' ? undefined : rootPlacement}
     data-agentic-base-panel-layer={panelLayer} onPointerDownCapture={onPointerDownCapture} onFocusCapture={onFocusCapture}>
-    <aside {...dataAttributes} ref={ref} className={panelClasses} style={panelStyle}
+    <aside {...dataAttributes} ref={ref} className={panelClasses} style={panelStyle} aria-label={ariaLabel}
       data-agentic-base-floating-panel="true" data-agentic-base-panel-minimized={minimized ? 'true' : undefined}
       data-agentic-base-panel-kind={panelKind}
       data-selection-target={selectionTarget}
       data-agentic-base-row-height={rowHeight} data-agentic-base-field-line={fieldLine}>
-      <section className={['agentic-base-floating-panel-inner', minimized ? '' : 'agentic-base-floating-panel-expanded'].filter(Boolean).join(' ')}
-        aria-label={ariaLabel}>
+      <section className={['agentic-base-floating-panel-inner', minimized ? '' : 'agentic-base-floating-panel-expanded'].filter(Boolean).join(' ')}>
         <header className={['agentic-panel-header', 'agentic-base-floating-panel-header', !pinned ? 'agentic-base-floating-panel-draggable' : ''].filter(Boolean).join(' ')}
-          onPointerDown={onHeaderPointerDown}>{header}</header>
+          onClick={onHeaderClick} onDoubleClick={onHeaderDoubleClick} onPointerDown={onHeaderPointerDown}>{header}</header>
         {minimized ? null : <div className="agentic-panel-body">{children}</div>}
       </section>
     </aside>
