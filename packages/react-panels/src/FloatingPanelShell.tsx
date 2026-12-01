@@ -4,6 +4,25 @@ import '../../../site/vendor/shared-ui-profile.css'
 import '../../../site/toolbar.css'
 import '../../../site/floating-panel.css'
 
+const RESERVED_DATA_ATTRIBUTES = new Set([
+  'data-agentic-floating-panel-placement',
+  'data-agentic-base-panel-layer',
+  'data-agentic-base-floating-panel',
+  'data-agentic-base-panel-minimized',
+  'data-agentic-base-panel-kind',
+  'data-agentic-base-row-height',
+  'data-agentic-base-field-line',
+  'data-selection-target',
+])
+
+function assertProductDataAttributes(attributes: Readonly<Record<string, string>> | undefined): void {
+  for (const [name, value] of Object.entries(attributes ?? {})) {
+    if (!/^data-[a-z][a-z0-9-]*$/u.test(name) || RESERVED_DATA_ATTRIBUTES.has(name) || typeof value !== 'string') {
+      throw new TypeError(`Invalid or reserved panel data attribute: ${name}`)
+    }
+  }
+}
+
 type PlacementStyle = Pick<React.CSSProperties,
   | 'position' | 'inset' | 'insetBlock' | 'insetInline' | 'insetBlockStart' | 'insetInlineEnd'
   | 'top' | 'right' | 'bottom' | 'left' | 'zIndex'
@@ -18,15 +37,26 @@ export type FloatingPanelShellProps = Omit<CanonicalFloatingPanelShellProps, 'ro
 
 /** One Design System shell for MainPanel, FloatingPanel, and BottomPanel content. */
 export const FloatingPanelShell = React.forwardRef<HTMLElement, FloatingPanelShellProps>(function FloatingPanelShell({
-  rootPlacement = 'flow', rootStyle, panelStyle, theme = 'inherit', ariaLabel = 'Floating panel', minimized = false,
+  panelKind = 'floating', rootPlacement = 'flow', rootStyle, panelStyle, theme = 'inherit', ariaLabel = 'Floating panel', minimized = false,
   pinned = true, rowHeight, fieldLine, onHeaderPointerDown, onPointerDownCapture, onFocusCapture,
-  panelLayer, selectionTarget, header, children,
+  panelLayer, selectionTarget, selected = false, dataAttributes, header, children,
 }, ref) {
+  assertProductDataAttributes(dataAttributes)
+  const kindClasses = panelKind === 'main'
+    ? ['agentic-panel-main', minimized ? 'agentic-panel-main--collapsed' : 'agentic-panel-main--open']
+    : panelKind === 'bottom'
+      ? ['agentic-panel-bottom', minimized ? 'agentic-panel-bottom--collapsed' : '']
+      : []
+  const panelClasses = [
+    'agentic-base-floating-panel', 'agentic-form-controls', ...kindClasses,
+    selected ? 'agentic-selection-outline' : '',
+  ].filter(Boolean).join(' ')
   return <section className="agentic-base-floating-panel-root" style={{ ...rootStyle, colorScheme: theme === 'system' ? 'light dark' : theme }}
     data-agentic-floating-panel-placement={rootPlacement === 'flow' ? undefined : rootPlacement}
     data-agentic-base-panel-layer={panelLayer} onPointerDownCapture={onPointerDownCapture} onFocusCapture={onFocusCapture}>
-    <aside ref={ref} className="agentic-base-floating-panel agentic-form-controls" style={panelStyle}
+    <aside {...dataAttributes} ref={ref} className={panelClasses} style={panelStyle}
       data-agentic-base-floating-panel="true" data-agentic-base-panel-minimized={minimized ? 'true' : undefined}
+      data-agentic-base-panel-kind={panelKind}
       data-selection-target={selectionTarget}
       data-agentic-base-row-height={rowHeight} data-agentic-base-field-line={fieldLine}>
       <section className={['agentic-base-floating-panel-inner', minimized ? '' : 'agentic-base-floating-panel-expanded'].filter(Boolean).join(' ')}

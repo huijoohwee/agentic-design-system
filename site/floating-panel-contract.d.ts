@@ -1,6 +1,7 @@
 import type * as React from 'react'
 
 export type FloatingPanelRootPlacement = 'flow' | 'dock' | 'viewport-overlay'
+export type FloatingPanelKind = 'main' | 'floating' | 'bottom'
 
 /** Geometry only; visual properties stay owned by the central FloatingPanel stylesheet. */
 export type FloatingPanelPanelStyle = Pick<React.CSSProperties,
@@ -13,6 +14,7 @@ export type FloatingPanelPanelStyle = Pick<React.CSSProperties,
 export type FloatingPanelRootStyle = FloatingPanelPanelStyle
 
 export interface FloatingPanelShellProps {
+  panelKind?: FloatingPanelKind
   rootPlacement?: FloatingPanelRootPlacement
   /** Total viewport inset consumed by host chrome; shared placement and height use the same value. */
   viewportBlockStartOffset?: React.CSSProperties['insetBlockStart']
@@ -21,6 +23,10 @@ export interface FloatingPanelShellProps {
   ariaLabel?: string
   /** Product-owned unique name for this instance when it should be annotation-selectable. */
   selectionTarget?: string
+  /** Product state rendered with the shared selection outline. */
+  selected?: boolean
+  /** Product metadata only. Design System state and layout attributes are reserved. */
+  dataAttributes?: Readonly<Record<`data-${string}`, string>>
   minimized?: boolean
   pinned?: boolean
   rowHeight?: string
