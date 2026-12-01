@@ -1,4 +1,4 @@
-import { cloneElement, createElement, forwardRef, isValidElement, useLayoutEffect, useRef, type ReactElement, type ReactNode } from 'react'
+import { cloneElement, createElement, forwardRef, isValidElement, useLayoutEffect, useRef, type ReactElement, type ReactNode, type Ref } from 'react'
 import { createDashboardRenderer, type LayoutProps, type CardGridProps, type Card, type PrimitiveProps } from '../../../site/dashboard.mjs'
 import { mountDisclosureChevron } from '../../../site/toolbar-icons.js'
 import 'agentic-design-system/profile.css'
@@ -20,11 +20,12 @@ export const DashboardPrimitive = forwardRef<HTMLElement, PrimitiveProps<ReactNo
   })
   const rendered = renderer.DashboardPrimitive(props)
   if (!isValidElement(rendered)) return rendered
-  return cloneElement(rendered, {
+  const hostProps: { ref: Ref<HTMLElement> } = {
     ref: (node: HTMLElement | null) => {
       host.current = node
       if (typeof ref === 'function') ref(node)
       else if (ref) ref.current = node
     },
-  })
+  }
+  return cloneElement(rendered as ReactElement<{ ref?: Ref<HTMLElement> }>, hostProps)
 })

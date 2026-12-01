@@ -2,6 +2,8 @@
 declare module '*site/toolbar-icons.js' {
   export function createDesignIcon(name: string, ownerDocument?: Document): SVGSVGElement
 
+  export function mountDisclosureChevron(root: ParentNode | null | undefined): number
+
   export function updatePanelControlButton(
     button: HTMLButtonElement,
     control: string,
