@@ -23,15 +23,13 @@ function assertProductDataAttributes(attributes: Readonly<Record<string, string>
   }
 }
 
-type PlacementStyle = Pick<React.CSSProperties,
-  | 'position' | 'inset' | 'insetBlock' | 'insetInline' | 'insetBlockStart' | 'insetInlineEnd'
-  | 'top' | 'right' | 'bottom' | 'left' | 'zIndex'
->
+type RootGeometry = NonNullable<CanonicalFloatingPanelShellProps['rootStyle']>
+type PanelGeometry = NonNullable<CanonicalFloatingPanelShellProps['panelStyle']>
 
 /** Consumers may position the shared shell but cannot replace its canonical size or visuals. */
 export type FloatingPanelShellProps = Omit<CanonicalFloatingPanelShellProps, 'rootStyle' | 'panelStyle'> & {
-  rootStyle?: PlacementStyle
-  panelStyle?: PlacementStyle
+  rootStyle?: RootGeometry
+  panelStyle?: PanelGeometry
   theme?: 'system' | 'light' | 'dark'
 }
 
