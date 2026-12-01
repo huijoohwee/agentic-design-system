@@ -48,6 +48,9 @@ test('dashboard disclosure reuses the minimized panel height and rejects local c
   assert.equal(disclosure.props['data-kg-dashboard'], '1');
   assert.equal(disclosure.props.open, undefined);
   assert.equal(disclosure.props.id, 'markdown-dashboard');
+  assert.equal(disclosure.props['data-selection-target'], 'markdown-dashboard');
+  assert.equal(disclosure.children[0].props['data-selection-target'], undefined);
+  assert.equal(disclosure.children[1].props['data-selection-target'], undefined);
   assert.equal(disclosure.children[0].props.className, 'agentic-panel-header');
   assert.equal(disclosure.children[0].children[0].tag, 'h2');
   assert.equal(disclosure.children[0].children[0].props.className, 'agentic-panel-title');
@@ -61,6 +64,9 @@ test('dashboard disclosure reuses the minimized panel height and rejects local c
   assert.equal(actions.children[1].props['data-agentic-disclosure-chevron'], '');
   assert.match(css, /font: var\(--agentic-heading-weight, 600\)/);
   assert.match(css, /\.agentic-panel-disclosure > summary\.agentic-panel-header > \.agentic-heading-actions \{ margin-inline-start: auto; \}/);
+  assert.match(css, /\.agentic-panel-card \{[^}]*border: var\(--agentic-panel-border\)/s);
+  assert.match(css, /\.agentic-panel-card\.agentic-selection-outline \{ outline-offset: 0; \}/);
+  assert.match(css, /\[data-agentic-selected="true"\] > \.agentic-selection-toolbar \{ display: flex; \}/);
   const sections = readFileSync(new URL('../site/panel-section.css', import.meta.url), 'utf8');
   assert.match(sections, /inline-size: var\(--agentic-heading-action-size\)/);
   assert.equal(disclosure.children[1].props.className, 'agentic-panel-body');
@@ -84,6 +90,7 @@ test('native adapter moves host nodes and appends literal text', () => {
   assert.deepEqual(heading.children,['<literal>']);
   const disclosure = DashboardPrimitive({kind:'disclosure', title:'Markdown dashboard', ariaLabel:'Create Markdown dashboard', children:'form'});
   assert.equal(disclosure.attrs.class, 'agentic-panel-surface agentic-panel-disclosure');
+  assert.equal(disclosure.attrs['data-selection-target'], 'markdown-dashboard');
   assert.equal(disclosure.attrs.open, undefined);
   assert.equal(disclosure.children[0].attrs.class, 'agentic-panel-header');
   assert.equal(disclosure.children[1].attrs.class, 'agentic-panel-body');

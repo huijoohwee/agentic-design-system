@@ -122,6 +122,8 @@ export function createDashboardRenderer(element) {
           'aria-label': ariaLabel,
           onToggle: typeof onToggle === 'function' ? event => onToggle(event.currentTarget.open) : undefined,
         };
+        // One annotation target covers the summary and the body, so a hit on either selects the disclosure.
+        if (id) details['data-selection-target'] = id;
         if ('open' in props) details.open = Boolean(open);
         return element('details', details,
           element('summary', { className: DASHBOARD_DISCLOSURE.summaryClassName },

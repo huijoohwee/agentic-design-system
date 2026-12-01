@@ -63,6 +63,16 @@
   min-block-size: calc(var(--agentic-toolbar-height) - var(--agentic-panel-frame-stroke-width) - var(--agentic-panel-frame-stroke-width));
   border-block-end: 0;
 }
+.agentic-panel-card {
+  position: relative; box-sizing: border-box; min-inline-size: 0;
+  border: var(--agentic-panel-border); border-radius: var(--agentic-panel-radius);
+  background: var(--agentic-panel-background); color: var(--agentic-panel-foreground);
+  font: var(--agentic-font-size-body)/var(--agentic-line-height-body) var(--agentic-font-sans);
+  padding: var(--agentic-control-padding-inline);
+}
+.agentic-panel-card.agentic-selection-outline { outline-offset: 0; }
+.agentic-selection-toolbar { display: none; }
+[data-agentic-selected="true"] > .agentic-selection-toolbar { display: flex; }
 .agentic-base-floating-panel-expanded { width: 100%; height: 100%; }
 .agentic-base-floating-panel-draggable { cursor: move; }
 .agentic-base-floating-panel-root[data-agentic-floating-panel-placement="viewport-overlay"] {

@@ -31,6 +31,23 @@ try {
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
     const trigger = page.locator('[data-selection-target="floating-panel-preview-trigger"]');
     await trigger.waitFor({ state: 'visible' });
+    await page.locator('#dashboard-primitives').waitFor({ state: 'visible' });
+    const disclosureHits = await page.evaluate(() => {
+      const details = document.querySelector('#dashboard-primitives');
+      details.open = true;
+      details.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+      const nameAt = element => {
+        const bounds = element.getBoundingClientRect();
+        const hit = document.elementFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
+        return hit?.closest('[data-selection-target]')?.getAttribute('data-selection-target') ?? '';
+      };
+      return {
+        summary: nameAt(details.querySelector('summary')),
+        body: nameAt(details.querySelector('.agentic-panel-body')),
+      };
+    });
+    assert.equal(disclosureHits.summary, 'dashboard-primitives', device + ' disclosure summary hit');
+    assert.equal(disclosureHits.body, 'dashboard-primitives', device + ' disclosure body hit');
     await page.evaluate(async () => {
       const { assertAnnotationTargets } = await import('./annotation-targets.js');
       assertAnnotationTargets(document.querySelector('[data-selection-target="floating-panel-preview-trigger"]'), {
