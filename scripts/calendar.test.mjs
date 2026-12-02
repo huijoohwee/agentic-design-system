@@ -24,11 +24,27 @@ test('The ISO date navigator shares the color palette frame in light and dark', 
             label: 'Board date', value: '2024-03-01', max: '2024-03-04', optional: true,
             onSelect: day => { document.body.dataset.value = day; },
           });
+          const evidence = createCalendarNavigator(document, {
+            label: 'Evidence date', value: '', max: '9999-12-31', optional: true, showLabel: false,
+            referenceDay: '2024-03-02', referenceLabel: 'Use today',
+            onSelect: day => { document.body.dataset.evidence = day; },
+          });
           const palette = document.createElement('section');
           palette.className = 'agentic-color-palette';
           palette.setAttribute('aria-label','Reference color palette');
           createColorPalette(palette, {value:'#3b82f6', onValueChange() {}});
-          document.body.append(calendar.element,palette);
+          const menu = document.createElement('menu');
+          menu.className = 'agentic-menu';
+          menu.innerHTML = '<li><button class="agentic-form-control agentic-menu-option agentic-menu-selected">Reference choice</button></li>'
+            + '<li><button aria-pressed="true">Autosave</button></li>';
+          const currentFile = document.createElement('button');
+          currentFile.className = 'agentic-control-edge';
+          currentFile.setAttribute('aria-current', 'page');
+          currentFile.textContent = 'Current file';
+          const formControls = document.createElement('div');
+          formControls.className = 'agentic-form-controls';
+          formControls.innerHTML = '<input aria-label="Inherited text field"><select aria-label="Inherited select"><option>All</option></select>';
+          document.body.append(calendar.element, palette, menu, currentFile, formControls, evidence.element);
           </script>
           <body data-agentic-typography></body>` });
       }
@@ -37,7 +53,15 @@ test('The ISO date navigator shares the color palette frame in light and dark', 
         route.fulfill({ contentType: types[pathname.split('.').at(-1)], body }));
     });
     await page.goto('http://localhost/');
-    const trigger = page.locator('.agentic-calendar-trigger');
+    const evidenceTrigger = page.getByRole('button', { name: 'Evidence date, Any date' });
+    await evidenceTrigger.click();
+    const evidencePicker = page.getByRole('region', { name: 'Evidence date navigator' });
+    assert.equal(await evidencePicker.getByRole('textbox').inputValue(), '2024-03');
+    assert.equal(await evidencePicker.getByRole('button', { name: 'Next month' }).isEnabled(), true);
+    await evidencePicker.getByRole('button', { name: 'Use today' }).click();
+    assert.equal(await page.locator('body').getAttribute('data-evidence'), '2024-03-02');
+    assert.equal(await evidencePicker.isVisible(), false);
+    const trigger = page.getByRole('button', { name: /^Board date,/ });
     const picker = page.getByRole('region', { name: 'Board date navigator' });
     const reference = page.getByRole('region', { name: 'Reference color palette' });
     const frame = locator => locator.evaluate(node => {
@@ -85,9 +109,38 @@ test('The ISO date navigator shares the color palette frame in light and dark', 
     assert.equal(await picker.isVisible(), false);
     await trigger.click();
     const month = picker.getByRole('textbox', { name: 'Month (YYYY-MM)' });
+    const edge = locator => locator.evaluate(node => {
+      const css = getComputedStyle(node);
+      return [css.borderTopWidth, css.borderTopColor];
+    });
+    await month.press('ArrowLeft');
+    for (const [theme, color] of [['light', 'rgb(59, 130, 246)'], ['dark', 'rgb(96, 165, 250)']]) {
+      await page.emulateMedia({ colorScheme: theme });
+      for (const label of ['Reference choice', 'Autosave', 'Current file']) {
+        assert.deepEqual(await edge(page.getByRole('button', { name: label, exact: true })), ['1px', color]);
+      }
+      await month.press('ArrowLeft');
+      assert.deepEqual(await edge(month), ['1px', color]);
+      for (const label of ['Inherited text field', 'Inherited select']) {
+        const field = page.getByLabel(label);
+        await field.focus();
+        assert.deepEqual(await edge(field), ['1px', color]);
+      }
+      await month.press('ArrowLeft');
+      assert.equal(await month.evaluate(node => getComputedStyle(node).outlineColor), color);
+    }
     await month.fill('2024-13');
     await month.press('Enter');
+    assert.deepEqual(await month.evaluate(node => {
+      const css = getComputedStyle(node);
+      const width = css.getPropertyValue('--agentic-control-border-width').trim();
+      return [css.borderTopWidth, css.outlineWidth, css.outlineOffset, css.boxShadow, width];
+    }), ['1px', '1px', '-1px', 'none', '1px']);
     assert.equal(await month.getAttribute('aria-invalid'), 'true');
+    assert.ok(await month.evaluate(node => {
+      const css = getComputedStyle(node);
+      return css.borderTopColor === css.outlineColor && css.borderTopColor !== 'rgb(96, 165, 250)';
+    }));
     await month.fill('2023-12');
     await month.press('Enter');
     assert.equal(await picker.getByRole('table').getAttribute('aria-label'), '2023-12');

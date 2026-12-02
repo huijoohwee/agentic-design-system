@@ -3,6 +3,9 @@ export interface CalendarNavigatorOptions {
   value: string;
   max: string;
   optional?: boolean;
+  showLabel?: boolean;
+  referenceDay?: string;
+  referenceLabel?: string;
   onSelect(day: string): void;
 }
 

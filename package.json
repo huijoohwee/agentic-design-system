@@ -7,6 +7,18 @@
     "./toolbar.css": "./site/toolbar.css",
     "./panels.css": "./site/panels.css",
     "./profile.css": "./site/vendor/shared-ui-profile.css",
+    "./dropdown": {
+      "types": "./site/dropdown-menu.d.ts",
+      "import": "./site/dropdown-menu.js"
+    },
+    "./dropdown/native": {
+      "types": "./site/native-select.d.ts",
+      "import": "./site/native-select.js"
+    },
+    "./react/dropdown": {
+      "types": "./packages/react-dropdown/src/index.tsx",
+      "import": "./packages/react-dropdown/src/index.tsx"
+    },
     "./typography.css": "./site/vendor/typography.css",
     "./floating-panel": "./site/floating-panel.js",
     "./annotation-targets": {
@@ -132,12 +144,12 @@
     "release:common": "agentic-os release-common",
     "sync:canonical": "agentic-os canonical-sync",
     "dev": "node scripts/dev.mjs",
-    "check:design-system": "node --test scripts/source-explorer.test.mjs scripts/panel-controls.test.mjs scripts/react-panel-adapter.test.mjs scripts/key-type-value.test.mjs scripts/hover.test.mjs scripts/panel-section.test.mjs scripts/markdown.test.mjs scripts/viewer-surface.test.mjs scripts/dashboard-renderer.test.mjs scripts/calendar.test.mjs && node scripts/design-registry.mjs check && node scripts/check-annotation-targets-browser.mjs",
+    "check:design-system": "node --test scripts/source-explorer.test.mjs scripts/panel-controls.test.mjs scripts/react-panel-adapter.test.mjs scripts/key-type-value.test.mjs scripts/hover.test.mjs scripts/panel-section.test.mjs scripts/markdown.test.mjs scripts/viewer-surface.test.mjs scripts/dashboard-renderer.test.mjs scripts/calendar.test.mjs scripts/dropdown.test.mjs && node scripts/design-registry.mjs check && node scripts/check-annotation-targets-browser.mjs",
     "mcp": "node scripts/design-registry.mjs mcp"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",
-    "agentic-os": "https://codeload.github.com/huijoohwee/agentic-os/tar.gz/617b777793d9b8e5d9649ad97039bc6d8ce2af80",
+    "agentic-os": "https://codeload.github.com/huijoohwee/agentic-os/tar.gz/3f0529c0a5a9c4cae69974ba3d9c1e5590767f4c",
     "playwright": "1.62.1"
   }
 }
