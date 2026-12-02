@@ -87,6 +87,11 @@ test('The ISO date navigator shares the color palette frame in light and dark', 
     const month = picker.getByRole('textbox', { name: 'Month (YYYY-MM)' });
     await month.fill('2024-13');
     await month.press('Enter');
+    assert.deepEqual(await month.evaluate(node => {
+      const css = getComputedStyle(node);
+      const width = css.getPropertyValue('--agentic-control-border-width').trim();
+      return [css.borderTopWidth, css.outlineWidth, css.outlineOffset, css.boxShadow, width];
+    }), ['1px', '1px', '-1px', 'none', '1px']);
     assert.equal(await month.getAttribute('aria-invalid'), 'true');
     await month.fill('2023-12');
     await month.press('Enter');

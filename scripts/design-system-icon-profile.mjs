@@ -13,7 +13,7 @@ const TOKEN_KEY = /^[a-z][a-z0-9.-]{0,95}$/u;
 const CSS_VAR = /^--agentic-[a-z0-9-]{1,64}$/u;
 const DIMENSION = /^(?:0|[0-9]+(?:\.[0-9]+)?)(?:px|rem|em)$/u;
 const RESPONSIVE_DIMENSION = /^(?:0|[0-9]+(?:\.[0-9]+)?)(?:px|rem|em|vw|vh|dvh|%)$/u;
-const BORDER = /^(?:1px solid var\(--agentic-base-border, var\(--agentic-theme-control-border, var\(--agentic-theme-border, ButtonBorder\)\)\)|1px solid var\(--agentic-panel-border-color\))$/u;
+const BORDER = /^(?:var\(--agentic-control-border-width\) solid var\(--agentic-base-border, var\(--agentic-theme-control-border, var\(--agentic-theme-border, ButtonBorder\)\)\)|var\(--agentic-control-border-width\) solid var\(--agentic-panel-border-color\))$/u;
 const TOOLBAR_SHADOW = /^0 1px 2px rgb\(0 0 0 \/ \.04\)$/u;
 // Closed inventory: CSS values are validated before projection.
 const channel = String.raw`(?:0|[1-9][0-9]{0,2})(?:\.[0-9]+)?`;
@@ -163,6 +163,11 @@ const EXPECTED = Object.freeze([
     "dimension"
   ],
   [
+    "control.border-width",
+    "--agentic-control-border-width",
+    "dimension"
+  ],
+  [
     "control.border",
     "--agentic-control-border",
     "border"
@@ -297,8 +302,7 @@ export function renderSharedUiCss(profile, sourceRevision, profileDigest) {
   const activeCell = '.agentic-grid-cell[role="gridcell"][aria-selected="true"][tabindex="0"]';
   const annotationTarget = '[data-agentic-annotation-target="true"]';
   const declarations = profile.tokens.map(token => `  ${token.cssVar}: ${token.value};`);
-  const panelBorderWidth = profile.tokens.find(token => token.key === "surface.panel.border")?.value.match(/^([0-9]+(?:\.[0-9]+)?px) solid /u)?.[1];
-  if (!panelBorderWidth) fail("shared panel border must define a reusable selection width");
+  const borderWidth = profile.tokens.find(token => token.key === "control.border-width").value;
   declarations.push("  --agentic-ktv-panel-width: var(--agentic-panel-width);");
   declarations.push("  --agentic-floating-panel-radius: var(--agentic-panel-radius);");
   const input = 'input:not([type="hidden"], [type="file"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="button"], [type="submit"], [type="reset"], [type="image"], [hidden], .sr-only, .file-input)';
@@ -324,7 +328,7 @@ ${declarations.join("\n")}
 .agentic-toggle-group > button:where(:enabled:hover) { background: var(--agentic-control-hover-background); }
 ${selected} { color: var(--agentic-control-selected-foreground); background-color: var(--agentic-control-selected-background); }
 .agentic-selection-outline {
-  outline: ${panelBorderWidth} solid var(--agentic-control-selected-foreground);
+  outline: ${borderWidth} solid var(--agentic-control-selected-foreground);
   outline-offset: 0;
   border-inline-start-color: var(--agentic-control-selected-foreground);
 }
@@ -456,12 +460,19 @@ select:not([multiple]):not([size]:not([size="1"])) option {
 .agentic-menu-option {
   box-sizing: border-box; display: flex; align-items: center; gap: var(--agentic-control-padding-inline);
   inline-size: 100%; text-align: start; cursor: pointer;
-  border: 1px solid transparent; color: inherit; background: transparent;
+  border: var(--agentic-control-border-width) solid transparent; color: inherit; background: transparent;
 }
 .agentic-menu-option:is(:hover, :focus-visible) { background: var(--agentic-control-hover-background); }
 .agentic-menu-option:is([aria-checked="true"], [aria-selected="true"], [data-selected="true"], .agentic-menu-selected) {
   color: var(--agentic-base-accent, var(--agentic-theme-accent, LinkText)); background: var(--agentic-base-selected, var(--agentic-theme-accent-soft-bg, color-mix(in srgb, Highlight 12%, Canvas)));
   border-color: var(--agentic-base-focus, var(--agentic-theme-accent, Highlight));
+}
+.agentic-control-edge { border-style: solid; border-width: var(--agentic-control-border-width); }
+:is(input, textarea).agentic-form-control:focus-visible,
+.agentic-control-edge:focus-visible,
+.agentic-menu-option:focus-visible {
+  outline: var(--agentic-control-border-width) solid var(--agentic-control-focus, Highlight);
+  outline-offset: calc(-1 * var(--agentic-control-border-width)); box-shadow: none;
 }
 .agentic-menu-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-inline-size: 0; }
 .agentic-menu-mark { inline-size: var(--agentic-icon-size-default); flex: 0 0 auto; text-align: center; }
