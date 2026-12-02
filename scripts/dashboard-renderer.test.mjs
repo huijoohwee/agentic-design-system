@@ -65,7 +65,10 @@ test('dashboard disclosure reuses the minimized panel height and rejects local c
   assert.match(css, /font: var\(--agentic-heading-weight, 600\)/);
   assert.match(css, /\.agentic-panel-disclosure > summary\.agentic-panel-header > \.agentic-heading-actions \{ margin-inline-start: auto; \}/);
   assert.match(css, /\.agentic-panel-card \{[^}]*border: var\(--agentic-panel-border\)/s);
-  assert.match(css, /\.agentic-panel-card\.agentic-selection-outline \{ outline-offset: 0; \}/);
+  assert.doesNotMatch(css, /\.agentic-panel-card\.agentic-selection-outline/);
+  const profile = readFileSync(new URL('../site/vendor/shared-ui-profile.css', import.meta.url), 'utf8');
+  assert.match(profile, /\.agentic-selection-outline \{\n  outline: 1px solid var\(--agentic-control-selected-foreground\);\n  outline-offset: 0;\n  border-inline-start-color: var\(--agentic-control-selected-foreground\);\n\}/);
+  assert.doesNotMatch(profile, /--agentic-control-selection-width/);
   assert.match(css, /\[data-agentic-selected="true"\] > \.agentic-selection-toolbar \{ display: flex; \}/);
   const sections = readFileSync(new URL('../site/panel-section.css', import.meta.url), 'utf8');
   assert.match(sections, /inline-size: var\(--agentic-heading-action-size\)/);
