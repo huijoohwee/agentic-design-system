@@ -10,6 +10,7 @@ import { parseArgs } from "node:util";
 import { prepareLocalDevHtml } from "./dev-csp.mjs";
 
 const revisionHeaders = previewRevisionHeaders(fileURLToPath(new URL('..', import.meta.url)));
+const reviewInstance = process.env.AGENTIC_OS_REVIEW_INSTANCE;
 const site = resolve(fileURLToPath(new URL("../site", import.meta.url)));
 const host = "127.0.0.1";
 const requestedHost = process.env.HOST;
@@ -79,6 +80,7 @@ const server = createServer(async (request, response) => {
     }
     const headers = {
       ...revisionHeaders,
+      ...(reviewInstance ? { "X-Agentic-Review-Instance": reviewInstance } : {}),
       "Content-Length": body.byteLength,
       "Content-Type": types.get(extname(relativePath)) ?? "application/octet-stream",
       "Cache-Control": "no-store",
