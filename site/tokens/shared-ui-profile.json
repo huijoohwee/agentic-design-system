@@ -257,6 +257,12 @@
       "value": "0.25rem"
     },
     {
+      "key": "control.active-border-color",
+      "cssVar": "--agentic-control-active-border-color",
+      "type": "themed-color",
+      "value": "light-dark(#3b82f6, #60a5fa)"
+    },
+    {
       "key": "control.selected.foreground",
       "cssVar": "--agentic-control-selected-foreground",
       "type": "themed-color",
