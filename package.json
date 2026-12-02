@@ -98,6 +98,7 @@
       "import": "./site/calendar.mjs"
     },
     "./calendar.css": "./site/calendar.css",
+    "./popover-surface.css": "./site/popover-surface.css",
     "./react/dashboard": {
       "types": "./packages/react-dashboard/src/index.ts",
       "import": "./packages/react-dashboard/src/index.ts"

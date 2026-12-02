@@ -1,25 +1,16 @@
-/* Calendar navigator uses the panel, form control and selection tokens. */
-@import "./rich-text.css";
+@import "./popover-surface.css";
+
 .agentic-calendar { display: grid; justify-items: start; gap: var(--agentic-control-padding-block); }
-.agentic-calendar [popover]:not(:popover-open) { display: none; }
 .agentic-calendar-label, .agentic-calendar-month { font: var(--agentic-font-size-body)/var(--agentic-line-height-body) var(--agentic-font-sans); }
 .agentic-calendar-trigger, .agentic-calendar-navigation, .agentic-calendar-actions {
   display: flex; align-items: center; gap: var(--agentic-control-padding-inline);
 }
-.agentic-calendar-picker {
-  box-sizing: border-box; inline-size: min(21rem, calc(100% - 2 * var(--agentic-menu-edge-gap)));
-  max-block-size: calc(100dvh - 2 * var(--agentic-menu-edge-gap)); overflow: auto;
-  padding: var(--agentic-panel-gap); border: var(--agentic-panel-border);
-  border-radius: var(--agentic-panel-radius); color: var(--agentic-panel-foreground);
-  background: var(--agentic-panel-background);
-  box-shadow: var(--agentic-base-shadow-overlay, var(--agentic-theme-shadow-overlay));
-}
+.agentic-calendar-picker { inline-size: min(21rem, calc(100vw - 2 * var(--agentic-menu-edge-gap))); }
 @supports (position-area: block-end) {
   .agentic-calendar-picker {
     position-area: block-end span-inline-end;
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
     inset: auto; margin: 0;
-    inline-size: min(21rem, calc(100vw - 2 * var(--agentic-menu-edge-gap)));
   }
 }
 .agentic-calendar-navigation { justify-content: space-between; }
@@ -40,6 +31,5 @@
 .agentic-calendar-picker [data-date][aria-pressed="true"] {
   color: var(--agentic-control-selected-foreground); background: var(--agentic-control-selected-background);
   border-color: var(--agentic-control-selected-foreground);
-  box-shadow: inset 0 -3px var(--agentic-calendar-accent, transparent);
 }
 .agentic-calendar-picker [aria-invalid="true"] { outline: var(--agentic-control-focus-width) solid Mark; }
