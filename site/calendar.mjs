@@ -24,8 +24,13 @@ function monthGrid(month) {
   return Array.from({ length: cells }, (_, i) => isoDay(move(new Date(first), i - leading)));
 }
 
-export function createCalendarNavigator(document, { label, value, max, optional = false, onSelect }) {
-  if (!validDay(max)) throw new RangeError('Expected an ISO calendar maximum');
+export function createCalendarNavigator(document, {
+  label, value, max, optional = false, showLabel = true,
+  referenceDay = max, referenceLabel = 'Latest available', onSelect,
+}) {
+  if (!validDay(max) || !validDay(referenceDay) || referenceDay > max) {
+    throw new RangeError('Expected an ISO calendar maximum and a reference date within range');
+  }
   const lastMonth = max.slice(0, 7);
   let selected = '';
   let month = lastMonth;
@@ -52,7 +57,8 @@ export function createCalendarNavigator(document, { label, value, max, optional 
   const element = el('div', 'agentic-calendar');
   const field = el('span', 'agentic-calendar-label', label);
   const trigger = button('', () => {
-    if (!picker.matches(':popover-open')) showMonth((selected || max).slice(0, 7), selected || max);
+    const day = selected || referenceDay;
+    if (!picker.matches(':popover-open')) showMonth(day.slice(0, 7), day);
   });
   trigger.classList.add('agentic-calendar-trigger');
   const displayed = el('time');
@@ -111,11 +117,12 @@ export function createCalendarNavigator(document, { label, value, max, optional 
     focusDay(target);
   });
   const actions = el('div', 'agentic-calendar-actions');
-  actions.append(button('Latest available', () => choose(max)));
+  actions.append(button(referenceLabel, () => choose(referenceDay)));
   if (optional) actions.append(button('Clear date', () => choose('')));
   actions.append(button('Close', dismiss));
   picker.append(navigation, table, actions);
-  element.append(field, trigger, picker);
+  if (showLabel) element.append(field);
+  element.append(trigger, picker);
   element.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.key !== 'Escape' || !picker.matches(':popover-open')) return;
     event.preventDefault();

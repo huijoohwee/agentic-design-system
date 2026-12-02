@@ -24,6 +24,11 @@ test('The ISO date navigator shares the color palette frame in light and dark', 
             label: 'Board date', value: '2024-03-01', max: '2024-03-04', optional: true,
             onSelect: day => { document.body.dataset.value = day; },
           });
+          const evidence = createCalendarNavigator(document, {
+            label: 'Evidence date', value: '', max: '9999-12-31', optional: true, showLabel: false,
+            referenceDay: '2024-03-02', referenceLabel: 'Use today',
+            onSelect: day => { document.body.dataset.evidence = day; },
+          });
           const palette = document.createElement('section');
           palette.className = 'agentic-color-palette';
           palette.setAttribute('aria-label','Reference color palette');
@@ -39,7 +44,7 @@ test('The ISO date navigator shares the color palette frame in light and dark', 
           const formControls = document.createElement('div');
           formControls.className = 'agentic-form-controls';
           formControls.innerHTML = '<input aria-label="Inherited text field"><select aria-label="Inherited select"><option>All</option></select>';
-          document.body.append(calendar.element, palette, menu, currentFile, formControls);
+          document.body.append(calendar.element, palette, menu, currentFile, formControls, evidence.element);
           </script>
           <body data-agentic-typography></body>` });
       }
@@ -48,7 +53,15 @@ test('The ISO date navigator shares the color palette frame in light and dark', 
         route.fulfill({ contentType: types[pathname.split('.').at(-1)], body }));
     });
     await page.goto('http://localhost/');
-    const trigger = page.locator('.agentic-calendar-trigger');
+    const evidenceTrigger = page.getByRole('button', { name: 'Evidence date, Any date' });
+    await evidenceTrigger.click();
+    const evidencePicker = page.getByRole('region', { name: 'Evidence date navigator' });
+    assert.equal(await evidencePicker.getByRole('textbox').inputValue(), '2024-03');
+    assert.equal(await evidencePicker.getByRole('button', { name: 'Next month' }).isEnabled(), true);
+    await evidencePicker.getByRole('button', { name: 'Use today' }).click();
+    assert.equal(await page.locator('body').getAttribute('data-evidence'), '2024-03-02');
+    assert.equal(await evidencePicker.isVisible(), false);
+    const trigger = page.getByRole('button', { name: /^Board date,/ });
     const picker = page.getByRole('region', { name: 'Board date navigator' });
     const reference = page.getByRole('region', { name: 'Reference color palette' });
     const frame = locator => locator.evaluate(node => {
