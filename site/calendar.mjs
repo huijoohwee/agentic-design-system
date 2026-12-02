@@ -43,7 +43,9 @@ export function createCalendarNavigator(document, { label, value, max, optional 
   function button(text, action) {
     const element = el('button', 'agentic-form-control', text);
     element.type = 'button';
-    element.addEventListener('click', action);
+    element.addEventListener('click', event => {
+      if (!event.defaultPrevented) action();
+    });
     return element;
   }
 
@@ -57,7 +59,7 @@ export function createCalendarNavigator(document, { label, value, max, optional 
   const empty = el('span', '', 'Any date');
   trigger.append(createDesignIcon('CalendarClock', document), displayed, empty);
   const picker = el('section', 'agentic-calendar-picker agentic-popover-surface');
-  picker.setAttribute('popover', 'auto');
+  picker.setAttribute('popover', 'manual');
   picker.setAttribute('aria-label', label + ' navigator');
   trigger.popoverTargetElement = picker;
 
@@ -111,8 +113,14 @@ export function createCalendarNavigator(document, { label, value, max, optional 
   const actions = el('div', 'agentic-calendar-actions');
   actions.append(button('Latest available', () => choose(max)));
   if (optional) actions.append(button('Clear date', () => choose('')));
+  actions.append(button('Close', dismiss));
   picker.append(navigation, table, actions);
   element.append(field, trigger, picker);
+  element.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.key !== 'Escape' || !picker.matches(':popover-open')) return;
+    event.preventDefault();
+    dismiss();
+  });
 
   function setValue(day) {
     if (!(optional && day === '') && (!validDay(day) || day > max)) throw new RangeError('Date outside the calendar');
@@ -126,10 +134,13 @@ export function createCalendarNavigator(document, { label, value, max, optional 
   function close() {
     if (picker.matches(':popover-open')) picker.hidePopover();
   }
-  function choose(day) {
-    setValue(day);
+  function dismiss() {
     close();
     trigger.focus();
+  }
+  function choose(day) {
+    setValue(day);
+    dismiss();
     onSelect(day);
   }
   function showMonth(requested, preferred = selected) {

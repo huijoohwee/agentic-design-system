@@ -56,6 +56,8 @@ test('The ISO date navigator shares the color palette frame in light and dark', 
       assert.notEqual(dark[0], light[0]);
       const bounds = await picker.boundingBox();
       assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width && bounds.y >= 0 && bounds.y + bounds.height <= 640);
+      await page.mouse.click(1, 1);
+      assert.equal(await picker.isVisible(), true);
       await trigger.press('Escape');
       assert.equal(await picker.isVisible(), false);
     }
@@ -64,6 +66,16 @@ test('The ISO date navigator shares the color palette frame in light and dark', 
     assert.equal(await picker.getByRole('button', { name: '2024-03-05' }).isDisabled(), true);
     assert.equal(await picker.getByRole('button', { name: /colou?r/i }).count(), 0);
     assert.equal(await picker.getByRole('slider').count(), 0);
+    await page.evaluate(() => {
+      document.addEventListener('click', event => event.preventDefault(), { capture: true, once: true });
+    });
+    await picker.getByRole('button', { name: '2024-03-04' }).click();
+    assert.equal(await page.locator('body').getAttribute('data-value'), null);
+    assert.equal(await picker.isVisible(), true);
+    await picker.getByRole('button', { name: 'Close', exact: true }).click();
+    assert.equal(await picker.isVisible(), false);
+    assert.equal(await trigger.evaluate(node => node === document.activeElement), true);
+    await trigger.click();
     await picker.getByRole('button', { name: '2024-03-01' }).press('ArrowLeft');
     assert.equal(await picker.getByRole('table').getAttribute('aria-label'), '2024-02');
     assert.equal(await page.locator(':focus').getAttribute('data-date'), '2024-02-29');
