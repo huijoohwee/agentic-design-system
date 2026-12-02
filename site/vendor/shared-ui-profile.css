@@ -1,4 +1,4 @@
-/* Generated from agentic-design-system@0c0a7742a3d9282f0144ae906b201a12d9dc4393; profile sha256 54eca227805d07f5823d4beb6e1c106789a99db97b7ed3f6f681b69abda04400. Do not edit. */
+/* Generated from agentic-design-system@2654029c6b930412fd83eac5751ed988feecc37f; profile sha256 f1ff7d4e0c012c7f05b152d6507d10b7f6241a9e246ea0c8f66b767dd10df34c. Do not edit. */
 :where([data-agentic-typography]) {
   font: var(--agentic-font-size-body, 0.875rem)/var(--agentic-line-height-body, 1.25rem) var(--agentic-font-sans, -apple-system, BlinkMacSystemFont, Segoe UI, Noto Sans, Helvetica, Arial, sans-serif, Apple Color Emoji, Segoe UI Emoji);
 }
@@ -54,6 +54,7 @@
   --agentic-menu-edge-gap: 0.5rem;
   --agentic-menu-padding: 0.25rem;
   --agentic-menu-gap: 0.25rem;
+  --agentic-control-active-border-color: light-dark(#3b82f6, #60a5fa);
   --agentic-control-selected-foreground: light-dark(oklch(48.8% 0.243 264.376), oklch(70.7% 0.165 254.624));
   --agentic-control-hover-background: light-dark(#fffbeb, rgb(251 191 36 / 0.16));
   --agentic-control-selected-background: light-dark(oklch(97% 0.014 254.604), oklch(37.9% 0.146 265.522 / 0.3));
@@ -239,13 +240,24 @@ select:not([multiple]):not([size]:not([size="1"])) option {
 .agentic-menu-option:is(:hover, :focus-visible) { background: var(--agentic-control-hover-background); }
 .agentic-menu-option:is([aria-checked="true"], [aria-selected="true"], [data-selected="true"], .agentic-menu-selected) {
   color: var(--agentic-base-accent, var(--agentic-theme-accent, LinkText)); background: var(--agentic-base-selected, var(--agentic-theme-accent-soft-bg, color-mix(in srgb, Highlight 12%, Canvas)));
-  border-color: var(--agentic-base-focus, var(--agentic-theme-accent, Highlight));
 }
-.agentic-control-edge { border-style: solid; border-width: var(--agentic-control-border-width); }
+.agentic-control-edge, .agentic-menu button[aria-pressed] {
+  border-style: solid; border-width: var(--agentic-control-border-width);
+}
+.agentic-menu-option:is([aria-checked="true"], [aria-selected="true"], [data-selected="true"], .agentic-menu-selected),
+.agentic-menu button[aria-pressed="true"],
+.agentic-control-edge:is([aria-current="page"], .agentic-control-selected),
 :is(input, textarea).agentic-form-control:focus-visible,
 .agentic-control-edge:focus-visible,
+.agentic-menu button[aria-pressed]:focus-visible,
 .agentic-menu-option:focus-visible {
-  outline: var(--agentic-control-border-width) solid var(--agentic-control-focus, Highlight);
+  border-color: var(--agentic-control-active-border-color);
+}
+:is(input, textarea).agentic-form-control:focus-visible,
+.agentic-control-edge:focus-visible,
+.agentic-menu button[aria-pressed]:focus-visible,
+.agentic-menu-option:focus-visible {
+  outline: var(--agentic-control-border-width) solid var(--agentic-control-active-border-color);
   outline-offset: calc(-1 * var(--agentic-control-border-width)); box-shadow: none;
 }
 .agentic-menu-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-inline-size: 0; }

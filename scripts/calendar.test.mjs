@@ -28,7 +28,15 @@ test('The ISO date navigator shares the color palette frame in light and dark', 
           palette.className = 'agentic-color-palette';
           palette.setAttribute('aria-label','Reference color palette');
           createColorPalette(palette, {value:'#3b82f6', onValueChange() {}});
-          document.body.append(calendar.element,palette);
+          const menu = document.createElement('menu');
+          menu.className = 'agentic-menu';
+          menu.innerHTML = '<li><button class="agentic-form-control agentic-menu-option agentic-menu-selected">Reference choice</button></li>'
+            + '<li><button aria-pressed="true">Autosave</button></li>';
+          const currentFile = document.createElement('button');
+          currentFile.className = 'agentic-control-edge';
+          currentFile.setAttribute('aria-current', 'page');
+          currentFile.textContent = 'Current file';
+          document.body.append(calendar.element, palette, menu, currentFile);
           </script>
           <body data-agentic-typography></body>` });
       }
@@ -85,6 +93,19 @@ test('The ISO date navigator shares the color palette frame in light and dark', 
     assert.equal(await picker.isVisible(), false);
     await trigger.click();
     const month = picker.getByRole('textbox', { name: 'Month (YYYY-MM)' });
+    const edge = locator => locator.evaluate(node => {
+      const css = getComputedStyle(node);
+      return [css.borderTopWidth, css.borderTopColor];
+    });
+    await month.press('ArrowLeft');
+    for (const [theme, color] of [['light', 'rgb(59, 130, 246)'], ['dark', 'rgb(96, 165, 250)']]) {
+      await page.emulateMedia({ colorScheme: theme });
+      for (const label of ['Reference choice', 'Autosave', 'Current file']) {
+        assert.deepEqual(await edge(page.getByRole('button', { name: label, exact: true })), ['1px', color]);
+      }
+      assert.deepEqual(await edge(month), ['1px', color]);
+      assert.equal(await month.evaluate(node => getComputedStyle(node).outlineColor), color);
+    }
     await month.fill('2024-13');
     await month.press('Enter');
     assert.deepEqual(await month.evaluate(node => {

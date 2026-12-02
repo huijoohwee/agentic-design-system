@@ -202,6 +202,7 @@ const EXPECTED = Object.freeze([
     "--agentic-menu-gap",
     "dimension"
   ],
+  ["control.active-border-color", "--agentic-control-active-border-color", "themed-color"],
   ["control.selected.foreground", "--agentic-control-selected-foreground", "themed-color"],
   ["control.hover.background", "--agentic-control-hover-background", "themed-color"],
   ["control.selected.background", "--agentic-control-selected-background", "themed-color"],
@@ -307,6 +308,7 @@ export function renderSharedUiCss(profile, sourceRevision, profileDigest) {
   declarations.push("  --agentic-floating-panel-radius: var(--agentic-panel-radius);");
   const input = 'input:not([type="hidden"], [type="file"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="button"], [type="submit"], [type="reset"], [type="image"], [hidden], .sr-only, .file-input)';
   const nativeField = `:is(.agentic-form-controls :where(${input}, select, textarea), .agentic-input-controls :where(${input}, select))`;
+  const selectedMenuOption = '.agentic-menu-option:is([aria-checked="true"], [aria-selected="true"], [data-selected="true"], .agentic-menu-selected)';
   const field = `.agentic-form-control, ${nativeField}, .agentic-select-trigger`;
   return `/* Generated from agentic-design-system@${sourceRevision}; profile sha256 ${profileDigest}. Do not edit. */
 ${renderTypographyCss(profile)}:root, :host {
@@ -463,15 +465,26 @@ select:not([multiple]):not([size]:not([size="1"])) option {
   border: var(--agentic-control-border-width) solid transparent; color: inherit; background: transparent;
 }
 .agentic-menu-option:is(:hover, :focus-visible) { background: var(--agentic-control-hover-background); }
-.agentic-menu-option:is([aria-checked="true"], [aria-selected="true"], [data-selected="true"], .agentic-menu-selected) {
+${selectedMenuOption} {
   color: var(--agentic-base-accent, var(--agentic-theme-accent, LinkText)); background: var(--agentic-base-selected, var(--agentic-theme-accent-soft-bg, color-mix(in srgb, Highlight 12%, Canvas)));
-  border-color: var(--agentic-base-focus, var(--agentic-theme-accent, Highlight));
 }
-.agentic-control-edge { border-style: solid; border-width: var(--agentic-control-border-width); }
+.agentic-control-edge, .agentic-menu button[aria-pressed] {
+  border-style: solid; border-width: var(--agentic-control-border-width);
+}
+${selectedMenuOption},
+.agentic-menu button[aria-pressed="true"],
+.agentic-control-edge:is([aria-current="page"], .agentic-control-selected),
 :is(input, textarea).agentic-form-control:focus-visible,
 .agentic-control-edge:focus-visible,
+.agentic-menu button[aria-pressed]:focus-visible,
 .agentic-menu-option:focus-visible {
-  outline: var(--agentic-control-border-width) solid var(--agentic-control-focus, Highlight);
+  border-color: var(--agentic-control-active-border-color);
+}
+:is(input, textarea).agentic-form-control:focus-visible,
+.agentic-control-edge:focus-visible,
+.agentic-menu button[aria-pressed]:focus-visible,
+.agentic-menu-option:focus-visible {
+  outline: var(--agentic-control-border-width) solid var(--agentic-control-active-border-color);
   outline-offset: calc(-1 * var(--agentic-control-border-width)); box-shadow: none;
 }
 .agentic-menu-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-inline-size: 0; }
