@@ -82,7 +82,6 @@
   --agentic-hover-key-max-width: 5rem;
   --agentic-hover-expanded-max-height: 13.75rem;
   --agentic-hover-layer: 2147483647;
-  --agentic-control-selection-width: 1px;
   --agentic-ktv-panel-width: var(--agentic-panel-width);
   --agentic-floating-panel-radius: var(--agentic-panel-radius);
 }
@@ -102,7 +101,7 @@
 .agentic-toggle-group > button:where(:enabled:hover) { background: var(--agentic-control-hover-background); }
 :is(.agentic-control-selected, .agentic-toggle-group > button[aria-pressed="true"]) { color: var(--agentic-control-selected-foreground); background-color: var(--agentic-control-selected-background); }
 .agentic-selection-outline {
-  outline: var(--agentic-control-selection-width) solid var(--agentic-control-selected-foreground);
+  outline: 1px solid var(--agentic-control-selected-foreground);
   outline-offset: 0;
   border-inline-start-color: var(--agentic-control-selected-foreground);
 }

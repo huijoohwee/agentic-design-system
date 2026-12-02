@@ -299,7 +299,6 @@ export function renderSharedUiCss(profile, sourceRevision, profileDigest) {
   const declarations = profile.tokens.map(token => `  ${token.cssVar}: ${token.value};`);
   const panelBorderWidth = profile.tokens.find(token => token.key === "surface.panel.border")?.value.match(/^([0-9]+(?:\.[0-9]+)?px) solid /u)?.[1];
   if (!panelBorderWidth) fail("shared panel border must define a reusable selection width");
-  declarations.push(`  --agentic-control-selection-width: ${panelBorderWidth};`);
   declarations.push("  --agentic-ktv-panel-width: var(--agentic-panel-width);");
   declarations.push("  --agentic-floating-panel-radius: var(--agentic-panel-radius);");
   const input = 'input:not([type="hidden"], [type="file"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="button"], [type="submit"], [type="reset"], [type="image"], [hidden], .sr-only, .file-input)';
@@ -325,7 +324,7 @@ ${declarations.join("\n")}
 .agentic-toggle-group > button:where(:enabled:hover) { background: var(--agentic-control-hover-background); }
 ${selected} { color: var(--agentic-control-selected-foreground); background-color: var(--agentic-control-selected-background); }
 .agentic-selection-outline {
-  outline: var(--agentic-control-selection-width) solid var(--agentic-control-selected-foreground);
+  outline: ${panelBorderWidth} solid var(--agentic-control-selected-foreground);
   outline-offset: 0;
   border-inline-start-color: var(--agentic-control-selected-foreground);
 }
