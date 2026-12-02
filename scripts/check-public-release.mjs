@@ -16,6 +16,8 @@ const expectedFiles = [
   "site/dashboard-range.mjs", "site/dashboard-range.css", "site/dashboard-range.d.mts",
   "site/dashboard.mjs", "site/dashboard.d.mts", "packages/react-dashboard/src/index.ts", "scripts/dashboard-renderer.test.mjs",
   "site/calendar.mjs", "site/calendar.d.mts", "site/calendar.css", "site/popover-surface.css", "scripts/calendar.test.mjs",
+  "site/dropdown-menu.js", "site/dropdown-menu.d.ts", "site/native-select.js", "site/native-select.d.ts",
+  "packages/react-dropdown/src/index.tsx", "scripts/dropdown.test.mjs",
   "site/panels.css", "site/skills-commands.js", "site/skills-commands.d.ts", "site/skills-commands.css",
   "site/floating-panel.js", "site/inline-editor.js", "site/inline-editor.d.ts",
   "site/viewer-surface.js", "site/viewer-surface.d.ts", "site/viewer-surface.css", "packages/react-viewer/src/document-blocks.tsx", "packages/react-viewer/src/index.tsx", "scripts/viewer-surface.test.mjs",
@@ -200,6 +202,13 @@ async function assertFloatingPanelOwnerContract(indexHtml) {
   const manifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
   const toolbarOwner = 'site/toolbar.css';
   if (manifest.exports['./toolbar.css'] !== './' + toolbarOwner) fail('Toolbar export must resolve to its source');
+  for (const [entry, path] of Object.entries({
+    './dropdown': './site/dropdown-menu.js',
+    './dropdown/native': './site/native-select.js',
+    './react/dropdown': './packages/react-dropdown/src/index.tsx',
+  })) {
+    if (manifest.exports[entry]?.import !== path) fail('Shared dropdown export must resolve to its source: ' + entry);
+  }
   const styleLinks = [...indexHtml.matchAll(/<link\b[^>]*>/gu)].map(([tag]) => tag);
   for (const href of ['./toolbar.css', './vendor/shared-ui-profile.css'])
     if (styleLinks.filter(tag => tag.includes('rel="stylesheet"') && tag.includes('href="' + href + '"')).length !== 1)
