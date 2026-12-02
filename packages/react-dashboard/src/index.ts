@@ -14,7 +14,7 @@ export const { DashboardCanvasLayout, DashboardCardGrid } = renderer
 
 /** Disclosure reuses the floating panel surface, header, and body. Callers cannot restyle that chrome. */
 export const DashboardPrimitive = forwardRef<HTMLElement, PrimitiveProps<ReactNode>>(function DashboardPrimitive(props, ref) {
-  const host = useRef<HTMLElement>(null)
+  const host = useRef<HTMLElement | null>(null)
   useLayoutEffect(() => {
     if (props.kind === 'disclosure') mountDisclosureChevron(host.current)
   })
