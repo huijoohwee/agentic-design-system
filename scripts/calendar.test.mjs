@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+import { chromium } from 'playwright';
+
+test('The ISO date navigator shares the color palette frame in light and dark', async () => {
+  const executablePath = process.env.CHROME_PATH;
+  const browser = await chromium.launch(executablePath ? { executablePath } : {});
+  try {
+    const page = await browser.newPage({ viewport: { width: 320, height: 640 }, colorScheme: 'light' });
+    const assets = new Set(['/calendar.mjs', '/calendar.css', '/popover-surface.css', '/color.js', '/rich-text.css', '/toolbar-icons.js', '/icons.json', '/vendor/shared-ui-profile.css']);
+    await page.route('http://localhost/**', route => {
+      const { pathname } = new URL(route.request().url());
+      if (!assets.has(pathname)) {
+        return route.fulfill({ contentType: 'text/html', body: `<!DOCTYPE html><html lang="en">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <meta name="color-scheme" content="light dark">
+          <link rel="stylesheet" href="/vendor/shared-ui-profile.css"><link rel="stylesheet" href="/calendar.css">
+          <link rel="stylesheet" href="/rich-text.css">
+          <script type="module">
+          import {createCalendarNavigator} from '/calendar.mjs';
+          import {createColorPalette} from '/color.js';
+          const calendar = createCalendarNavigator(document, {
+            label: 'Board date', value: '2024-03-01', max: '2024-03-04', optional: true,
+            onSelect: day => { document.body.dataset.value = day; },
+          });
+          const palette = document.createElement('section');
+          palette.className = 'agentic-color-palette';
+          palette.setAttribute('aria-label','Reference color palette');
+          createColorPalette(palette, {value:'#3b82f6', onValueChange() {}});
+          document.body.append(calendar.element,palette);
+          </script>
+          <body data-agentic-typography></body>` });
+      }
+      const types = { mjs: 'text/javascript', js: 'text/javascript', json: 'application/json', css: 'text/css' };
+      return readFile(new URL('../site' + pathname, import.meta.url)).then(body =>
+        route.fulfill({ contentType: types[pathname.split('.').at(-1)], body }));
+    });
+    await page.goto('http://localhost/');
+    const trigger = page.locator('.agentic-calendar-trigger');
+    const picker = page.getByRole('region', { name: 'Board date navigator' });
+    const reference = page.getByRole('region', { name: 'Reference color palette' });
+    const frame = locator => locator.evaluate(node => {
+      const css = getComputedStyle(node);
+      return [css.backgroundColor, css.color, css.border, css.borderRadius, css.padding, css.boxShadow];
+    });
+    for (const width of [320, 1280]) {
+      await page.setViewportSize({ width, height: 640 });
+      await page.emulateMedia({ colorScheme: 'light' });
+      await trigger.click();
+      const light = await frame(picker);
+      assert.deepEqual(light, await frame(reference));
+      await page.emulateMedia({ colorScheme: 'dark' });
+      const dark = await frame(picker);
+      assert.deepEqual(dark, await frame(reference));
+      assert.notEqual(dark[0], light[0]);
+      const bounds = await picker.boundingBox();
+      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width && bounds.y >= 0 && bounds.y + bounds.height <= 640);
+      await page.mouse.click(1, 1);
+      assert.equal(await picker.isVisible(), true);
+      await trigger.press('Escape');
+      assert.equal(await picker.isVisible(), false);
+    }
+    await trigger.click();
+    assert.deepEqual(await picker.getByRole('columnheader').allTextContents(), ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+    assert.equal(await picker.getByRole('button', { name: '2024-03-05' }).isDisabled(), true);
+    assert.equal(await picker.getByRole('button', { name: /colou?r/i }).count(), 0);
+    assert.equal(await picker.getByRole('slider').count(), 0);
+    await page.evaluate(() => {
+      document.addEventListener('click', event => event.preventDefault(), { capture: true, once: true });
+    });
+    await picker.getByRole('button', { name: '2024-03-04' }).click();
+    assert.equal(await page.locator('body').getAttribute('data-value'), null);
+    assert.equal(await picker.isVisible(), true);
+    await picker.getByRole('button', { name: 'Close', exact: true }).click();
+    assert.equal(await picker.isVisible(), false);
+    assert.equal(await trigger.evaluate(node => node === document.activeElement), true);
+    await trigger.click();
+    await picker.getByRole('button', { name: '2024-03-01' }).press('ArrowLeft');
+    assert.equal(await picker.getByRole('table').getAttribute('aria-label'), '2024-02');
+    assert.equal(await page.locator(':focus').getAttribute('data-date'), '2024-02-29');
+    await page.keyboard.press('Enter');
+    assert.equal(await trigger.locator('time').getAttribute('datetime'), '2024-02-29');
+    assert.equal(await page.locator('body').getAttribute('data-value'), '2024-02-29');
+    assert.equal(await picker.isVisible(), false);
+    await trigger.click();
+    const month = picker.getByRole('textbox', { name: 'Month (YYYY-MM)' });
+    await month.fill('2024-13');
+    await month.press('Enter');
+    assert.equal(await month.getAttribute('aria-invalid'), 'true');
+    await month.fill('2023-12');
+    await month.press('Enter');
+    assert.equal(await picker.getByRole('table').getAttribute('aria-label'), '2023-12');
+    assert.equal(await month.getAttribute('aria-invalid'), null);
+    await picker.getByRole('button', { name: 'Clear date' }).click();
+    assert.equal(await page.locator('body').getAttribute('data-value'), '');
+  } finally {
+    await browser.close();
+  }
+});
