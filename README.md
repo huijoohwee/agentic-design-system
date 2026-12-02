@@ -32,6 +32,9 @@ download is needed:
 npm run dev
 ```
 
+For a committed UI change in a task worktree, use `agentic-os review-preview`
+to open Dev and verify the URL for review before asking for merge approval.
+
 The server prints its local URL, using port 4180 when available. Use `npm run dev -- --port 0` for a free port or specify a port number. The default has its own origin so another app's cached offline page cannot mask this catalog. It serves only the static site on `127.0.0.1`; the browser reads the
 same catalog and pinned profile files used by the registry check. No backend or runtime network
 service is used.
