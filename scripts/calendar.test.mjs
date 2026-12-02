@@ -36,7 +36,10 @@ test('The ISO date navigator shares the color palette frame in light and dark', 
           currentFile.className = 'agentic-control-edge';
           currentFile.setAttribute('aria-current', 'page');
           currentFile.textContent = 'Current file';
-          document.body.append(calendar.element, palette, menu, currentFile);
+          const formControls = document.createElement('div');
+          formControls.className = 'agentic-form-controls';
+          formControls.innerHTML = '<input aria-label="Inherited text field"><select aria-label="Inherited select"><option>All</option></select>';
+          document.body.append(calendar.element, palette, menu, currentFile, formControls);
           </script>
           <body data-agentic-typography></body>` });
       }
@@ -103,7 +106,14 @@ test('The ISO date navigator shares the color palette frame in light and dark', 
       for (const label of ['Reference choice', 'Autosave', 'Current file']) {
         assert.deepEqual(await edge(page.getByRole('button', { name: label, exact: true })), ['1px', color]);
       }
+      await month.press('ArrowLeft');
       assert.deepEqual(await edge(month), ['1px', color]);
+      for (const label of ['Inherited text field', 'Inherited select']) {
+        const field = page.getByLabel(label);
+        await field.focus();
+        assert.deepEqual(await edge(field), ['1px', color]);
+      }
+      await month.press('ArrowLeft');
       assert.equal(await month.evaluate(node => getComputedStyle(node).outlineColor), color);
     }
     await month.fill('2024-13');
@@ -114,6 +124,10 @@ test('The ISO date navigator shares the color palette frame in light and dark', 
       return [css.borderTopWidth, css.outlineWidth, css.outlineOffset, css.boxShadow, width];
     }), ['1px', '1px', '-1px', 'none', '1px']);
     assert.equal(await month.getAttribute('aria-invalid'), 'true');
+    assert.ok(await month.evaluate(node => {
+      const css = getComputedStyle(node);
+      return css.borderTopColor === css.outlineColor && css.borderTopColor !== 'rgb(96, 165, 250)';
+    }));
     await month.fill('2023-12');
     await month.press('Enter');
     assert.equal(await picker.getByRole('table').getAttribute('aria-label'), '2023-12');

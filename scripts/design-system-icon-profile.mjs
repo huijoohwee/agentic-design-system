@@ -310,6 +310,7 @@ export function renderSharedUiCss(profile, sourceRevision, profileDigest) {
   const nativeField = `:is(.agentic-form-controls :where(${input}, select, textarea), .agentic-input-controls :where(${input}, select))`;
   const selectedMenuOption = '.agentic-menu-option:is([aria-checked="true"], [aria-selected="true"], [data-selected="true"], .agentic-menu-selected)';
   const field = `.agentic-form-control, ${nativeField}, .agentic-select-trigger`;
+  const focusedControl = `:is(${field}, .agentic-control-edge, .agentic-menu :where(button[aria-pressed]), .agentic-menu-option):focus-visible`;
   return `/* Generated from agentic-design-system@${sourceRevision}; profile sha256 ${profileDigest}. Do not edit. */
 ${renderTypographyCss(profile)}:root, :host {
 ${declarations.join("\n")}
@@ -362,6 +363,7 @@ ${annotationTarget} {
 .agentic-toggle-group > button:focus-visible { outline: var(--agentic-control-focus-width) solid var(--agentic-control-focus, Highlight); outline-offset: calc(-1 * var(--agentic-control-focus-width)); }
 .agentic-toggle-group > button:disabled { opacity: .5; cursor: not-allowed; }
 @media (forced-colors: active) {
+  :root, :host { --agentic-control-active-border-color: Highlight; }
   ${selected} { color: HighlightText; background: Highlight; forced-color-adjust: none; }
   .agentic-selection-outline { outline-color: Highlight; border-inline-start-color: Highlight; }
   ${activeCell}::after { border-color: currentColor; }
@@ -432,9 +434,6 @@ ${field} {
 textarea.agentic-form-control, .agentic-form-controls :where(textarea) {
   block-size: auto; padding-block: var(--agentic-control-padding-block); resize: vertical;
 }
-.agentic-form-control:focus-visible, ${nativeField}:focus-visible {
-  outline: var(--agentic-control-focus-width) solid var(--agentic-control-focus, Highlight); outline-offset: var(--agentic-control-focus-offset);
-}
 .agentic-form-control:disabled, .agentic-form-control[aria-disabled="true"], ${nativeField}:disabled {
   opacity: .5; cursor: not-allowed;
 }
@@ -474,16 +473,10 @@ ${selectedMenuOption} {
 ${selectedMenuOption},
 .agentic-menu button[aria-pressed="true"],
 .agentic-control-edge:is([aria-current="page"], .agentic-control-selected),
-:is(input, textarea).agentic-form-control:focus-visible,
-.agentic-control-edge:focus-visible,
-.agentic-menu button[aria-pressed]:focus-visible,
-.agentic-menu-option:focus-visible {
+${focusedControl} {
   border-color: var(--agentic-control-active-border-color);
 }
-:is(input, textarea).agentic-form-control:focus-visible,
-.agentic-control-edge:focus-visible,
-.agentic-menu button[aria-pressed]:focus-visible,
-.agentic-menu-option:focus-visible {
+${focusedControl} {
   outline: var(--agentic-control-border-width) solid var(--agentic-control-active-border-color);
   outline-offset: calc(-1 * var(--agentic-control-border-width)); box-shadow: none;
 }
