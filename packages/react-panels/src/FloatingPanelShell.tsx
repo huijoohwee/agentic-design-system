@@ -1,5 +1,6 @@
 import React from 'react'
 import type { FloatingPanelShellProps as CanonicalFloatingPanelShellProps } from '../../../site/floating-panel-contract'
+import { PanelControlGroup } from './PanelControlGroup'
 import '../../../site/vendor/shared-ui-profile.css'
 import '../../../site/toolbar.css'
 import '../../../site/floating-panel.css'
@@ -31,6 +32,8 @@ export type FloatingPanelShellProps = Omit<CanonicalFloatingPanelShellProps, 'ro
   rootStyle?: RootGeometry
   panelStyle?: PanelGeometry
   theme?: 'system' | 'light' | 'dark'
+  onMinimizedChange?: (minimized: boolean) => void
+  onClose?: () => void
   onHeaderClick?: React.MouseEventHandler<HTMLElement>
   onHeaderDoubleClick?: React.MouseEventHandler<HTMLElement>
 }
@@ -39,7 +42,7 @@ export type FloatingPanelShellProps = Omit<CanonicalFloatingPanelShellProps, 'ro
 export const FloatingPanelShell = React.forwardRef<HTMLElement, FloatingPanelShellProps>(function FloatingPanelShell({
   panelKind = 'floating', rootPlacement = 'flow', rootStyle, panelStyle, theme = 'inherit', ariaLabel = 'Floating panel', minimized = false,
   pinned = true, rowHeight, fieldLine, onHeaderPointerDown, onPointerDownCapture, onFocusCapture,
-  onHeaderClick, onHeaderDoubleClick, panelLayer, selectionTarget, selected = false, dataAttributes, header, children,
+  onMinimizedChange, onClose, onHeaderClick, onHeaderDoubleClick, panelLayer, selectionTarget, selected = false, dataAttributes, header, children,
 }, ref) {
   assertProductDataAttributes(dataAttributes)
   const kindClasses = panelKind === 'main'
@@ -61,7 +64,16 @@ export const FloatingPanelShell = React.forwardRef<HTMLElement, FloatingPanelShe
       data-agentic-base-row-height={rowHeight} data-agentic-base-field-line={fieldLine}>
       <section className={['agentic-base-floating-panel-inner', minimized ? '' : 'agentic-base-floating-panel-expanded'].filter(Boolean).join(' ')}>
         <header className={['agentic-panel-header', 'agentic-base-floating-panel-header', !pinned ? 'agentic-base-floating-panel-draggable' : ''].filter(Boolean).join(' ')}
-          onClick={onHeaderClick} onDoubleClick={onHeaderDoubleClick} onPointerDown={onHeaderPointerDown}>{header}</header>
+          onClick={onHeaderClick} onDoubleClick={onHeaderDoubleClick} onPointerDown={onHeaderPointerDown}>
+          {header}
+          {(onClose || onMinimizedChange) && <PanelControlGroup actions={{
+            ...(onClose ? { close: onClose } : {}),
+            ...(onMinimizedChange ? {
+              minimize: () => onMinimizedChange(true),
+              restore: () => onMinimizedChange(false),
+            } : {}),
+          }} minimized={minimized} />}
+        </header>
         {minimized ? null : <div className="agentic-panel-body">{children}</div>}
       </section>
     </aside>

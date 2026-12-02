@@ -1,4 +1,4 @@
-import { createTabList } from '../site/floating-panel.js'
+import { createTabList, mountFloatingPanel } from '../site/floating-panel.js'
 import {
   SELECTION_TARGET_ATTRIBUTE,
   SELECTION_TARGET_SELECTOR,
@@ -20,8 +20,15 @@ class ElementMock {
     this.classes = new Set()
     this.classList = {
       add: name => this.classes.add(name),
+      toggle: (name, force) => {
+        const enabled = force === undefined ? !this.classes.has(name) : force
+        if (enabled) this.classes.add(name)
+        else this.classes.delete(name)
+        return enabled
+      },
       [Symbol.iterator]: () => this.classes[Symbol.iterator](),
     }
+    this.scrollLeft = 0
   }
 
   getBoundingClientRect() { return { left: 0, right: 100 } }
@@ -32,7 +39,9 @@ class ElementMock {
   getAttribute(name) { return this.attributes.get(name) ?? null }
   hasAttribute(name) { return this.attributes.has(name) }
   setAttribute(name, value) { this.attributes.set(name, String(value)) }
-  append(child) { this.children.push(child) }
+  removeAttribute(name) { this.attributes.delete(name) }
+  focus() { this.focused = true }
+  append(...children) { this.children.push(...children) }
   replaceChildren(...children) { this.children = children }
   addEventListener(name, listener) { this.listeners.set(name, listener) }
 }
@@ -73,6 +82,56 @@ test('panel restore is distinct from restoring history', () => {
   assert.equal(getPanelControlLabel('minimize'), 'Minimize panel')
   assert.equal(getPanelControlLabel('restore'), 'Restore panel')
   assert.notDeepEqual(restoreIcon.children, historyIcon.children)
+})
+
+test('native FloatingPanel minimizes to the shared header and restores the selected tab', () => {
+  const trigger = documentMock.createElement('button')
+  const root = documentMock.createElement('div')
+  root.id = 'native-panel'
+  const tools = documentMock.createElement('article')
+  tools.dataset.panelTab = 'agent-tools'
+  tools.dataset.panelLabel = 'Agent tools'
+  const consolePage = documentMock.createElement('article')
+  consolePage.dataset.panelTab = 'console'
+  consolePage.dataset.panelLabel = 'Console'
+  root.append(tools)
+  root.append(consolePage)
+  const minimizedChanges = []
+  const panel = mountFloatingPanel(trigger, root, {
+    label: 'Shared panel', tablistLabel: 'Panel tabs', onMinimizedChange: value => minimizedChanges.push(value),
+  })
+
+  panel.open('console', { focus: false })
+  const dialog = root.children[0]
+  const inner = dialog.children[0]
+  const controls = inner.children[0].children[1]
+  const findControl = role => controls.children.find(button => button.dataset.agenticPanelControl === role)
+  const click = button => button.listeners.get('click')({
+    currentTarget: button,
+    preventDefault() {},
+    stopPropagation() {},
+  })
+
+  assert.equal(tools.hidden, true)
+  assert.equal(consolePage.hidden, false)
+  assert.ok(findControl('minimize'))
+  assert.equal(findControl('restore'), undefined)
+  click(findControl('minimize'))
+
+  assert.equal(panel.isMinimized, true)
+  assert.equal(dialog.dataset.agenticBasePanelMinimized, 'true')
+  assert.equal(tools.hidden, true)
+  assert.equal(consolePage.hidden, true)
+  assert.equal(findControl('minimize'), undefined)
+  assert.equal(findControl('restore').getAttribute('aria-label'), 'Restore panel')
+  click(findControl('restore'))
+
+  assert.equal(panel.isMinimized, false)
+  assert.equal(dialog.dataset.agenticBasePanelMinimized, undefined)
+  assert.equal(tools.hidden, true)
+  assert.equal(consolePage.hidden, false)
+  assert.deepEqual(minimizedChanges, [true, false])
+  assert.equal(panel.activeKey, 'console')
 })
 
 test('toolbar overlay uses the one shared Design System layer token', () => {
