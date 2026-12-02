@@ -8,11 +8,12 @@ test('The shared date navigator uses ISO calendar dates and follows the page the
   const browser = await chromium.launch(executablePath ? { executablePath } : {});
   try {
     const page = await browser.newPage({ viewport: { width: 320, height: 640 } });
-    const assets = new Set(['/calendar.mjs', '/calendar.css', '/toolbar-icons.js', '/icons.json', '/vendor/shared-ui-profile.css']);
+    const assets = new Set(['/calendar.mjs', '/calendar.css', '/color.js', '/rich-text.css', '/toolbar-icons.js', '/icons.json', '/vendor/shared-ui-profile.css']);
     await page.route('http://localhost/**', route => {
       const { pathname } = new URL(route.request().url());
       if (!assets.has(pathname)) {
         return route.fulfill({ contentType: 'text/html', body: `<!DOCTYPE html><html lang="en">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
           <meta name="color-scheme" content="light dark">
           <link rel="stylesheet" href="/vendor/shared-ui-profile.css"><link rel="stylesheet" href="/calendar.css">
           <script type="module">
@@ -20,6 +21,7 @@ test('The shared date navigator uses ISO calendar dates and follows the page the
           const calendar = createCalendarNavigator(document, {
             label: 'Board date', value: '2024-03-01', max: '2024-03-04', optional: true,
             onSelect: day => { document.body.dataset.value = day; },
+            onAccentChange: accent => { document.body.dataset.accent = accent; },
           });
           document.body.append(calendar.element);
           </script>
@@ -40,6 +42,24 @@ test('The shared date navigator uses ISO calendar dates and follows the page the
     assert.ok(x >= 0 && x + width <= 320 && y >= 0 && y + height <= 640);
     assert.deepEqual(await picker.getByRole('columnheader').allTextContents(), ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
     assert.equal(await picker.getByRole('button', { name: '2024-03-05' }).isDisabled(), true);
+    await picker.getByRole('button', { name: 'Calendar colour' }).click();
+    const palette = page.getByRole('region', { name: 'Board date colour palette' });
+    assert.ok(await palette.getByRole('slider', { name: 'Hue' }).isVisible());
+    await palette.getByRole('button', { name: 'Choose #22c55e' }).click();
+    assert.equal(await palette.getByRole('spinbutton', { name: 'Green' }).inputValue(), '197');
+    const hex = palette.getByRole('textbox', { name: 'Hex colour' });
+    await hex.fill('#123456');
+    assert.equal(await page.locator('body').getAttribute('data-accent'), '#123456');
+    await palette.getByRole('button', { name: 'Done' }).click();
+    assert.equal(await palette.isVisible(), false);
+    const selectedDate = picker.getByRole('button', { name: '2024-03-01' });
+    assert.match(await selectedDate.evaluate(node => getComputedStyle(node).boxShadow), /rgb\(18, 52, 86\)/u);
+    await picker.getByRole('button', { name: 'Calendar colour' }).click();
+    await palette.getByRole('button', { name: 'Use theme colour' }).click();
+    assert.equal(await page.locator('body').getAttribute('data-accent'), '');
+    await page.keyboard.press('Escape');
+    assert.equal(await palette.isVisible(), false);
+    assert.equal(await picker.isVisible(), true);
     await picker.getByRole('button', { name: '2024-03-01' }).press('ArrowLeft');
     assert.equal(await picker.getByRole('table').getAttribute('aria-label'), '2024-02');
     assert.equal(await page.locator(':focus').getAttribute('data-date'), '2024-02-29');

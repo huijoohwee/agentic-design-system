@@ -1,5 +1,7 @@
 /* Calendar navigator uses the panel, form control and selection tokens. */
+@import "./rich-text.css";
 .agentic-calendar { display: grid; justify-items: start; gap: var(--agentic-control-padding-block); }
+.agentic-calendar [popover]:not(:popover-open) { display: none; }
 .agentic-calendar-label, .agentic-calendar-month { font: var(--agentic-font-size-body)/var(--agentic-line-height-body) var(--agentic-font-sans); }
 .agentic-calendar-trigger, .agentic-calendar-navigation, .agentic-calendar-actions {
   display: flex; align-items: center; gap: var(--agentic-control-padding-inline);
@@ -26,14 +28,18 @@
 .agentic-calendar-picker table { inline-size: 100%; table-layout: fixed; margin-block: var(--agentic-panel-gap); border-spacing: 0; }
 .agentic-calendar-picker th { font: var(--agentic-theme-text-xs, .75rem)/var(--agentic-line-height-body) var(--agentic-font-sans); }
 .agentic-calendar-picker td { padding: 0; }
-.agentic-calendar-trigger, .agentic-calendar-picker .agentic-form-control {
+.agentic-calendar-trigger, .agentic-calendar-navigation .agentic-form-control, .agentic-calendar-actions > button,
+.agentic-calendar-picker [data-date] {
   background: var(--agentic-panel-background); color: var(--agentic-panel-foreground);
 }
 .agentic-calendar-picker [data-date] { inline-size: 100%; min-block-size: 2.75rem; padding-inline: 0; border-color: transparent; }
 .agentic-calendar-picker [data-outside="true"] { color: var(--agentic-base-text-secondary, GrayText); }
-.agentic-calendar :is(button:enabled, .agentic-calendar-trigger):hover { background: var(--agentic-control-hover-background); }
-.agentic-calendar-picker [aria-pressed="true"] {
+.agentic-calendar :is(.agentic-calendar-trigger, .agentic-calendar-navigation button:enabled, .agentic-calendar-actions > button, [data-date]:enabled):hover {
+  background: var(--agentic-control-hover-background);
+}
+.agentic-calendar-picker [data-date][aria-pressed="true"] {
   color: var(--agentic-control-selected-foreground); background: var(--agentic-control-selected-background);
   border-color: var(--agentic-control-selected-foreground);
+  box-shadow: inset 0 -3px var(--agentic-calendar-accent, transparent);
 }
 .agentic-calendar-picker [aria-invalid="true"] { outline: var(--agentic-control-focus-width) solid Mark; }

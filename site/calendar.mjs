@@ -1,4 +1,5 @@
 import { createDesignIcon } from './toolbar-icons.js';
+import { createColorPalette, DEFAULT_COLOR_SWATCHES, normalizeHexColor } from './color.js';
 
 const firstMonth = '0001-01';
 const isoDay = date => date.toISOString().slice(0, 10);
@@ -24,7 +25,9 @@ function monthGrid(month) {
   return Array.from({ length: cells }, (_, i) => isoDay(move(new Date(first), i - leading)));
 }
 
-export function createCalendarNavigator(document, { label, value, max, optional = false, onSelect }) {
+export function createCalendarNavigator(document, {
+  label, value, max, optional = false, onSelect, accent = '', onAccentChange,
+}) {
   if (!validDay(max)) throw new RangeError('Expected an ISO calendar maximum');
   const lastMonth = max.slice(0, 7);
   let selected = '';
@@ -111,8 +114,40 @@ export function createCalendarNavigator(document, { label, value, max, optional 
   const actions = el('div', 'agentic-calendar-actions');
   actions.append(button('Latest available', () => choose(max)));
   if (optional) actions.append(button('Clear date', () => choose('')));
-  picker.append(navigation, table, actions);
+  const palette = el('section', 'agentic-color-palette');
+  palette.setAttribute('popover', 'auto');
+  palette.setAttribute('aria-label', label + ' colour palette');
+  const paletteHeading = el('header');
+  const done = button('Done', () => palette.hidePopover());
+  const reset = button('Use theme colour', () => changeAccent(''));
+  paletteHeading.append(el('strong', '', 'Calendar colour'), done);
+  palette.append(paletteHeading);
+  const paletteTrigger = button('', () => {
+    paletteEditor ??= createColorPalette(palette, { value: editorAccent(), onValueChange: changeAccent });
+    if (!reset.isConnected) palette.append(reset);
+  });
+  paletteTrigger.setAttribute('aria-label', 'Calendar colour');
+  paletteTrigger.title = 'Calendar colour';
+  paletteTrigger.popoverTargetElement = palette;
+  paletteTrigger.append(createDesignIcon('Palette', document));
+  actions.append(paletteTrigger);
+  picker.append(navigation, table, actions, palette);
   element.append(field, trigger, picker);
+
+  let paletteEditor;
+  const editorAccent = () => accent || DEFAULT_COLOR_SWATCHES[3];
+  function setAccent(next, fromPalette = false) {
+    const color = next === '' ? '' : normalizeHexColor(next);
+    if (color === null) throw new RangeError('Expected a hex calendar accent');
+    accent = color;
+    if (color) element.style.setProperty('--agentic-calendar-accent', color);
+    else element.style.removeProperty('--agentic-calendar-accent');
+    if (!fromPalette) paletteEditor?.update(editorAccent());
+  }
+  function changeAccent(color) {
+    setAccent(color, Boolean(color));
+    onAccentChange?.(color);
+  }
 
   function setValue(day) {
     if (!(optional && day === '') && (!validDay(day) || day > max)) throw new RangeError('Date outside the calendar');
@@ -167,5 +202,6 @@ export function createCalendarNavigator(document, { label, value, max, optional 
     if (tabStop) tabStop.tabIndex = 0;
   }
   setValue(value);
-  return { element, setValue, close };
+  setAccent(accent);
+  return { element, setValue, setAccent, close };
 }
