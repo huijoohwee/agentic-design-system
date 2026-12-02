@@ -15,6 +15,7 @@ const expectedFiles = [
   "site/annotation-targets.js", "site/annotation-targets.d.ts",
   "site/dashboard-range.mjs", "site/dashboard-range.css", "site/dashboard-range.d.mts",
   "site/dashboard.mjs", "site/dashboard.d.mts", "packages/react-dashboard/src/index.ts", "scripts/dashboard-renderer.test.mjs",
+  "site/calendar.mjs", "site/calendar.d.mts", "site/calendar.css", "scripts/calendar.test.mjs",
   "site/panels.css", "site/skills-commands.js", "site/skills-commands.d.ts", "site/skills-commands.css",
   "site/floating-panel.js", "site/inline-editor.js", "site/inline-editor.d.ts",
   "site/viewer-surface.js", "site/viewer-surface.d.ts", "site/viewer-surface.css", "packages/react-viewer/src/document-blocks.tsx", "packages/react-viewer/src/index.tsx", "scripts/viewer-surface.test.mjs",
