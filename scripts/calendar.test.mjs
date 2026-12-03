@@ -74,6 +74,11 @@ test('The ISO date navigator shares the color palette frame in light and dark', 
       await trigger.click();
       const light = await frame(picker);
       assert.deepEqual(light, await frame(reference));
+      await page.evaluate(() => document.documentElement.style.setProperty('--agentic-control-border-width', '3px'));
+      for (const element of [picker, reference]) {
+        assert.equal(await element.evaluate(node => getComputedStyle(node).borderTopWidth), '3px');
+      }
+      await page.evaluate(() => document.documentElement.style.removeProperty('--agentic-control-border-width'));
       await page.emulateMedia({ colorScheme: 'dark' });
       const dark = await frame(picker);
       assert.deepEqual(dark, await frame(reference));
