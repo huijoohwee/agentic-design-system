@@ -51,3 +51,11 @@
 @media (pointer: coarse) {
   .agentic-map-marker { min-inline-size: 44px; min-block-size: 44px; }
 }
+.agentic-geo-svg { display: block; background: var(--kg-surface-bg); }
+.agentic-geo-area { fill: var(--kg-app-bg); stroke: var(--kg-text-tertiary); stroke-width: 1; }
+.agentic-geo-line { stroke: var(--kg-accent); stroke-width: 2; }
+.agentic-geo-point { fill: var(--kg-text-primary); stroke: var(--kg-surface-bg); stroke-width: 2; }
+.agentic-geo-glyph { fill: var(--kg-surface-bg); font: 600 var(--kg-text-xs)/1 var(--agentic-font-sans); pointer-events: none; }
+.agentic-geo-svg [role="button"] { cursor: pointer; }
+.agentic-geo-svg [aria-pressed="true"] .agentic-geo-point,
+.agentic-geo-svg [role="button"]:focus-visible .agentic-geo-point { fill: var(--kg-accent); }
