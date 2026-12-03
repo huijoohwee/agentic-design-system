@@ -37,7 +37,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Enforce shared owner reuse
-        uses: huijoohwee/agentic-os/.github/actions/owner-reuse@f61c3f05eb5c5aac7a876b6ca2f46ec2b76715a7
+        uses: huijoohwee/agentic-os/.github/actions/owner-reuse@8cf8d9b8427ae722a8d5cdbc116166e40ca9aca7
         with:
           baseline: efb6c8e3b19898ccfe48b060a9ecc99c24a4000e
       - name: Check JavaScript syntax
