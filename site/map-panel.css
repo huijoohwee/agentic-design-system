@@ -11,7 +11,6 @@
   --agentic-map-label: var(--kg-text-secondary);
   --agentic-map-halo: var(--kg-surface-bg);
 }
-.agentic-map-panel > .agentic-panel-header { flex: none; min-block-size: max-content; }
 .agentic-map-viewport {
   position: relative; flex: none; overflow: hidden;
   block-size: clamp(20rem, 56svh, 44rem);

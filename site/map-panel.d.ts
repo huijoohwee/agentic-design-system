@@ -15,3 +15,5 @@ export function createMapMarker(doc: Document, options: {
   glyph: string
   onSelect: () => void
 }): HTMLButtonElement
+
+export function readMapPalette(element: HTMLElement): Record<'water' | 'land' | 'area' | 'area-muted' | 'boundary' | 'label' | 'halo', string>

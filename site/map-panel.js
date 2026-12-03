@@ -48,3 +48,13 @@ export function createMapMarker(doc, { label, glyph, onSelect }) {
   button.addEventListener('click', onSelect)
   return button
 }
+
+/** Resolve the palette after the panel stylesheet and host theme have loaded. */
+export function readMapPalette(element) {
+  const css = element.ownerDocument.defaultView.getComputedStyle(element)
+  return Object.fromEntries(['water','land','area','area-muted','boundary','label','halo'].map(role => {
+    const color = css.getPropertyValue('--agentic-map-' + role).trim()
+    if (!color) throw new Error('Missing map palette color: ' + role)
+    return [role, color]
+  }))
+}
