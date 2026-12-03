@@ -85,6 +85,11 @@
       "import": "./packages/react-viewer/src/index.tsx"
     },
     "./viewer.css": "./site/viewer-surface.css",
+    "./map-panel": {
+      "types": "./site/map-panel.d.ts",
+      "import": "./site/map-panel.js"
+    },
+    "./map-panel.css": "./site/map-panel.css",
     "./collection-layout": {
       "types": "./site/collection-layout.d.ts",
       "import": "./site/collection-layout.js"
