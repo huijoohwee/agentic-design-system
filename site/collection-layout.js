@@ -35,3 +35,39 @@ export function mountCollectionLayoutPicker(host, { layout, label, labelPrefix =
   host.replaceChildren(controls);
   return { setLayout, destroy: () => controls.remove() };
 }
+
+/** Align the original table header with the intersection of its vertical scrollports. */
+export function createStickyTableHeader(table, scrollContainers) {
+  const header = table.tHead;
+  const view = table.ownerDocument.defaultView;
+  if (!header || !view) throw new TypeError('Sticky tables require a rendered header');
+
+  const originalTransform = header.style.transform;
+  let shift = 0;
+
+  return {
+    update() {
+      let clipTop = 0;
+      for (const container of scrollContainers) {
+        if (container.scrollHeight <= container.clientHeight + 1) continue;
+        const { overflowY } = view.getComputedStyle(container);
+        if (overflowY !== 'auto' && overflowY !== 'scroll' && overflowY !== 'overlay') continue;
+        // Scroll padding changes navigation targets. The scrollport itself starts at its inner border.
+        clipTop = Math.max(clipTop, container.getBoundingClientRect().top + container.clientTop);
+      }
+      const bounds = header.getBoundingClientRect();
+      const naturalTop = bounds.top - shift;
+      const limit = table.getBoundingClientRect().bottom - bounds.height;
+      const nextShift = Math.max(0, Math.min(clipTop, limit) - naturalTop);
+      if (nextShift !== shift) {
+        shift = nextShift;
+        header.style.transform = shift ? `translateY(${shift}px) ${originalTransform}`.trim() : originalTransform;
+      }
+      return naturalTop + shift + bounds.height;
+    },
+    reset() {
+      shift = 0;
+      header.style.transform = originalTransform;
+    },
+  };
+}
