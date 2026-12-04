@@ -140,6 +140,7 @@ test('panel surfaces use the active profile and share one border with their cont
   const toolbar = read('../site/toolbar.css')
   assert.match(toolbar, /\.agentic-table-head,\s*\.agentic-panel-section-header\[data-agentic-sticky="true"\] \{\s*background: linear-gradient\(var\(--agentic-panel-background\), var\(--agentic-panel-background\)\) Canvas;/)
   assert.match(toolbar, /--agentic-control-sticky-header-inset: 0px;/)
+  assert.match(toolbar, /\.agentic-sticky-header \{\s*position: sticky;\s*inset-block-start: var\(--agentic-control-sticky-header-inset\);/)
   for (const path of ['collection-layout.css', 'panel-section.css', 'skills-commands.css']) {
     const css = read('../site/' + path)
     assert.match(css, /@import "\.\/toolbar\.css";/)

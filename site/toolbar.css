@@ -5,6 +5,11 @@
   --agentic-toolbar-dock-height: calc(var(--agentic-toolbar-height) + 2 * var(--agentic-toolbar-inset) + env(safe-area-inset-top));
   --agentic-control-sticky-header-inset: 0px;
 }
+.agentic-sticky-header {
+  position: sticky;
+  inset-block-start: var(--agentic-control-sticky-header-inset);
+}
+.agentic-sticky-header,
 .agentic-table-head,
 .agentic-panel-section-header[data-agentic-sticky="true"] {
   background: linear-gradient(var(--agentic-panel-background), var(--agentic-panel-background)) Canvas;
