@@ -356,18 +356,18 @@ test('shared table headers use scrollport borders and release at the end of the 
     getBoundingClientRect: () => ({ top: headingTop, bottom: headingTop + 35, left: 0, right: 350 }),
   }
   const heading = { computedStyle: { position: 'relative' }, parentElement: stickySection }
-  const inner = {
+  const inner = Object.assign(new EventTarget(), {
     scrollHeight: 900, clientHeight: 300, clientTop: 1,
     computedStyle: { overflowY: 'auto', scrollPaddingTop: '50px' },
     getBoundingClientRect: () => ({ top: 66, bottom: 366 }),
     querySelectorAll: () => [],
-  }
-  const outer = {
+  })
+  const outer = Object.assign(new EventTarget(), {
     scrollHeight: 1400, clientHeight: 600, clientTop: 1,
     computedStyle: { overflowY: 'scroll', scrollPaddingTop: '146px' },
     getBoundingClientRect: () => ({ top: 47, bottom: 647 }),
     querySelectorAll: () => [heading],
-  }
+  })
   let naturalTop = -120
   let bottom = 400
   const header = {

@@ -113,30 +113,33 @@ export function createStickyTableHeader(table, scrollContainers) {
   const originalTransform = header.style.transform;
   let shift = 0;
 
+  const update = () => {
+    let clipTop = 0;
+    const tableBounds = table.getBoundingClientRect();
+    for (const container of scrollContainers) {
+      if (container.scrollHeight <= container.clientHeight + 1) continue;
+      const { overflowY } = view.getComputedStyle(container);
+      if (overflowY !== 'auto' && overflowY !== 'scroll' && overflowY !== 'overlay') continue;
+      // Scroll padding changes navigation targets. The scrollport itself starts at its inner border.
+      clipTop = Math.max(clipTop, readStickyContentEdge(view, container, table, tableBounds, container.getBoundingClientRect()));
+    }
+    const inset = Number.parseFloat(view.getComputedStyle(header).insetBlockStart) || 0;
+    const bounds = header.getBoundingClientRect();
+    const naturalTop = bounds.top - shift;
+    const limit = tableBounds.bottom - bounds.height;
+    const nextShift = Math.max(0, Math.min(clipTop + inset, limit) - naturalTop);
+    if (nextShift !== shift) {
+      shift = nextShift;
+      header.style.transform = shift ? `translateY(${shift}px) ${originalTransform}`.trim() : originalTransform;
+    }
+    return naturalTop + shift + bounds.height;
+  };
+  // Keep the header aligned in the scroll event even when consumers defer row layout.
+  for (const container of scrollContainers) container.addEventListener('scroll', update, { passive: true });
   return {
-    update() {
-      let clipTop = 0;
-      const tableBounds = table.getBoundingClientRect();
-      for (const container of scrollContainers) {
-        if (container.scrollHeight <= container.clientHeight + 1) continue;
-        const { overflowY } = view.getComputedStyle(container);
-        if (overflowY !== 'auto' && overflowY !== 'scroll' && overflowY !== 'overlay') continue;
-        // Scroll padding changes navigation targets. The scrollport itself starts at its inner border.
-        clipTop = Math.max(clipTop, readStickyContentEdge(view, container, table, tableBounds, container.getBoundingClientRect()));
-      }
-      // Match the native sticky inset defined by the collection stylesheet.
-      const inset = Number.parseFloat(view.getComputedStyle(header).insetBlockStart) || 0;
-      const bounds = header.getBoundingClientRect();
-      const naturalTop = bounds.top - shift;
-      const limit = tableBounds.bottom - bounds.height;
-      const nextShift = Math.max(0, Math.min(clipTop + inset, limit) - naturalTop);
-      if (nextShift !== shift) {
-        shift = nextShift;
-        header.style.transform = shift ? `translateY(${shift}px) ${originalTransform}`.trim() : originalTransform;
-      }
-      return naturalTop + shift + bounds.height;
-    },
+    update,
     reset() {
+      for (const container of scrollContainers) container.removeEventListener('scroll', update);
       shift = 0;
       header.style.transform = originalTransform;
     },

@@ -197,6 +197,40 @@ try {
     assert.ok(nativeSamples.samples.every(sample => sample.x === 90 && Math.abs(sample.gap) <= 1
       && Math.abs(sample.toolbarX) <= 1 && Math.abs(sample.alignment) <= 1 && !sample.transformed), JSON.stringify(nativeSamples));
     assert.ok(nativeSamples.outerMovement > 0, device + ' stacked rows must leave with the collection');
+    const embeddedSamples = await table.evaluate(async () => {
+      const { bindStickyCollectionToolbar, createStickyTableHeader } = await import('./collection-layout.js');
+      const collection = document.querySelector('.agentic-collection-scrollport').cloneNode(true);
+      collection.className = '';
+      collection.style.cssText = 'overflow: clip; inline-size: min(100%, 320px)';
+      const toolbar = collection.querySelector('header');
+      toolbar.classList.remove('agentic-collection-toolbar-header');
+      toolbar.dataset.agenticCollectionToolbar = toolbar.dataset.agenticSticky = 'true';
+      const grid = collection.querySelector('table');
+      const frame = grid.parentElement;
+      const viewer = document.createElement('div');
+      viewer.style.cssText = 'block-size: 210px; overflow: auto';
+      viewer.append(collection);
+      document.body.append(viewer);
+      const unbind = bindStickyCollectionToolbar(toolbar);
+      const positioner = createStickyTableHeader(grid, [frame, viewer]);
+      const samples = [];
+      for (const offset of [45, 168, 252, 72, 0]) {
+        const gap = new Promise(resolve => viewer.addEventListener('scroll', () => {
+          resolve(grid.tHead.getBoundingClientRect().top - toolbar.getBoundingClientRect().bottom);
+        }, { once: true }));
+        viewer.scrollTop = offset;
+        samples.push(await gap);
+      }
+      positioner.reset();
+      viewer.scrollTop = 100;
+      await new Promise(resolve => viewer.addEventListener('scroll', resolve, { once: true }));
+      const reset = grid.tHead.style.transform === '';
+      unbind();
+      viewer.remove();
+      return { samples, reset };
+    });
+    assert.ok(embeddedSamples.reset && embeddedSamples.samples.every(gap => Math.abs(gap) <= 1),
+      device + ' embedded header moved during the scroll event ' + JSON.stringify(embeddedSamples));
     const sectionSamples = await table.evaluate(async () => {
       const samples = [];
       for (const frame of document.querySelectorAll('.agentic-panel-tab-body, .agentic-skills-body')) {
