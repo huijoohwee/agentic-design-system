@@ -4,6 +4,8 @@
 .agentic-table-frame {
   min-inline-size: 0;
   max-inline-size: 100%;
+  /* Hosts can bound the frame without introducing a second scrollport. */
+  max-block-size: var(--agentic-table-frame-max-block-size, none);
   overflow: auto;
 }
 table[data-agentic-table-fit] {

@@ -88,6 +88,39 @@ try {
       requiredTargets: ['fixture'], checkOverlayStylesheet: true,
     }), /overlay-stylesheet-blocked/u);
     process.stdout.write(`${device} rendered annotation targets passed: ${report.targetCount}\n`);
+    const table = await context.newPage();
+    const fixtureUrl = new URL('sticky-table-fixture', origin).href;
+    await table.route(fixtureUrl, route => route.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="collection-layout.css">
+        <div id="table-host" style="--agentic-table-frame-max-block-size: 160px">
+          <div class="agentic-table-frame">
+            <table data-agentic-table-fit="container" style="border-collapse: separate; border-spacing: 0">
+              <thead class="agentic-table-head"><tr><th scope="col" class="agentic-table-column-header">Area</th></tr></thead>
+              <tbody>${Array.from({ length: 30 }, (_, index) => `<tr><td style="height: 24px">Area ${index + 1}</td></tr>`).join('')}</tbody>
+            </table>
+          </div>
+        </div>`,
+    }));
+    await table.goto(fixtureUrl);
+    const scrollSamples = await table.evaluate(async () => {
+      const frame = document.querySelector('.agentic-table-frame');
+      const header = frame.querySelector('th');
+      const samples = [];
+      for (const offset of [0, 48, 240, 75, 0]) {
+        frame.scrollTop = offset;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        samples.push({
+          offset: frame.scrollTop,
+          gap: header.getBoundingClientRect().top - frame.getBoundingClientRect().top,
+        });
+      }
+      return samples;
+    });
+    assert.deepEqual(scrollSamples.map(sample => sample.offset), [0, 48, 240, 75, 0]);
+    assert.ok(scrollSamples.every(sample => Math.abs(sample.gap) <= 1), device + ' header moved ' + JSON.stringify(scrollSamples));
+    process.stdout.write(`${device} table header stayed flush on scroll down and up\n`);
     await context.close();
   }
 } finally {
