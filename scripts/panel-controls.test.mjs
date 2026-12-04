@@ -363,6 +363,7 @@ test('shared table headers use scrollport borders and release at the end of the 
   let bottom = 400
   const header = {
     style: { transform: '' },
+    computedStyle: { insetBlockStart: '0px' },
     getBoundingClientRect() {
       return { top: naturalTop + (Number.parseFloat(this.style.transform.slice(11)) || 0), height: 38 }
     },
@@ -377,6 +378,9 @@ test('shared table headers use scrollport borders and release at the end of the 
   assert.equal(sticky.update(), 105, 'repeated measurements stay stationary')
   inner.scrollHeight = inner.clientHeight
   assert.equal(sticky.update(), 86, 'the outer border owns an embedded table')
+  header.computedStyle.insetBlockStart = '4px'
+  assert.equal(sticky.update(), 90, 'outer positioning uses the same inset as CSS sticky')
+  header.computedStyle.insetBlockStart = '0px'
   bottom = 64
   assert.equal(sticky.update(), 64, 'the header cannot leave its table')
   naturalTop = 140

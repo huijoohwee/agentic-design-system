@@ -105,8 +105,9 @@ table[data-agentic-table-fit="container"] {
 }
 
 .agentic-table-head {
+  --agentic-table-header-inset: 0px;
   position: sticky;
-  inset-block-start: 0;
+  inset-block-start: var(--agentic-table-header-inset);
   z-index: 30;
   isolation: isolate;
   background: var(--agentic-panel-background);

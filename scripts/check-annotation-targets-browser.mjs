@@ -106,7 +106,7 @@ try {
     await table.goto(fixtureUrl);
     const scrollSamples = await table.evaluate(async () => {
       const frame = document.querySelector('.agentic-table-frame');
-      const header = frame.querySelector('th');
+      const header = frame.querySelector('thead');
       const samples = [];
       for (const offset of [0, 48, 240, 75, 0]) {
         frame.scrollTop = offset;
@@ -114,11 +114,13 @@ try {
         samples.push({
           offset: frame.scrollTop,
           gap: header.getBoundingClientRect().top - frame.getBoundingClientRect().top,
+          inset: getComputedStyle(header).insetBlockStart,
         });
       }
       return samples;
     });
     assert.deepEqual(scrollSamples.map(sample => sample.offset), [0, 48, 240, 75, 0]);
+    assert.ok(scrollSamples.every(sample => sample.inset === '0px'), device + ' header inset must be flush');
     assert.ok(scrollSamples.every(sample => Math.abs(sample.gap) <= 1), device + ' header moved ' + JSON.stringify(scrollSamples));
     process.stdout.write(`${device} table header stayed flush on scroll down and up\n`);
     await context.close();

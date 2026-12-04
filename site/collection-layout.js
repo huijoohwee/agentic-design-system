@@ -55,10 +55,12 @@ export function createStickyTableHeader(table, scrollContainers) {
         // Scroll padding changes navigation targets. The scrollport itself starts at its inner border.
         clipTop = Math.max(clipTop, container.getBoundingClientRect().top + container.clientTop);
       }
+      // Match the native sticky inset defined by the collection stylesheet.
+      const inset = Number.parseFloat(view.getComputedStyle(header).insetBlockStart) || 0;
       const bounds = header.getBoundingClientRect();
       const naturalTop = bounds.top - shift;
       const limit = table.getBoundingClientRect().bottom - bounds.height;
-      const nextShift = Math.max(0, Math.min(clipTop, limit) - naturalTop);
+      const nextShift = Math.max(0, Math.min(clipTop + inset, limit) - naturalTop);
       if (nextShift !== shift) {
         shift = nextShift;
         header.style.transform = shift ? `translateY(${shift}px) ${originalTransform}`.trim() : originalTransform;
