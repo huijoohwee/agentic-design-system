@@ -28,6 +28,8 @@ Consumer projections bind the exact Design System revision and file digests. Rol
 
 For a native browser, import `mountFloatingPanel` from `agentic-design-system/floating-panel`. Pass the opening button, a hidden container with a unique ID, and a label. Each direct child supplies a stable `data-panel-tab` key, `data-panel-label`, optional registry `data-panel-icon`, and the product content. The component builds the shell on first open, handles tab navigation and provides the shared Close control. A host that edits text can supply `returnFocus` to restore its editor selection.
 
+For the phone bottom sheet, import `mountBottomSheet` from `site/bottom-sheet.js` and pass a `.agentic-panel-bottom-dock` element. It adds a 48 px handle button, steps between `collapsed`, `half` and `full` with the handle and the arrow keys, and reports each change through `onChange`; the host may call `setPosition`. Escape steps one position down, does nothing at `collapsed`, and returns focus to the opener, using the same Escape guard as `mountFloatingPanel`. The position transition is off under `prefers-reduced-motion`.
+
 ### Shared navigation across routes
 
 Keep the product’s destinations and Skills & Commands trigger in one toolbar template or component. Each participating route uses that owner, the same application base stylesheet, and the Design System toolbar styles. Mark the current destination with `aria-current="page"`. Use the canonical `agentic-design-system/toolbar.css` export for a standalone toolbar or `agentic-design-system/panels.css` for the complete surface. Offline builds may seal the exact pinned source bytes. Test navigation and the panel from each route, including narrow and offline layouts.

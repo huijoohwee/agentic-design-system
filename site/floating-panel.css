@@ -110,6 +110,7 @@
   inline-size: min(var(--agentic-panel-width), calc(100vw - 2 * var(--agentic-menu-edge-gap)));
   max-block-size: calc(100dvh - 2 * var(--agentic-menu-edge-gap));
 }
+.agentic-sheet-handle { display: none; }
 .agentic-panel-bottom-dock {
   position: fixed; z-index: var(--agentic-floating-panel-layer, 4);
   inset-inline: max(var(--agentic-menu-edge-gap), env(safe-area-inset-left)) max(var(--agentic-menu-edge-gap), env(safe-area-inset-right));
@@ -242,7 +243,18 @@
   }
   .agentic-panel-bottom-dock { max-block-size: min(var(--agentic-panel-bottom-height), 45dvh); }
   /* Phone sheet positions; the host sets data-agentic-sheet-position. half matches the 45dvh cap above. */
-  .agentic-panel-bottom-dock[data-agentic-sheet-position="collapsed"] { block-size: var(--agentic-toolbar-height); max-block-size: var(--agentic-toolbar-height); }
+  .agentic-panel-bottom-dock { transition: block-size 200ms ease, max-block-size 200ms ease; }
+  .agentic-panel-bottom-dock[data-agentic-sheet-position="collapsed"] { block-size: var(--agentic-control-height-touch); max-block-size: var(--agentic-control-height-touch); }
+  /* The handle is the only collapsed content, so it sets the collapsed height at the touch target size. */
+  .agentic-sheet-handle {
+    display: flex; align-items: center; justify-content: center; inline-size: 100%;
+    min-block-size: var(--agentic-control-height-touch); min-inline-size: var(--agentic-control-height-touch);
+    margin: 0; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; touch-action: manipulation;
+  }
+  .agentic-sheet-handle::before {
+    content: ""; inline-size: 2.5rem; block-size: 0.25rem; border-radius: 0.125rem; background: currentColor; opacity: 0.5;
+  }
+  .agentic-sheet-handle:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
   .agentic-panel-bottom-dock[data-agentic-sheet-position="half"] { block-size: 45dvh; max-block-size: 45dvh; }
   .agentic-panel-bottom-dock[data-agentic-sheet-position="full"] { block-size: calc(100dvh - 2 * var(--agentic-menu-edge-gap)); max-block-size: calc(100dvh - 2 * var(--agentic-menu-edge-gap)); }
   .agentic-floating-panel-dock,
@@ -250,4 +262,7 @@
     inset-inline-end: max(var(--agentic-menu-edge-gap), env(safe-area-inset-right));
     inline-size: min(var(--agentic-panel-width), calc(100vw - 2 * var(--agentic-menu-edge-gap)));
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agentic-panel-bottom-dock { transition: none; }
 }

@@ -66,6 +66,7 @@ const expectedFiles = [
   "site/icons.json",
   "site/ui-intent-palette.json",
   "site/map-panel.js", "site/map-panel.d.ts", "site/map-panel.css",
+  "site/bottom-sheet.js", "site/bottom-sheet.d.ts", "scripts/bottom-sheet.test.mjs",
   "site/collection-layout.js", "site/collection-layout.d.ts", "site/collection-layout.css",
   "site/panel-section.js", "site/panel-section.d.ts", "site/panel-section.css",
   "packages/react-panels/src/PanelSection.tsx", "scripts/panel-section.test.mjs", "scripts/map-panel.test.mjs",
