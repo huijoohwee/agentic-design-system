@@ -100,6 +100,51 @@ export function bindStickyCollectionToolbar(header) {
   };
 }
 
+function linkTableHeaderToScroll(view, table, header) {
+  if (typeof view.ScrollTimeline !== 'function' || !('rangeStart' in view.Animation.prototype)) return null;
+  const collection = table.closest(':has(> [data-agentic-collection-toolbar])');
+  const toolbar = collection?.querySelector(':scope > [data-agentic-collection-toolbar]');
+  if (!toolbar || [toolbar, header].some(element => view.getComputedStyle(element).translate !== 'none')) return null;
+  const { position, insetBlockStart } = toolbar.style;
+  let animations, source, start, distance;
+  const reset = () => {
+    if (!animations) return;
+    for (const animation of animations) animation.cancel();
+    Object.assign(toolbar.style, { position, insetBlockStart });
+    animations = source = undefined;
+  };
+  return {
+    offset: () => animations ? Number.parseFloat(view.getComputedStyle(header).translate.split(' ')[1]) || 0 : 0,
+    update(port, naturalTop, inset, travel) {
+      const edge = readStickyContentEdge(view, port, toolbar, collection.getBoundingClientRect(), port.getBoundingClientRect());
+      const nextStart = port.scrollTop + naturalTop - edge - toolbar.getBoundingClientRect().height - inset;
+      if (source === port && Math.abs(start - nextStart) < 0.1 && Math.abs(distance - travel) < 0.1) {
+        return Math.max(0, Math.min(distance, port.scrollTop - start));
+      }
+      start = nextStart;
+      distance = travel;
+      const keyframes = [{ translate: '0 0' }, { translate: `0 ${distance}px` }];
+      const rangeStart = `${start}px`, rangeEnd = `${start + distance}px`;
+      if (source !== port) {
+        reset();
+        source = port;
+        Object.assign(toolbar.style, { position: 'relative', insetBlockStart: 'auto' });
+        const timeline = new view.ScrollTimeline({ source, axis: 'y' });
+        // Sample one scroll offset for both rows, even between main-thread scroll events.
+        animations = [toolbar, header].map(element => element.animate(keyframes, { timeline, rangeStart, rangeEnd, fill: 'both' }));
+      } else {
+        for (const animation of animations) {
+          animation.rangeStart = rangeStart;
+          animation.rangeEnd = rangeEnd;
+          animation.effect.setKeyframes(keyframes);
+        }
+      }
+      return Math.max(0, Math.min(distance, port.scrollTop - start));
+    },
+    reset,
+  };
+}
+
 /** Align the original table header with the visible edge of its vertical scrollports. */
 export function createStickyTableHeader(table, scrollContainers) {
   const header = table.tHead;
@@ -111,22 +156,34 @@ export function createStickyTableHeader(table, scrollContainers) {
   }
 
   const originalTransform = header.style.transform;
+  const scrollLink = linkTableHeaderToScroll(view, table, header);
   let shift = 0;
 
   const update = () => {
-    let clipTop = 0;
+    const activePorts = [];
     const tableBounds = table.getBoundingClientRect();
     for (const container of scrollContainers) {
       if (container.scrollHeight <= container.clientHeight + 1) continue;
       const { overflowY } = view.getComputedStyle(container);
       if (overflowY !== 'auto' && overflowY !== 'scroll' && overflowY !== 'overlay') continue;
-      // Scroll padding changes navigation targets. The scrollport itself starts at its inner border.
-      clipTop = Math.max(clipTop, readStickyContentEdge(view, container, table, tableBounds, container.getBoundingClientRect()));
+      activePorts.push(container);
     }
     const inset = Number.parseFloat(view.getComputedStyle(header).insetBlockStart) || 0;
     const bounds = header.getBoundingClientRect();
-    const naturalTop = bounds.top - shift;
+    const naturalTop = bounds.top - shift - (scrollLink?.offset() ?? 0);
     const limit = tableBounds.bottom - bounds.height;
+    if (scrollLink && activePorts.length === 1 && activePorts[0] !== scrollContainers[0] && limit > naturalTop) {
+      if (shift) header.style.transform = originalTransform;
+      shift = 0;
+      const port = activePorts[0];
+      return naturalTop + scrollLink.update(port, naturalTop, inset, limit - naturalTop) + bounds.height;
+    }
+    scrollLink?.reset();
+    let clipTop = 0;
+    for (const container of activePorts) {
+      // Scroll padding changes navigation targets. The scrollport itself starts at its inner border.
+      clipTop = Math.max(clipTop, readStickyContentEdge(view, container, table, tableBounds, container.getBoundingClientRect()));
+    }
     const nextShift = Math.max(0, Math.min(clipTop + inset, limit) - naturalTop);
     if (nextShift !== shift) {
       shift = nextShift;
@@ -140,6 +197,7 @@ export function createStickyTableHeader(table, scrollContainers) {
     update,
     reset() {
       for (const container of scrollContainers) container.removeEventListener('scroll', update);
+      scrollLink?.reset();
       shift = 0;
       header.style.transform = originalTransform;
     },

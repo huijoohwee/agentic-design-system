@@ -209,27 +209,47 @@ try {
       const frame = grid.parentElement;
       const viewer = document.createElement('div');
       viewer.style.cssText = 'block-size: 210px; overflow: auto';
-      viewer.append(collection);
+      const tail = document.createElement('div');
+      tail.style.blockSize = '210px';
+      viewer.append(collection, tail);
       document.body.append(viewer);
       const unbind = bindStickyCollectionToolbar(toolbar);
       const positioner = createStickyTableHeader(grid, [frame, viewer]);
+      positioner.update();
+      const animation = grid.tHead.getAnimations()[0];
       const samples = [];
+      const pinnedPositions = [];
       for (const offset of [45, 168, 252, 72, 0]) {
         const gap = new Promise(resolve => viewer.addEventListener('scroll', () => {
           resolve(grid.tHead.getBoundingClientRect().top - toolbar.getBoundingClientRect().bottom);
         }, { once: true }));
         viewer.scrollTop = offset;
         samples.push(await gap);
+        if (offset > 0) {
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          pinnedPositions.push(toolbar.getBoundingClientRect().top - viewer.getBoundingClientRect().top);
+        }
       }
+      const linked = animation?.timeline === toolbar.getAnimations()[0]?.timeline
+        && animation?.timeline?.source === viewer && animation === grid.tHead.getAnimations()[0];
+      frame.scrollLeft = 90;
+      viewer.scrollTop = grid.offsetHeight - grid.tHead.offsetHeight + 10;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const released = grid.getBoundingClientRect().bottom - grid.tHead.getBoundingClientRect().bottom;
+      const alignment = grid.tHead.rows[0].cells[1].getBoundingClientRect().left
+        - grid.tBodies[0].rows[0].cells[1].getBoundingClientRect().left;
       positioner.reset();
       viewer.scrollTop = 100;
       await new Promise(resolve => viewer.addEventListener('scroll', resolve, { once: true }));
-      const reset = grid.tHead.style.transform === '';
+      const reset = grid.tHead.getAnimations().length === 0 && toolbar.getAnimations().length === 0
+        && grid.tHead.style.transform === '' && getComputedStyle(toolbar).position === 'sticky';
       unbind();
       viewer.remove();
-      return { samples, reset };
+      return { samples, pinnedPositions, linked, released, alignment, reset };
     });
-    assert.ok(embeddedSamples.reset && embeddedSamples.samples.every(gap => Math.abs(gap) <= 1),
+    assert.ok(embeddedSamples.linked && embeddedSamples.reset && Math.abs(embeddedSamples.released) <= 1
+      && Math.abs(embeddedSamples.alignment) <= 1 && embeddedSamples.samples.every(gap => Math.abs(gap) <= 1)
+      && embeddedSamples.pinnedPositions.every(top => Math.abs(top) <= 1),
       device + ' embedded header moved during the scroll event ' + JSON.stringify(embeddedSamples));
     const sectionSamples = await table.evaluate(async () => {
       const samples = [];
