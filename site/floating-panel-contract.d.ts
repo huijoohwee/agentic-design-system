@@ -2,6 +2,8 @@ import type * as React from 'react'
 
 export type FloatingPanelRootPlacement = 'flow' | 'dock' | 'viewport-overlay'
 export type FloatingPanelKind = 'main' | 'floating' | 'bottom'
+/** Phone bottom sheet position below 768px, set as data-agentic-sheet-position on .agentic-panel-bottom-dock. */
+export type FloatingPanelSheetPosition = 'collapsed' | 'half' | 'full'
 
 /** Geometry only; visual properties stay owned by the central FloatingPanel stylesheet. */
 export type FloatingPanelPanelStyle = Pick<React.CSSProperties,

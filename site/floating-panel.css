@@ -241,6 +241,10 @@
     max-block-size: min(var(--agentic-panel-main-max-height), var(--agentic-floating-panel-available-block-size));
   }
   .agentic-panel-bottom-dock { max-block-size: min(var(--agentic-panel-bottom-height), 45dvh); }
+  /* Phone sheet positions; the host sets data-agentic-sheet-position. half matches the 45dvh cap above. */
+  .agentic-panel-bottom-dock[data-agentic-sheet-position="collapsed"] { block-size: var(--agentic-toolbar-height); max-block-size: var(--agentic-toolbar-height); }
+  .agentic-panel-bottom-dock[data-agentic-sheet-position="half"] { block-size: 45dvh; max-block-size: 45dvh; }
+  .agentic-panel-bottom-dock[data-agentic-sheet-position="full"] { block-size: calc(100dvh - 2 * var(--agentic-menu-edge-gap)); max-block-size: calc(100dvh - 2 * var(--agentic-menu-edge-gap)); }
   .agentic-floating-panel-dock,
   .agentic-base-floating-panel-root[data-agentic-floating-panel-placement="dock"] {
     inset-inline-end: max(var(--agentic-menu-edge-gap), env(safe-area-inset-right));

@@ -49,6 +49,56 @@ export function createMapMarker(doc, { label, glyph, onSelect }) {
   return button
 }
 
+let groupSerial = 0
+
+/** Pins that share one screen point. Choosing a member calls onSelect(id); the host owns the members and their camera. */
+export function createMapGroupMarker(doc, { label, countLabel, members, onSelect }) {
+  if (!Array.isArray(members) || members.length < 2 || typeof onSelect !== 'function') throw new TypeError('Invalid map group marker binding')
+  const root = doc.createElement('div')
+  root.className = 'agentic-map-group'
+  const toggle = doc.createElement('button')
+  toggle.type = 'button'
+  toggle.className = 'agentic-map-marker agentic-map-marker--group'
+  toggle.title = label
+  toggle.setAttribute('aria-label', label)
+  toggle.setAttribute('aria-expanded', 'false')
+  const mark = doc.createElement('span')
+  mark.className = 'agentic-map-marker-glyph'
+  mark.textContent = countLabel
+  toggle.append(mark)
+  const list = doc.createElement('ul')
+  list.className = 'agentic-map-group-list'
+  list.id = 'agentic-map-group-' + (++groupSerial)
+  list.hidden = true
+  toggle.setAttribute('aria-controls', list.id)
+  function setOpen(open, focusToggle = false) {
+    list.hidden = !open
+    toggle.setAttribute('aria-expanded', String(open))
+    if (focusToggle) toggle.focus({ preventScroll: true })
+  }
+  for (const member of members) {
+    const item = doc.createElement('li')
+    const choice = doc.createElement('button')
+    choice.type = 'button'
+    choice.textContent = member.label
+    choice.addEventListener('click', () => {
+      setOpen(false, true)
+      onSelect(member.id)
+    })
+    item.append(choice)
+    list.append(item)
+  }
+  toggle.addEventListener('click', () => setOpen(list.hidden))
+  root.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || list.hidden || event.defaultPrevented) return
+    event.preventDefault()
+    event.stopPropagation()
+    setOpen(false, true)
+  })
+  root.append(toggle, list)
+  return root
+}
+
 /** Resolve the palette after the panel stylesheet and host theme have loaded. */
 export function readMapPalette(element) {
   const css = element.ownerDocument.defaultView.getComputedStyle(element)

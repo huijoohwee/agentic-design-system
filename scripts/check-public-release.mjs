@@ -68,7 +68,7 @@ const expectedFiles = [
   "site/map-panel.js", "site/map-panel.d.ts", "site/map-panel.css",
   "site/collection-layout.js", "site/collection-layout.d.ts", "site/collection-layout.css",
   "site/panel-section.js", "site/panel-section.d.ts", "site/panel-section.css",
-  "packages/react-panels/src/PanelSection.tsx", "scripts/panel-section.test.mjs",
+  "packages/react-panels/src/PanelSection.tsx", "scripts/panel-section.test.mjs", "scripts/map-panel.test.mjs",
   "site/key-type-value.js", "site/key-type-value.d.ts",
   "site/hover.js", "site/hover.d.ts", "site/hover-text.js", "site/hover-text.d.ts", "site/hover.css",
   "site/registry.css",
