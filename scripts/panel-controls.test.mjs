@@ -345,3 +345,46 @@ test('annotation audit accepts an explicitly named search form as a semantic lan
   const root = { querySelectorAll: selector => selector === SELECTION_TARGET_SELECTOR ? [target] : [] }
   assert.equal(assertAnnotationTargets(root).targets[0].ok, true)
 })
+
+test('shared table headers use scrollport borders and release at the end of the table', async () => {
+  const { createStickyTableHeader } = await import('../site/collection-layout.js')
+  const view = { getComputedStyle: element => element.computedStyle }
+  const inner = {
+    scrollHeight: 900, clientHeight: 300, clientTop: 1,
+    computedStyle: { overflowY: 'auto', scrollPaddingTop: '50px' },
+    getBoundingClientRect: () => ({ top: 66 }),
+  }
+  const outer = {
+    scrollHeight: 1400, clientHeight: 600, clientTop: 1,
+    computedStyle: { overflowY: 'scroll', scrollPaddingTop: '146px' },
+    getBoundingClientRect: () => ({ top: 47 }),
+  }
+  let naturalTop = -120
+  let bottom = 400
+  const header = {
+    style: { transform: '' },
+    getBoundingClientRect() {
+      return { top: naturalTop + (Number.parseFloat(this.style.transform.slice(11)) || 0), height: 38 }
+    },
+  }
+  const table = {
+    tHead: header, ownerDocument: { defaultView: view },
+    getBoundingClientRect: () => ({ bottom }),
+  }
+  const sticky = createStickyTableHeader(table, [inner, outer])
+  assert.equal(sticky.update(), 105)
+  assert.equal(header.style.transform, 'translateY(187px)')
+  assert.equal(sticky.update(), 105, 'repeated measurements stay stationary')
+  inner.scrollHeight = inner.clientHeight
+  assert.equal(sticky.update(), 86, 'the outer border owns an embedded table')
+  bottom = 64
+  assert.equal(sticky.update(), 64, 'the header cannot leave its table')
+  naturalTop = 140
+  bottom = 600
+  assert.equal(sticky.update(), 178)
+  assert.equal(header.style.transform, '', 'scrolling back restores the normal header')
+  naturalTop = -120
+  sticky.update()
+  sticky.reset()
+  assert.equal(header.style.transform, '')
+})
