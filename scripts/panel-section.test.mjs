@@ -104,7 +104,7 @@ test('React adapts the owner contract and uses native buttons without duplicate 
   assert.match(adapter, /<button ref=\{trigger\} type="button"/)
   assert.doesNotMatch(adapter, /onKeyDown|@agentic-base|grph-shared|lucide|localStorage|addEventListener/)
   const css = readFileSync(new URL('../site/panel-section.css', import.meta.url), 'utf8')
-  assert.match(css, /position: sticky; inset-block-start: var\(--agentic-section-offset/)
+  assert.match(css, /position: sticky;\s+inset-block-start: calc\(var\(--agentic-control-sticky-header-inset\) \+ var\(--agentic-section-offset, 0px\)\)/)
   assert.match(css, /overflow: auto; overscroll-behavior: contain/)
   assert.match(css, /\[hidden\] \{ display: none !important/)
   assert.match(css, /@media print/)
@@ -132,11 +132,20 @@ test('panel surfaces use the active profile and share one border with their cont
   for (const [path, selector] of [
     ['../site/floating-panel.css', '.agentic-base-floating-panel {'],
     ['../site/collection-layout.css', '.agentic-collection-item {'],
-    ['../site/panel-section.css', '.agentic-panel-section-header[data-agentic-sticky="true"] {'],
     ['../site/vendor/shared-ui-profile.css', '.agentic-toggle-group {'],
   ]) {
     const rule = read(path).split(selector)[1]?.split('}')[0]
     assert.ok(rule?.includes('background: var(--agentic-panel-background)'), path)
+  }
+  const toolbar = read('../site/toolbar.css')
+  assert.match(toolbar, /\.agentic-table-head,\s*\.agentic-panel-section-header\[data-agentic-sticky="true"\] \{\s*background: linear-gradient\(var\(--agentic-panel-background\), var\(--agentic-panel-background\)\) Canvas;/)
+  assert.match(toolbar, /--agentic-control-sticky-header-inset: 0px;/)
+  assert.match(toolbar, /\.agentic-sticky-header \{\s*position: sticky;\s*inset-block-start: var\(--agentic-control-sticky-header-inset\);/)
+  for (const path of ['collection-layout.css', 'panel-section.css', 'skills-commands.css']) {
+    const css = read('../site/' + path)
+    assert.match(css, /@import "\.\/toolbar\.css";/)
+    assert.match(css, /var\(--agentic-control-sticky-header-inset\)/)
+    assert.doesNotMatch(css, /--agentic-control-sticky-header-inset\s*:/)
   }
 })
 
