@@ -139,6 +139,16 @@ table[data-agentic-table-fit="container"] {
 .agentic-sticky-header[data-agentic-collection-toolbar] {
   inset-block-start: calc(var(--agentic-control-sticky-header-inset) + var(--agentic-collection-toolbar-clearance, 0px));
 }
+/* Keep the frame edge with the toolbar after the collection border scrolls away. */
+.agentic-sticky-header[data-agentic-collection-toolbar]::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 1;
+  border-block-start: var(--agentic-panel-border);
+  pointer-events: none;
+}
 .agentic-table-head {
   position: sticky;
   inset-block-start: var(--agentic-control-sticky-header-inset);

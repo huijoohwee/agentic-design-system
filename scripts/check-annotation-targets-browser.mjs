@@ -232,6 +232,9 @@ try {
       }
       const linked = animation?.timeline === toolbar.getAnimations()[0]?.timeline
         && animation?.timeline?.source === viewer && animation === grid.tHead.getAnimations()[0];
+      const topEdge = getComputedStyle(toolbar, '::before');
+      const topBorder = topEdge.borderBlockStartWidth === getComputedStyle(grid.tHead.rows[0].cells[0]).borderBlockEndWidth
+        && topEdge.borderBlockStartStyle === 'solid' && topEdge.pointerEvents === 'none';
       frame.scrollLeft = 90;
       viewer.scrollTop = grid.offsetHeight - grid.tHead.offsetHeight + 10;
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -245,9 +248,9 @@ try {
         && grid.tHead.style.transform === '' && getComputedStyle(toolbar).position === 'sticky';
       unbind();
       viewer.remove();
-      return { samples, pinnedPositions, linked, released, alignment, reset };
+      return { samples, pinnedPositions, linked, released, alignment, reset, topBorder };
     });
-    assert.ok(embeddedSamples.linked && embeddedSamples.reset && Math.abs(embeddedSamples.released) <= 1
+    assert.ok(embeddedSamples.linked && embeddedSamples.reset && embeddedSamples.topBorder && Math.abs(embeddedSamples.released) <= 1
       && Math.abs(embeddedSamples.alignment) <= 1 && embeddedSamples.samples.every(gap => Math.abs(gap) <= 1)
       && embeddedSamples.pinnedPositions.every(top => Math.abs(top) <= 1),
       device + ' embedded header moved during the scroll event ' + JSON.stringify(embeddedSamples));
