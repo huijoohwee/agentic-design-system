@@ -1,7 +1,12 @@
+import { isDismissEscape } from './floating-panel.js'
 import { createDesignIcon } from './toolbar-icons.js'
 
-/** The host owns the map engine, data, camera and selection. */
-export function createMapPanel(doc, { title, fitLabel, onFit, credit }) {
+/**
+ * The host owns the map engine, data, camera and selection.
+ * `onDismiss` fires on Escape while the host shows the selection region (`selection.hidden` is false);
+ * the host clears the selection and returns focus.
+ */
+export function createMapPanel(doc, { title, fitLabel, onFit, credit, onDismiss }) {
   const element = doc.createElement('section')
   element.className = 'agentic-panel-card agentic-map-panel'
   element.setAttribute('aria-label', title)
@@ -30,6 +35,13 @@ export function createMapPanel(doc, { title, fitLabel, onFit, credit }) {
   attribution.className = 'agentic-map-attribution'
   attribution.append(credit)
   element.append(header, viewport, selection, status, attribution)
+  // An open group list handles its own Escape first and stops it, so it never reaches this listener.
+  element.addEventListener('keydown', event => {
+    if (selection.hidden || !isDismissEscape(event, element)) return
+    event.preventDefault()
+    event.stopPropagation()
+    onDismiss?.()
+  })
   return { element, viewport, selection, status, fit }
 }
 
