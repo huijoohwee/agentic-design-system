@@ -51,6 +51,14 @@
 @media (pointer: coarse) {
   .agentic-map-marker { min-inline-size: 44px; min-block-size: 44px; }
 }
+/* The only map engine class name in this package: every createMapPanel host mounts the same MapLibre
+   controls, so the touch size lives here once. The extra .agentic-map-panel class outranks MapLibre's
+   own .maplibregl-ctrl-group button (29px), which loads after this file. */
+@media (pointer: coarse), (max-width: 768px) {
+  .agentic-map-panel .maplibregl-ctrl-group button {
+    width: var(--agentic-control-height-touch); height: var(--agentic-control-height-touch);
+  }
+}
 .agentic-map-group { position: relative; display: inline-block; }
 .agentic-map-marker--group { min-inline-size: 48px; min-block-size: 48px; }
 .agentic-map-group-list {

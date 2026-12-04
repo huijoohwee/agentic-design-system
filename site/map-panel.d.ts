@@ -3,6 +3,8 @@ export function createMapPanel(doc: Document, options: {
   fitLabel: string
   onFit: () => void
   credit: Node | string
+  /** Called on Escape while `selection` is shown. The host clears the selection and returns focus. */
+  onDismiss?: () => void
 }): {
   element: HTMLElement
   viewport: HTMLDivElement

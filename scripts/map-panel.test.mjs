@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { createMapGroupMarker } from '../site/map-panel.js'
+import { createMapGroupMarker, createMapPanel } from '../site/map-panel.js'
 
 class ElementMock {
   constructor(localName) {
@@ -17,12 +17,20 @@ class ElementMock {
   }
   setAttribute(name, value) { this.attributes.set(name, String(value)) }
   getAttribute(name) { return this.attributes.get(name) ?? null }
-  append(...children) { for (const child of children) { child.parent = this; this.children.push(child) } }
+  append(...children) {
+    for (const child of children) {
+      if (typeof child === 'object') child.parent = this
+      this.children.push(child)
+    }
+  }
   addEventListener(type, listener) { this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]) }
   focus() { this.focused = true }
   // Bubbles like the DOM: a keydown on a member reaches the group root unless stopped.
   dispatch(type, init = {}) {
-    const event = { type, ...init, defaultPrevented: false, propagationStopped: false,
+    const path = []
+    for (let node = this; node; node = node.parent) path.push(node)
+    const event = { type, ...init, defaultPrevented: init.defaultPrevented ?? false, propagationStopped: false,
+      composedPath: () => path,
       preventDefault() { this.defaultPrevented = true }, stopPropagation() { this.propagationStopped = true } }
     for (let node = this; node && !event.propagationStopped; node = node.parent) {
       for (const listener of node.listeners.get(type) ?? []) listener(event)
@@ -32,7 +40,7 @@ class ElementMock {
   click() { return this.dispatch('click') }
 }
 
-const doc = { createElement: name => new ElementMock(name) }
+const doc = { createElement: name => new ElementMock(name), createElementNS: (_namespace, name) => new ElementMock(name) }
 const members = [{ id: 'a', label: 'Cafe A' }, { id: 'b', label: 'Bakery B' }]
 
 function group(overrides = {}) {
@@ -104,4 +112,63 @@ test('group and sheet CSS keep 48px touch targets and the three sheet positions'
   for (const position of ['collapsed', 'half', 'full']) {
     assert.match(floatingCss, new RegExp(`\\.agentic-panel-bottom-dock\\[data-agentic-sheet-position="${position}"\\]`, 'u'))
   }
+})
+
+function panel(onDismiss) {
+  const { element, selection } = createMapPanel(doc, { title: 'Map', fitLabel: 'Fit', onFit() {}, credit: 'Credit', onDismiss })
+  return { element, selection }
+}
+
+test('Escape on a shown selection calls onDismiss once and stops the event', () => {
+  const calls = []
+  const { element, selection } = panel(() => calls.push('dismiss'))
+  selection.hidden = false
+  const event = element.dispatch('keydown', { key: 'Escape' })
+  assert.deepEqual(calls, ['dismiss'])
+  assert.equal(event.defaultPrevented, true)
+  assert.equal(event.propagationStopped, true)
+})
+
+test('Escape does nothing while the selection is hidden', () => {
+  const calls = []
+  const { element } = panel(() => calls.push('dismiss'))
+  const event = element.dispatch('keydown', { key: 'Escape' })
+  assert.deepEqual(calls, [])
+  assert.equal(event.defaultPrevented, false)
+})
+
+test('Escape during IME composition, after another handler, or for another key does not dismiss', () => {
+  const calls = []
+  const { element, selection } = panel(() => calls.push('dismiss'))
+  selection.hidden = false
+  element.dispatch('keydown', { key: 'Escape', isComposing: true })
+  element.dispatch('keydown', { key: 'Escape', defaultPrevented: true })
+  element.dispatch('keydown', { key: 'Enter' })
+  assert.deepEqual(calls, [])
+})
+
+test('an open group list takes Escape first and the selection stays', () => {
+  const calls = []
+  const { element, selection } = panel(() => calls.push('dismiss'))
+  selection.hidden = false
+  const root = createMapGroupMarker(doc, { label: '2 businesses here', countLabel: '2', members, onSelect() {} })
+  element.append(root)
+  const [toggle, list] = root.children
+  toggle.click()
+  list.children[0].children[0].dispatch('keydown', { key: 'Escape' })
+  assert.deepEqual(calls, [])
+  assert.equal(list.hidden, true)
+  toggle.dispatch('keydown', { key: 'Escape' })
+  assert.deepEqual(calls, ['dismiss'])
+})
+
+test('Escape without an onDismiss option does not throw', () => {
+  const { element, selection } = panel()
+  selection.hidden = false
+  assert.doesNotThrow(() => element.dispatch('keydown', { key: 'Escape' }))
+})
+
+test('engine zoom buttons reach the touch size under the shared profile query and outrank MapLibre', () => {
+  const css = readFileSync(new URL('../site/map-panel.css', import.meta.url), 'utf8')
+  assert.match(css, /@media \(pointer: coarse\), \(max-width: 768px\) \{\s*\.agentic-map-panel \.maplibregl-ctrl-group button \{\s*width: var\(--agentic-control-height-touch\); height: var\(--agentic-control-height-touch\);/u)
 })
