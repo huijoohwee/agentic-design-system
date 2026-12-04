@@ -93,7 +93,11 @@ try {
     await table.route(fixtureUrl, route => route.fulfill({
       contentType: 'text/html',
       body: `<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="vendor/shared-ui-profile.css">
         <link rel="stylesheet" href="collection-layout.css">
+        <link rel="stylesheet" href="panel-section.css">
+        <link rel="stylesheet" href="skills-commands.css">
+        <style>body { --agentic-theme-panel-bg: rgb(255 255 255 / 90%); }</style>
         <div id="table-host" style="--agentic-table-frame-max-block-size: 160px">
           <div class="agentic-table-frame">
             <table data-agentic-table-fit="container" style="border-collapse: separate; border-spacing: 0">
@@ -101,7 +105,27 @@ try {
               <tbody>${Array.from({ length: 30 }, (_, index) => `<tr><td style="height: 24px">Area ${index + 1}</td></tr>`).join('')}</tbody>
             </table>
           </div>
-        </div>`,
+        </div>
+        <section class="agentic-panel-tab-layout" style="block-size: 168px">
+          <header class="agentic-panel-tab-header"><h2>Details</h2></header>
+          <div class="agentic-panel-tab-body">
+            <section class="agentic-panel-section" data-agentic-flush-top="false">
+              <header class="agentic-panel-section-header" data-agentic-sticky="true">
+                <h3 class="agentic-panel-section-title"><button class="agentic-panel-section-toggle">Actions</button></h3>
+              </header>
+              <section class="agentic-panel-section-body" style="block-size: 220px">Actions available in this view</section>
+            </section>
+          </div>
+        </section>
+        <section class="agentic-skills-catalog" style="block-size: 168px">
+          <header class="agentic-skills-header"><h2>Catalog</h2></header>
+          <div class="agentic-skills-body">
+            <details class="agentic-panel-section" data-agentic-section open>
+              <summary class="agentic-panel-section-header" data-agentic-sticky="true">Reference</summary>
+              <section class="agentic-panel-section-body" style="block-size: 220px">Reference notes</section>
+            </details>
+          </div>
+        </section>`,
     }));
     await table.goto(fixtureUrl);
     const scrollSamples = await table.evaluate(async () => {
@@ -123,6 +147,25 @@ try {
     assert.ok(scrollSamples.every(sample => sample.inset === '0px'), device + ' header inset must be flush');
     assert.ok(scrollSamples.every(sample => Math.abs(sample.gap) <= 1), device + ' header moved ' + JSON.stringify(scrollSamples));
     process.stdout.write(`${device} table header stayed flush on scroll down and up\n`);
+    const sectionSamples = await table.evaluate(async () => {
+      const samples = [];
+      for (const frame of document.querySelectorAll('.agentic-panel-tab-body, .agentic-skills-body')) {
+        const header = frame.querySelector('.agentic-panel-section-header');
+        for (const offset of [12, 60, 24, 0]) {
+          frame.scrollTop = offset;
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const bounds = header.getBoundingClientRect();
+          const hit = document.elementFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
+          samples.push({ requested: offset, actual: frame.scrollTop, gap: bounds.top - frame.getBoundingClientRect().top,
+            color: getComputedStyle(header).backgroundColor, visible: header.contains(hit) });
+        }
+      }
+      return samples;
+    });
+    assert.equal(sectionSamples.length, 8);
+    assert.ok(sectionSamples.every(sample => sample.requested === sample.actual && Math.abs(sample.gap) <= 1
+      && sample.visible && /^rgb\(/.test(sample.color)), device + ' panel header moved or bled ' + JSON.stringify(sectionSamples));
+    process.stdout.write(`${device} panel and native disclosure headers stayed flush and clickable\n`);
     await context.close();
   }
 } finally {

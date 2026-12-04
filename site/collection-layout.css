@@ -105,12 +105,10 @@ table[data-agentic-table-fit="container"] {
 }
 
 .agentic-table-head {
-  --agentic-table-header-inset: 0px;
   position: sticky;
-  inset-block-start: var(--agentic-table-header-inset);
+  inset-block-start: var(--agentic-control-sticky-header-inset);
   z-index: 30;
   isolation: isolate;
-  background: var(--agentic-panel-background);
 }
 /* Data views align their control strip and column headings with the main toolbar. */
 .agentic-table-toolbar,
