@@ -201,7 +201,7 @@ try {
       const { bindStickyCollectionToolbar, createStickyTableHeader } = await import('./collection-layout.js');
       const collection = document.querySelector('.agentic-collection-scrollport').cloneNode(true);
       collection.className = '';
-      collection.style.cssText = 'overflow: clip; inline-size: min(100%, 320px)';
+      collection.style.cssText = 'overflow: clip; inline-size: min(100%, 320px); border: var(--agentic-panel-border)';
       const toolbar = collection.querySelector('header');
       toolbar.classList.remove('agentic-collection-toolbar-header');
       toolbar.dataset.agenticCollectionToolbar = toolbar.dataset.agenticSticky = 'true';
@@ -219,12 +219,15 @@ try {
       const animation = grid.tHead.getAnimations()[0];
       const samples = [];
       const pinnedPositions = [];
+      const borderWidths = [getComputedStyle(toolbar, '::before').borderBlockStartWidth];
       for (const offset of [45, 168, 252, 72, 0]) {
         const gap = new Promise(resolve => viewer.addEventListener('scroll', () => {
           resolve(grid.tHead.getBoundingClientRect().top - toolbar.getBoundingClientRect().bottom);
         }, { once: true }));
         viewer.scrollTop = offset;
         samples.push(await gap);
+        const topEdge = getComputedStyle(toolbar, '::before');
+        borderWidths.push(topEdge.pointerEvents === 'none' ? topEdge.borderBlockStartWidth : '0px');
         if (offset > 0) {
           await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
           pinnedPositions.push(toolbar.getBoundingClientRect().top - viewer.getBoundingClientRect().top);
@@ -232,9 +235,9 @@ try {
       }
       const linked = animation?.timeline === toolbar.getAnimations()[0]?.timeline
         && animation?.timeline?.source === viewer && animation === grid.tHead.getAnimations()[0];
-      const topEdge = getComputedStyle(toolbar, '::before');
-      const topBorder = topEdge.borderBlockStartWidth === getComputedStyle(grid.tHead.rows[0].cells[0]).borderBlockEndWidth
-        && topEdge.borderBlockStartStyle === 'solid' && topEdge.pointerEvents === 'none';
+      const frameBorder = getComputedStyle(collection).borderBlockStartWidth;
+      const topBorder = borderWidths[0] === '0px' && borderWidths.at(-1) === '0px'
+        && borderWidths.slice(1, -1).every(width => width === frameBorder);
       frame.scrollLeft = 90;
       viewer.scrollTop = grid.offsetHeight - grid.tHead.offsetHeight + 10;
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));

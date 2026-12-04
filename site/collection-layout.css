@@ -140,7 +140,7 @@ table[data-agentic-table-fit="container"] {
   inset-block-start: calc(var(--agentic-control-sticky-header-inset) + var(--agentic-collection-toolbar-clearance, 0px));
 }
 /* Keep the frame edge with the toolbar after the collection border scrolls away. */
-.agentic-sticky-header[data-agentic-collection-toolbar]::before {
+.agentic-sticky-header[data-agentic-collection-toolbar-detached]::before {
   content: "";
   position: absolute;
   inset-block-start: 0;

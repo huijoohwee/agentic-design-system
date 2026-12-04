@@ -79,16 +79,20 @@ export function bindStickyCollectionToolbar(header) {
   }
   if (!port) return () => {};
   const property = '--agentic-collection-toolbar-clearance';
+  const detachedAttribute = 'data-agentic-collection-toolbar-detached';
   const update = () => {
     const scrollport = port.getBoundingClientRect();
     const top = scrollport.top + port.clientTop;
-    const edge = readStickyContentEdge(view, port, header, collection.getBoundingClientRect(), scrollport);
+    const collectionBounds = collection.getBoundingClientRect();
+    const edge = readStickyContentEdge(view, port, header, collectionBounds, scrollport);
     const tableHead = collection.querySelector('thead.agentic-table-head');
     const table = tableHead?.closest('table');
     const limit = table
       ? table.getBoundingClientRect().bottom - tableHead.getBoundingClientRect().height - header.getBoundingClientRect().height
       : Infinity;
-    header.style.setProperty(property, `${Math.min(edge, limit) - top}px`);
+    const pinnedTop = Math.min(edge, limit);
+    header.style.setProperty(property, `${pinnedTop - top}px`);
+    header.toggleAttribute(detachedAttribute, pinnedTop > collectionBounds.top + collection.clientTop + 0.5);
   };
   port.addEventListener('scroll', update, { passive: true });
   view.addEventListener('resize', update);
@@ -97,6 +101,7 @@ export function bindStickyCollectionToolbar(header) {
     port.removeEventListener('scroll', update);
     view.removeEventListener('resize', update);
     header.style.removeProperty(property);
+    header.removeAttribute(detachedAttribute);
   };
 }
 
