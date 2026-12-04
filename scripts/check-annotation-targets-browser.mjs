@@ -113,8 +113,8 @@ try {
           <section data-agentic-collection-content>
             <div class="agentic-table-frame">
               <table style="inline-size: 1450px; table-layout: fixed; border-collapse: separate; border-spacing: 0">
-                <thead class="agentic-table-head"><tr><th scope="col" class="agentic-table-column-header">Name</th><th scope="col" class="agentic-table-column-header">Value</th></tr></thead>
-                <tbody>${Array.from({ length: 30 }, (_, index) => `<tr><td style="height: 24px">Row ${index + 1}</td><td>Value</td></tr>`).join('')}</tbody>
+                <thead class="agentic-table-head"><tr><th scope="col" class="agentic-table-column-header" data-agentic-table-frozen="start">Name</th><th scope="col" class="agentic-table-column-header">Value</th></tr></thead>
+                <tbody>${Array.from({ length: 30 }, (_, index) => `<tr><th scope="row" data-agentic-table-frozen="start" style="height: 24px">Row ${index + 1}</th><td>Value</td></tr>`).join('')}</tbody>
               </table>
             </div>
           </section>
@@ -177,6 +177,8 @@ try {
         samples.push({
           x: port.scrollLeft, y: port.scrollTop, gap: head.top - bar.bottom,
           toolbarX: bar.left - port.getBoundingClientRect().left,
+          frozenX: grid.tHead.rows[0].cells[0].getBoundingClientRect().left - port.getBoundingClientRect().left,
+          frozenAlignment: grid.tHead.rows[0].cells[0].getBoundingClientRect().left - grid.tBodies[0].rows[0].cells[0].getBoundingClientRect().left,
           alignment: grid.tHead.rows[0].cells[1].getBoundingClientRect().left - grid.tBodies[0].rows[0].cells[1].getBoundingClientRect().left,
           transformed: Boolean(grid.tHead.style.transform),
         });
@@ -195,7 +197,8 @@ try {
     });
     assert.deepEqual(nativeSamples.samples.map(sample => sample.y), [45, 110, nativeSamples.end, 64, 0]);
     assert.ok(nativeSamples.samples.every(sample => sample.x === 90 && Math.abs(sample.gap) <= 1
-      && Math.abs(sample.toolbarX) <= 1 && Math.abs(sample.alignment) <= 1 && !sample.transformed), JSON.stringify(nativeSamples));
+      && Math.abs(sample.toolbarX) <= 1 && Math.abs(sample.alignment) <= 1
+      && Math.abs(sample.frozenX) <= 1 && Math.abs(sample.frozenAlignment) <= 1 && !sample.transformed), JSON.stringify(nativeSamples));
     assert.ok(nativeSamples.outerMovement > 0, device + ' stacked rows must leave with the collection');
     const embeddedSamples = await table.evaluate(async () => {
       const { bindStickyCollectionToolbar, createStickyTableHeader } = await import('./collection-layout.js');
