@@ -105,6 +105,10 @@ export function createStickyTableHeader(table, scrollContainers) {
   const header = table.tHead;
   const view = table.ownerDocument.defaultView;
   if (!header || !view) throw new TypeError('Sticky tables require a rendered header');
+  const nativeScrollport = scrollContainers.some(container => container.classList?.contains('agentic-collection-scrollport'));
+  if (nativeScrollport) {
+    return { update: () => header.getBoundingClientRect().bottom, reset() {} };
+  }
 
   const originalTransform = header.style.transform;
   let shift = 0;

@@ -106,6 +106,19 @@ try {
             </table>
           </div>
         </div>
+        <article class="agentic-collection-scrollport" style="inline-size: min(100%, 320px); --agentic-table-frame-max-block-size: 210px">
+          <header class="agentic-sticky-header agentic-collection-toolbar-header">
+            <section class="agentic-table-toolbar" role="toolbar"><button class="agentic-toolbar-item">Actions</button></section>
+          </header>
+          <section data-agentic-collection-content>
+            <div class="agentic-table-frame">
+              <table style="inline-size: 1450px; table-layout: fixed; border-collapse: separate; border-spacing: 0">
+                <thead class="agentic-table-head"><tr><th scope="col" class="agentic-table-column-header">Name</th><th scope="col" class="agentic-table-column-header">Value</th></tr></thead>
+                <tbody>${Array.from({ length: 30 }, (_, index) => `<tr><td style="height: 24px">Row ${index + 1}</td><td>Value</td></tr>`).join('')}</tbody>
+              </table>
+            </div>
+          </section>
+        </article>
         <section class="agentic-panel-tab-layout" style="block-size: 168px">
           <header class="agentic-panel-tab-header"><h2>Details</h2></header>
           <div class="agentic-panel-tab-body">
@@ -147,6 +160,43 @@ try {
     assert.ok(scrollSamples.every(sample => sample.inset === '0px'), device + ' header inset must be flush');
     assert.ok(scrollSamples.every(sample => Math.abs(sample.gap) <= 1), device + ' header moved ' + JSON.stringify(scrollSamples));
     process.stdout.write(`${device} table header stayed flush on scroll down and up\n`);
+    const nativeSamples = await table.evaluate(async () => {
+      const port = document.querySelector('.agentic-collection-scrollport');
+      const toolbar = port.querySelector('header');
+      const grid = port.querySelector('table');
+      const { createStickyTableHeader } = await import('./collection-layout.js');
+      const positioner = createStickyTableHeader(grid, [grid.parentElement, port]);
+      const samples = [];
+      for (const top of [45, 110, port.scrollHeight, 64, 0]) {
+        port.scrollTop = top;
+        port.scrollLeft = 90;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        positioner.update();
+        const bar = toolbar.getBoundingClientRect();
+        const head = grid.tHead.getBoundingClientRect();
+        samples.push({
+          x: port.scrollLeft, y: port.scrollTop, gap: head.top - bar.bottom,
+          toolbarX: bar.left - port.getBoundingClientRect().left,
+          alignment: grid.tHead.rows[0].cells[1].getBoundingClientRect().left - grid.tBodies[0].rows[0].cells[1].getBoundingClientRect().left,
+          transformed: Boolean(grid.tHead.style.transform),
+        });
+      }
+      const end = port.scrollHeight - port.clientHeight;
+      const pinnedTop = toolbar.getBoundingClientRect().top;
+      const tail = document.createElement('div');
+      tail.style.blockSize = '100vh';
+      document.body.append(tail);
+      window.scrollBy(0, 120);
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      const outerMovement = pinnedTop - toolbar.getBoundingClientRect().top;
+      window.scrollTo(0, 0);
+      tail.remove();
+      return { samples, end, outerMovement };
+    });
+    assert.deepEqual(nativeSamples.samples.map(sample => sample.y), [45, 110, nativeSamples.end, 64, 0]);
+    assert.ok(nativeSamples.samples.every(sample => sample.x === 90 && Math.abs(sample.gap) <= 1
+      && Math.abs(sample.toolbarX) <= 1 && Math.abs(sample.alignment) <= 1 && !sample.transformed), JSON.stringify(nativeSamples));
+    assert.ok(nativeSamples.outerMovement > 0, device + ' stacked rows must leave with the collection');
     const sectionSamples = await table.evaluate(async () => {
       const samples = [];
       for (const frame of document.querySelectorAll('.agentic-panel-tab-body, .agentic-skills-body')) {
