@@ -83,7 +83,12 @@ export function bindStickyCollectionToolbar(header) {
     const scrollport = port.getBoundingClientRect();
     const top = scrollport.top + port.clientTop;
     const edge = readStickyContentEdge(view, port, header, collection.getBoundingClientRect(), scrollport);
-    header.style.setProperty(property, `${edge - top}px`);
+    const tableHead = collection.querySelector('thead.agentic-table-head');
+    const table = tableHead?.closest('table');
+    const limit = table
+      ? table.getBoundingClientRect().bottom - tableHead.getBoundingClientRect().height - header.getBoundingClientRect().height
+      : Infinity;
+    header.style.setProperty(property, `${Math.min(edge, limit) - top}px`);
   };
   port.addEventListener('scroll', update, { passive: true });
   view.addEventListener('resize', update);
