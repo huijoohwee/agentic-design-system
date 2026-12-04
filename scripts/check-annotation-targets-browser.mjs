@@ -253,10 +253,23 @@ try {
       const reset = grid.tHead.getAnimations().length === 0 && toolbar.getAnimations().length === 0
         && grid.tHead.style.transform === '' && getComputedStyle(toolbar).position === 'sticky';
       unbind();
+      toolbar.remove();
+      viewer.scrollTop = 0;
+      const standalone = createStickyTableHeader(grid, [frame, viewer]);
+      standalone.update();
+      viewer.scrollTop = 110;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const standalonePinned = Math.abs(grid.tHead.getBoundingClientRect().top - viewer.getBoundingClientRect().top) <= 1
+        && grid.tHead.getAnimations()[0]?.timeline.source === viewer;
+      viewer.scrollTop = grid.offsetHeight - grid.tHead.offsetHeight + 10;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const standaloneReleased = Math.abs(grid.getBoundingClientRect().bottom - grid.tHead.getBoundingClientRect().bottom) <= 1;
+      standalone.reset();
       viewer.remove();
-      return { samples, pinnedPositions, linked, released, alignment, reset, topBorder };
+      return { samples, pinnedPositions, linked, released, alignment, reset, topBorder, standalonePinned, standaloneReleased };
     });
-    assert.ok(embeddedSamples.linked && embeddedSamples.reset && embeddedSamples.topBorder && Math.abs(embeddedSamples.released) <= 1
+    assert.ok(embeddedSamples.linked && embeddedSamples.reset && embeddedSamples.topBorder
+      && embeddedSamples.standalonePinned && embeddedSamples.standaloneReleased && Math.abs(embeddedSamples.released) <= 1
       && Math.abs(embeddedSamples.alignment) <= 1 && embeddedSamples.samples.every(gap => Math.abs(gap) <= 1)
       && embeddedSamples.pinnedPositions.every(top => Math.abs(top) <= 1),
       device + ' embedded header moved during the scroll event ' + JSON.stringify(embeddedSamples));

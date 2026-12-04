@@ -109,20 +109,23 @@ function linkTableHeaderToScroll(view, table, header) {
   if (typeof view.ScrollTimeline !== 'function' || !('rangeStart' in view.Animation.prototype)) return null;
   const collection = table.closest(':has(> [data-agentic-collection-toolbar])');
   const toolbar = collection?.querySelector(':scope > [data-agentic-collection-toolbar]');
-  if (!toolbar || [toolbar, header].some(element => view.getComputedStyle(element).translate !== 'none')) return null;
-  const { position, insetBlockStart } = toolbar.style;
+  const targets = toolbar ? [toolbar, header] : [header];
+  if (targets.some(element => view.getComputedStyle(element).translate !== 'none')) return null;
+  const toolbarPosition = toolbar ? { position: toolbar.style.position, insetBlockStart: toolbar.style.insetBlockStart } : null;
   let animations, source, start, distance;
   const reset = () => {
     if (!animations) return;
     for (const animation of animations) animation.cancel();
-    Object.assign(toolbar.style, { position, insetBlockStart });
+    if (toolbar) Object.assign(toolbar.style, toolbarPosition);
     animations = source = undefined;
   };
   return {
     offset: () => animations ? Number.parseFloat(view.getComputedStyle(header).translate.split(' ')[1]) || 0 : 0,
-    update(port, naturalTop, inset, travel) {
-      const edge = readStickyContentEdge(view, port, toolbar, collection.getBoundingClientRect(), port.getBoundingClientRect());
-      const nextStart = port.scrollTop + naturalTop - edge - toolbar.getBoundingClientRect().height - inset;
+    update(port, tableBounds, naturalTop, inset, travel) {
+      const edge = readStickyContentEdge(view, port, toolbar ?? table,
+        toolbar ? collection.getBoundingClientRect() : tableBounds, port.getBoundingClientRect());
+      const toolbarHeight = toolbar?.getBoundingClientRect().height ?? 0;
+      const nextStart = port.scrollTop + naturalTop - edge - toolbarHeight - inset;
       if (source === port && Math.abs(start - nextStart) < 0.1 && Math.abs(distance - travel) < 0.1) {
         return Math.max(0, Math.min(distance, port.scrollTop - start));
       }
@@ -133,10 +136,10 @@ function linkTableHeaderToScroll(view, table, header) {
       if (source !== port) {
         reset();
         source = port;
-        Object.assign(toolbar.style, { position: 'relative', insetBlockStart: 'auto' });
+        if (toolbar) Object.assign(toolbar.style, { position: 'relative', insetBlockStart: 'auto' });
         const timeline = new view.ScrollTimeline({ source, axis: 'y' });
-        // Sample one scroll offset for both rows, even between main-thread scroll events.
-        animations = [toolbar, header].map(element => element.animate(keyframes, { timeline, rangeStart, rangeEnd, fill: 'both' }));
+        // Use the browser's scroll offset for the header and any associated toolbar.
+        animations = targets.map(element => element.animate(keyframes, { timeline, rangeStart, rangeEnd, fill: 'both' }));
       } else {
         for (const animation of animations) {
           animation.rangeStart = rangeStart;
@@ -177,11 +180,11 @@ export function createStickyTableHeader(table, scrollContainers) {
     const bounds = header.getBoundingClientRect();
     const naturalTop = bounds.top - shift - (scrollLink?.offset() ?? 0);
     const limit = tableBounds.bottom - bounds.height;
-    if (scrollLink && activePorts.length === 1 && activePorts[0] !== scrollContainers[0] && limit > naturalTop) {
+    if (scrollLink && activePorts.length === 1 && !usesScrollport(view, header, activePorts[0]) && limit > naturalTop) {
       if (shift) header.style.transform = originalTransform;
       shift = 0;
       const port = activePorts[0];
-      return naturalTop + scrollLink.update(port, naturalTop, inset, limit - naturalTop) + bounds.height;
+      return naturalTop + scrollLink.update(port, tableBounds, naturalTop, inset, limit - naturalTop) + bounds.height;
     }
     scrollLink?.reset();
     let clipTop = 0;
