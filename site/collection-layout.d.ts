@@ -13,6 +13,8 @@ export function mountCollectionLayoutPicker(host: HTMLElement, options: {
   onChange: (layout: CollectionLayout) => void;
 }): { setLayout(layout: CollectionLayout): void; destroy(): void };
 
+export function bindStickyCollectionToolbar(header: HTMLElement): () => void;
+
 export function createStickyTableHeader(
   table: HTMLTableElement,
   scrollContainers: readonly HTMLElement[],

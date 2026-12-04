@@ -1,4 +1,6 @@
 import React from 'react'
+import { SemanticSelect } from '../../react-dropdown/src/index'
+import '../../../site/vendor/shared-ui-profile.css'
 import '../../../site/viewer-surface.css'
 import '../../../site/collection-layout.css'
 
@@ -15,11 +17,11 @@ export type CodeBlockHeaderProps = {
 
 export function CodeBlockHeader({ language, selector, actions, actionsLabel = 'Code block actions' }: CodeBlockHeaderProps) {
   return <header className="agentic-code-header">
-    {selector ? <select className="agentic-code-language" aria-label="Code fence language" value={selector.value}
+    {selector ? <SemanticSelect className="agentic-code-language" aria-label="Code fence language" value={selector.value}
       onClick={event => event.stopPropagation()} onDoubleClick={event => event.stopPropagation()}
-      onMouseDown={event => event.stopPropagation()} onChange={event => selector.onChange(event.currentTarget.value)}>
+      onMouseDown={event => event.stopPropagation()} onValueChange={selector.onChange}>
       {selector.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-    </select> : <span className="agentic-code-language">{language || 'text'}</span>}
+    </SemanticSelect> : <span className="agentic-code-language">{language || 'text'}</span>}
     {actions && <menu className="agentic-code-actions" aria-label={actionsLabel}>{actions}</menu>}
   </header>
 }

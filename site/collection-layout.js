@@ -68,6 +68,33 @@ function readStickyContentEdge(view, container, table, tableBounds, scrollport) 
   return visibleEdge;
 }
 
+/** Keep a collection's controls below any pinned headings in its own scrollport. */
+export function bindStickyCollectionToolbar(header) {
+  const view = header.ownerDocument.defaultView;
+  const collection = header.parentElement;
+  if (!view || !collection) return () => {};
+  let port = collection;
+  while (port && !/^(auto|scroll|overlay|hidden)$/.test(view.getComputedStyle(port).overflowY)) {
+    port = port.parentElement;
+  }
+  if (!port) return () => {};
+  const property = '--agentic-collection-toolbar-clearance';
+  const update = () => {
+    const scrollport = port.getBoundingClientRect();
+    const top = scrollport.top + port.clientTop;
+    const edge = readStickyContentEdge(view, port, header, collection.getBoundingClientRect(), scrollport);
+    header.style.setProperty(property, `${edge - top}px`);
+  };
+  port.addEventListener('scroll', update, { passive: true });
+  view.addEventListener('resize', update);
+  update();
+  return () => {
+    port.removeEventListener('scroll', update);
+    view.removeEventListener('resize', update);
+    header.style.removeProperty(property);
+  };
+}
+
 /** Align the original table header with the visible edge of its vertical scrollports. */
 export function createStickyTableHeader(table, scrollContainers) {
   const header = table.tHead;
