@@ -348,16 +348,25 @@ test('annotation audit accepts an explicitly named search form as a semantic lan
 
 test('shared table headers use scrollport borders and release at the end of the table', async () => {
   const { createStickyTableHeader } = await import('../site/collection-layout.js')
-  const view = { getComputedStyle: element => element.computedStyle }
+  const view = { Node: { DOCUMENT_POSITION_PRECEDING: 2 }, getComputedStyle: element => element.computedStyle }
+  let headingTop = 130
+  const stickySection = {
+    contains: () => false,
+    computedStyle: { position: 'sticky', top: '38px' },
+    getBoundingClientRect: () => ({ top: headingTop, bottom: headingTop + 35, left: 0, right: 350 }),
+  }
+  const heading = { computedStyle: { position: 'relative' }, parentElement: stickySection }
   const inner = {
     scrollHeight: 900, clientHeight: 300, clientTop: 1,
     computedStyle: { overflowY: 'auto', scrollPaddingTop: '50px' },
-    getBoundingClientRect: () => ({ top: 66 }),
+    getBoundingClientRect: () => ({ top: 66, bottom: 366 }),
+    querySelectorAll: () => [],
   }
   const outer = {
     scrollHeight: 1400, clientHeight: 600, clientTop: 1,
     computedStyle: { overflowY: 'scroll', scrollPaddingTop: '146px' },
-    getBoundingClientRect: () => ({ top: 47 }),
+    getBoundingClientRect: () => ({ top: 47, bottom: 647 }),
+    querySelectorAll: () => [heading],
   }
   let naturalTop = -120
   let bottom = 400
@@ -370,7 +379,8 @@ test('shared table headers use scrollport borders and release at the end of the 
   }
   const table = {
     tHead: header, ownerDocument: { defaultView: view },
-    getBoundingClientRect: () => ({ bottom }),
+    getBoundingClientRect: () => ({ top: naturalTop, bottom, left: 20, right: 200 }),
+    compareDocumentPosition: () => view.Node.DOCUMENT_POSITION_PRECEDING,
   }
   const sticky = createStickyTableHeader(table, [inner, outer])
   assert.equal(sticky.update(), 105)
@@ -381,6 +391,12 @@ test('shared table headers use scrollport borders and release at the end of the 
   header.computedStyle.insetBlockStart = '4px'
   assert.equal(sticky.update(), 90, 'outer positioning uses the same inset as CSS sticky')
   header.computedStyle.insetBlockStart = '0px'
+  headingTop = 86
+  assert.equal(sticky.update(), 159, 'pinned content uses the heading’s rendered bottom')
+  stickySection.parentElement = { parentElement: outer, computedStyle: { overflowY: 'hidden' } }
+  assert.equal(sticky.update(), 86, 'an independent scrollport does not reserve room in the outer pane')
+  stickySection.parentElement = outer
+  headingTop = 130
   bottom = 64
   assert.equal(sticky.update(), 64, 'the header cannot leave its table')
   naturalTop = 140

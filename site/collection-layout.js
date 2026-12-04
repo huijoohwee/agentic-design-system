@@ -36,7 +36,39 @@ export function mountCollectionLayoutPicker(host, { layout, label, labelPrefix =
   return { setLayout, destroy: () => controls.remove() };
 }
 
-/** Align the original table header with the intersection of its vertical scrollports. */
+function usesScrollport(view, element, container) {
+  for (let parent = element.parentElement; parent && parent !== container; parent = parent.parentElement) {
+    if (/^(auto|scroll|overlay|hidden)$/.test(view.getComputedStyle(parent).overflowY)) return false;
+  }
+  return true;
+}
+
+function readStickyContentEdge(view, container, table, tableBounds, scrollport) {
+  const edge = scrollport.top + container.clientTop;
+  if (tableBounds.bottom <= edge || tableBounds.top >= scrollport.bottom) return edge;
+
+  let visibleEdge = edge;
+  const headings = container.querySelectorAll('h1,h2,h3,h4,h5,h6,[data-agentic-sticky="true"]');
+  for (const heading of headings) {
+    if (!(table.compareDocumentPosition(heading) & view.Node.DOCUMENT_POSITION_PRECEDING)) continue;
+    const headingStyle = view.getComputedStyle(heading);
+    const chrome = headingStyle.position === 'sticky' ? heading : heading.parentElement;
+    if (!chrome || chrome.contains(table)) continue;
+    const style = chrome === heading ? headingStyle : view.getComputedStyle(chrome);
+    const inset = Number.parseFloat(style.top);
+    if (style.position !== 'sticky' || !Number.isFinite(inset)) continue;
+
+    const bounds = chrome.getBoundingClientRect();
+    if (bounds.right <= tableBounds.left || bounds.left >= tableBounds.right) continue;
+    // Use the rendered bottom only once the heading reaches its native sticky inset.
+    if (bounds.top <= edge + inset + 1 && bounds.bottom > visibleEdge && usesScrollport(view, chrome, container)) {
+      visibleEdge = bounds.bottom;
+    }
+  }
+  return visibleEdge;
+}
+
+/** Align the original table header with the visible edge of its vertical scrollports. */
 export function createStickyTableHeader(table, scrollContainers) {
   const header = table.tHead;
   const view = table.ownerDocument.defaultView;
@@ -48,18 +80,19 @@ export function createStickyTableHeader(table, scrollContainers) {
   return {
     update() {
       let clipTop = 0;
+      const tableBounds = table.getBoundingClientRect();
       for (const container of scrollContainers) {
         if (container.scrollHeight <= container.clientHeight + 1) continue;
         const { overflowY } = view.getComputedStyle(container);
         if (overflowY !== 'auto' && overflowY !== 'scroll' && overflowY !== 'overlay') continue;
         // Scroll padding changes navigation targets. The scrollport itself starts at its inner border.
-        clipTop = Math.max(clipTop, container.getBoundingClientRect().top + container.clientTop);
+        clipTop = Math.max(clipTop, readStickyContentEdge(view, container, table, tableBounds, container.getBoundingClientRect()));
       }
       // Match the native sticky inset defined by the collection stylesheet.
       const inset = Number.parseFloat(view.getComputedStyle(header).insetBlockStart) || 0;
       const bounds = header.getBoundingClientRect();
       const naturalTop = bounds.top - shift;
-      const limit = table.getBoundingClientRect().bottom - bounds.height;
+      const limit = tableBounds.bottom - bounds.height;
       const nextShift = Math.max(0, Math.min(clipTop + inset, limit) - naturalTop);
       if (nextShift !== shift) {
         shift = nextShift;
