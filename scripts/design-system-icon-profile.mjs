@@ -495,8 +495,8 @@ ${dashboardLayoutCss(profile)}
 
 export function validateIconLibrary(source) {
   const library = JSON.parse(source);
-  exactKeys(library, ["schema", "version", "owner", "source", "viewBox", "panelControls", "canvasTools", "icons"], "icon library");
-  if (library.schema !== "agentic-design-system/icon-library/v1" || library.version !== "1.4.0"
+  exactKeys(library, ["schema", "version", "owner", "source", "viewBox", "panelControls", "canvasTools", "webAppActions", "icons"], "icon library");
+  if (library.schema !== "agentic-design-system/icon-library/v1" || library.version !== "1.5.0"
     || library.owner !== "github.com/huijoohwee/agentic-design-system" || library.viewBox !== "0 0 24 24") fail("icon identity");
   exactKeys(library.source, ["package", "version", "license", "licenseSha256"], "icon source");
   if (library.source.package !== "lucide-react" || library.source.version !== "0.562.0"
@@ -538,6 +538,16 @@ export function validateIconLibrary(source) {
     if (!Object.hasOwn(library.icons, tool.icon) || !tool.label?.trim()
       || !/^[A-Z]$/u.test(tool.hotkey) || shortcuts.has(tool.hotkey)) fail(`invalid canvas tool: ${role}`);
     shortcuts.add(tool.hotkey);
+  }
+  const webAppActions = {
+    share: { icon: "Share2", label: "Share" }, export: { icon: "Download", label: "Export" },
+    openFile: { icon: "FileInput", label: "Open file" },
+  };
+  exactKeys(library.webAppActions, Object.keys(webAppActions), "web app actions");
+  for (const [role, definition] of Object.entries(webAppActions)) {
+    exactKeys(library.webAppActions[role], ["icon", "label"], `web app action ${role}`);
+    if (JSON.stringify(library.webAppActions[role]) !== JSON.stringify(definition)
+      || !Object.hasOwn(library.icons, definition.icon)) fail(`web app action ownership: ${role}`);
   }
   return library;
 }
