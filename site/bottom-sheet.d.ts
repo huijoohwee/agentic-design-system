@@ -23,8 +23,9 @@ export interface BottomSheetController {
 }
 
 /**
- * Mounts the handle and keyboard behaviour on a `.agentic-panel-bottom-dock` element.
- * Handle: click steps up and wraps from full to collapsed; ArrowUp/ArrowDown step; Home collapses; End expands fully.
+ * Mounts the handle, pointer-drag snapping, and keyboard behaviour on a `.agentic-panel-bottom-dock` element.
+ * Handle: vertical drag previews and snaps to the nearest position while sub-threshold taps step up and wrap from full to collapsed;
+ * ArrowUp/ArrowDown step; Home collapses; End expands fully.
  * Escape steps down one position, does nothing at collapsed, and ignores IME composition,
  * handled events and Escape inside an open dialog.
  */
