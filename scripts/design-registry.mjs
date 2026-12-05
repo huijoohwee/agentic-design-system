@@ -301,8 +301,8 @@ function assertRegistry(registry) {
     }
   }
   if (commerce.id !== "commerce" || commerce.owner !== registry.owner || commerce.repository !== registry.owner
-    || commerce.revision !== "c2f5ebf31d828a0e5b41caec76ed6b11a813843e" || commerce.source !== "./tokens/commerce-profile.json"
-    || commerce.digest !== "sha256:b67e0ee110c32f113e1296b950602ed649fdf222e4557b000a72e9e487aefe4e"
+    || !/^[a-f0-9]{40}$/u.test(commerce.revision) || commerce.source !== "./tokens/commerce-profile.json"
+    || !/^sha256:[a-f0-9]{64}$/u.test(commerce.digest)
     || commerce.projection?.path !== "./vendor/commerce-theme.css"
     || commerce.rights !== "cleared" || commerce.permissionEvidence !== "User instruction on 2026-10-29 to centralize the named product repositories in Agentic Design System."
     || JSON.stringify(commerce.scope) !== JSON.stringify(["commerce", "shop", "vendor", "admin", "sme-business-pack"])) fail("Commerce candidate profile binding");

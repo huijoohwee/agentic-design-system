@@ -13,6 +13,32 @@ const dimension = /^(?:0|[0-9]+(?:\.[0-9]+)?)(?:px|rem|em)$/u;
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 const fail = message => { throw new Error(`Invalid Commerce profile: ${message}`); };
 
+export const REQUIRED_X402_ICON_ROLES = Object.freeze([
+  "commerce.icon.x402-challenge",
+  "commerce.icon.x402-mandate",
+  "commerce.icon.x402-pending",
+  "commerce.icon.x402-receipt",
+]);
+
+export const REQUIRED_X402_TOKEN_KEYS = Object.freeze([
+  "color.x402-challenge",
+  "color.x402-challenge-border",
+  "color.x402-challenge-soft",
+  "color.x402-mandate",
+  "color.x402-mandate-border",
+  "color.x402-mandate-soft",
+  "color.x402-pending",
+  "color.x402-pending-border",
+  "color.x402-pending-soft",
+  "color.x402-receipt",
+  "color.x402-receipt-border",
+  "color.x402-receipt-soft",
+  "outline.x402-challenge",
+  "outline.x402-mandate",
+  "outline.x402-pending",
+  "outline.x402-receipt",
+]);
+
 function exactKeys(value, keys, label) {
   if (!value || typeof value !== "object" || Array.isArray(value)
     || Object.keys(value).sort().join(",") !== [...keys].sort().join(",")) fail(`${label} fields`);
@@ -32,6 +58,10 @@ function parseProfile(source) {
     || profile.iconRoles.some(key => !/^commerce\.icon\.[a-z][a-z0-9.-]*$/u.test(key))
     || new Set(profile.iconRoles).size !== profile.iconRoles.length
     || JSON.stringify(profile.iconRoles) !== JSON.stringify([...profile.iconRoles].sort())) fail("icon roles");
+  const iconRoleSet = new Set(profile.iconRoles);
+  for (const role of REQUIRED_X402_ICON_ROLES) {
+    if (!iconRoleSet.has(role)) fail(`missing x402 icon role ${role}`);
+  }
   if (!Array.isArray(profile.tokens) || profile.tokens.length < 20 || profile.tokens.length > 128) fail("token count");
   const keys = new Set(), vars = new Set();
   for (const token of profile.tokens) {
@@ -60,6 +90,9 @@ function parseProfile(source) {
       if (typeof token.value !== "string" || !/^[0-9 .a-z(),/%-]{1,160}$/u.test(token.value)
         || /url\s*\(|[{};]/iu.test(token.value)) fail(`shadow value ${token.key}`);
     } else fail(`token type ${token.key}`);
+  }
+  for (const requiredKey of REQUIRED_X402_TOKEN_KEYS) {
+    if (!keys.has(requiredKey)) fail(`missing x402 token ${requiredKey}`);
   }
   for (const token of profile.tokens) {
     if (token.type === "alias" && !keys.has(token.targetKey)) fail(`unknown alias ${token.targetKey}`);
