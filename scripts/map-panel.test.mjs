@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { createMapGroupMarker, createMapPanel } from '../site/map-panel.js'
+import { createMapGroupMarker, createMapMarker, createMapPanel, setMapMarkerPreview } from '../site/map-panel.js'
 
 class ElementMock {
   constructor(localName) {
@@ -17,6 +17,7 @@ class ElementMock {
   }
   setAttribute(name, value) { this.attributes.set(name, String(value)) }
   getAttribute(name) { return this.attributes.get(name) ?? null }
+  removeAttribute(name) { this.attributes.delete(name) }
   append(...children) {
     for (const child of children) {
       if (typeof child === 'object') child.parent = this
@@ -171,4 +172,79 @@ test('Escape without an onDismiss option does not throw', () => {
 test('engine zoom buttons reach the touch size under the shared profile query and outrank MapLibre', () => {
   const css = readFileSync(new URL('../site/map-panel.css', import.meta.url), 'utf8')
   assert.match(css, /@media \(pointer: coarse\), \(max-width: 768px\) \{\s*\.agentic-map-panel \.maplibregl-ctrl-group button \{\s*width: var\(--agentic-control-height-touch\); height: var\(--agentic-control-height-touch\);/u)
+})
+
+test('createMapPanel supports an optional header toggle and setExpanded helper', () => {
+  const plain = createMapPanel(doc, { title: 'Map', fitLabel: 'Fit', onFit() {}, credit: 'Credit' })
+  assert.equal(plain.toggle, null)
+  assert.equal(plain.expanded, false)
+
+  assert.throws(() => createMapPanel(doc, { title: 'Map', fitLabel: 'Fit', onFit() {}, credit: 'Credit', toggleLabel: 'Full map' }), TypeError)
+  assert.throws(() => createMapPanel(doc, { title: 'Map', fitLabel: 'Fit', onFit() {}, credit: 'Credit', onToggle() {} }), TypeError)
+
+  const states = []
+  const controlled = createMapPanel(doc, {
+    title: 'Map', fitLabel: 'Fit', onFit() {}, credit: 'Credit',
+    toggleLabel: 'Full map', expandedLabel: 'Show list', onToggle: next => states.push(next),
+  })
+  assert.equal(controlled.toggle.className, 'agentic-toolbar-item')
+  assert.equal(controlled.toggle.getAttribute('aria-pressed'), 'false')
+  assert.equal(controlled.toggle.children[1], 'Full map')
+
+  controlled.toggle.click()
+  assert.equal(controlled.expanded, true)
+  assert.equal(controlled.toggle.getAttribute('aria-pressed'), 'true')
+  assert.equal(controlled.element.getAttribute('data-agentic-map-expanded'), 'true')
+  assert.equal(controlled.toggle.children[1], 'Show list')
+  assert.deepEqual(states, [true])
+
+  controlled.setExpanded(false)
+  assert.equal(controlled.expanded, false)
+  assert.equal(controlled.toggle.getAttribute('aria-pressed'), 'false')
+  assert.equal(controlled.element.getAttribute('data-agentic-map-expanded'), null)
+  assert.equal(controlled.toggle.children[1], 'Full map')
+  assert.deepEqual(states, [true])
+})
+
+test('group marker onActivate can intercept closed-group activation for zoom separation', () => {
+  assert.throws(() => createMapGroupMarker(doc, { label: 'x', countLabel: '2', members, onSelect() {}, onActivate: 'bad' }), TypeError)
+
+  let separate = true
+  let calls = 0
+  const { toggle, list } = group({ onActivate: () => { calls += 1; return separate } })
+  toggle.click()
+  assert.equal(calls, 1)
+  assert.equal(list.hidden, true)
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false')
+
+  separate = false
+  toggle.click()
+  assert.equal(calls, 2)
+  assert.equal(list.hidden, false)
+  assert.equal(toggle.getAttribute('aria-expanded'), 'true')
+
+  toggle.click()
+  assert.equal(calls, 2)
+  assert.equal(list.hidden, true)
+})
+
+test('setMapMarkerPreview toggles data-agentic-preview non-destructively on pins and groups', () => {
+  const pin = createMapMarker(doc, { label: 'Select Cafe A', glyph: 'C', onSelect() {} })
+  pin.setAttribute('aria-pressed', 'true')
+  setMapMarkerPreview(pin, true)
+  assert.equal(pin.getAttribute('data-agentic-preview'), 'true')
+  assert.equal(pin.getAttribute('aria-pressed'), 'true')
+  setMapMarkerPreview(pin, false)
+  assert.equal(pin.getAttribute('data-agentic-preview'), null)
+  assert.equal(pin.getAttribute('aria-pressed'), 'true')
+
+  const { root, toggle } = group()
+  setMapMarkerPreview(root, true)
+  assert.equal(toggle.getAttribute('data-agentic-preview'), 'true')
+  setMapMarkerPreview(root, false)
+  assert.equal(toggle.getAttribute('data-agentic-preview'), null)
+
+  const css = readFileSync(new URL('../site/map-panel.css', import.meta.url), 'utf8')
+  assert.match(css, /\[data-agentic-preview="true"\]/u)
+  assert.match(css, /\.agentic-map-actions > \[hidden\] \{ display: none; \}/u)
 })
