@@ -408,3 +408,35 @@ test('shared table headers use scrollport borders and release at the end of the 
   sticky.reset()
   assert.equal(header.style.transform, '')
 })
+
+test('window-controls-overlay geometry, app-region guards, convertible input-mode sizing, and sw cache bump stay token-owned', () => {
+  const toolbarCss = readFileSync(new URL('../site/toolbar.css', import.meta.url), 'utf8')
+  const panelCss = readFileSync(new URL('../site/floating-panel.css', import.meta.url), 'utf8')
+  const collectionCss = readFileSync(new URL('../site/collection-layout.css', import.meta.url), 'utf8')
+  const mapCss = readFileSync(new URL('../site/map-panel.css', import.meta.url), 'utf8')
+  const swSource = readFileSync(new URL('../site/sw.js', import.meta.url), 'utf8')
+
+  assert.match(toolbarCss, /@media \(display-mode: window-controls-overlay\)/u)
+  assert.match(toolbarCss, /env\(titlebar-area-x, 0px\)/u)
+  assert.match(toolbarCss, /env\(titlebar-area-y, 0px\)/u)
+  assert.match(toolbarCss, /env\(titlebar-area-width, 100vw\)/u)
+  assert.match(toolbarCss, /env\(titlebar-area-height, 0px\)/u)
+  assert.match(toolbarCss, /\.agentic-toolbar-dock\[data-window-drag="true"\][\s\S]*?-webkit-app-region:\s*drag;\s*app-region:\s*drag;/u)
+  assert.match(toolbarCss, /\.agentic-toolbar,\s*\.agentic-toolbar-dock > \[data-dock-edge\],\s*\.agentic-toolbar-item\s*\{\s*-webkit-app-region:\s*no-drag;\s*app-region:\s*no-drag;/u)
+
+  assert.match(panelCss, /@media \(display-mode: window-controls-overlay\)/u)
+  assert.match(panelCss, /env\(titlebar-area-height, 0px\)/u)
+  assert.match(panelCss, /env\(titlebar-area-width, 100vw\)/u)
+  assert.match(panelCss, /\.agentic-panel-control-group,\s*\.agentic-base-floating-panel-close,\s*\.agentic-sheet-handle\s*\{\s*-webkit-app-region:\s*no-drag;\s*app-region:\s*no-drag;/u)
+
+  for (const css of [toolbarCss, panelCss, collectionCss, mapCss]) {
+    assert.match(css, /:root\[data-input-mode="touch"\]/u)
+    assert.match(css, /:root\[data-input-mode="pen"\]/u)
+    assert.match(css, /:host\(\[data-input-mode="touch"\]\)/u)
+    assert.match(css, /:host\(\[data-input-mode="pen"\]\)/u)
+    assert.match(css, /var\(--agentic-control-height-touch\)/u)
+    assert.doesNotMatch(css, /--agentic-(?:row|control)-height\s*:/u)
+  }
+
+  assert.match(swSource, /const CACHE_NAME = "agentic-design-system-rich-text-v0\.5\.0-draft-registry-r52";/u)
+})
