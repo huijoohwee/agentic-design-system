@@ -57,7 +57,7 @@
   .agentic-map-viewport { block-size: clamp(14rem, 38svh, 28rem); }
 }
 @media (pointer: coarse) {
-  .agentic-map-marker { min-inline-size: 44px; min-block-size: 44px; }
+  .agentic-map-marker { min-inline-size: var(--agentic-control-height-touch); min-block-size: var(--agentic-control-height-touch); }
 }
 /* The only map engine class name in this package: every createMapPanel host mounts the same MapLibre
    controls, so the touch size lives here once. The extra .agentic-map-panel class outranks MapLibre's
@@ -66,6 +66,14 @@
   .agentic-map-panel .maplibregl-ctrl-group button {
     width: var(--agentic-control-height-touch); height: var(--agentic-control-height-touch);
   }
+}
+:is(:root[data-input-mode="touch"], :root[data-input-mode="pen"], :host([data-input-mode="touch"]), :host([data-input-mode="pen"])) .agentic-map-marker {
+  min-inline-size: var(--agentic-control-height-touch);
+  min-block-size: var(--agentic-control-height-touch);
+}
+:is(:root[data-input-mode="touch"], :root[data-input-mode="pen"], :host([data-input-mode="touch"]), :host([data-input-mode="pen"])) .agentic-map-panel .maplibregl-ctrl-group button {
+  width: var(--agentic-control-height-touch);
+  height: var(--agentic-control-height-touch);
 }
 .agentic-map-group { position: relative; display: inline-block; }
 .agentic-map-marker--group { min-inline-size: 48px; min-block-size: 48px; }
