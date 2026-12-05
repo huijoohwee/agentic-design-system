@@ -100,3 +100,89 @@ test('canvas tool roles resolve to owned glyphs and unique keyboard shortcuts', 
   library.canvasTools.node.hotkey = library.canvasTools.pan.hotkey
   assert.throws(() => validateIconLibrary(JSON.stringify(library)), /invalid canvas tool/)
 })
+
+test('Share2 glyph and semantic webAppActions roles enforce lucide-react 0.562.0 provenance and button invariants', async () => {
+  const library = await readJson('site/icons.json')
+  const [index, canvasToolSource] = await Promise.all([
+    read('packages/react-panels/src/index.ts'),
+    read('packages/react-panels/src/CanvasToolIcon.tsx'),
+  ])
+  const { validateIconLibrary } = await import('./design-system-icon-profile.mjs')
+  const {
+    webAppActions,
+    createWebAppActionIcon,
+    getWebAppActionLabel,
+    applyWebAppAction,
+    createWebAppActionButton,
+    hydrateWebAppActions,
+  } = await import('../site/toolbar-icons.js')
+
+  const validated = validateIconLibrary(JSON.stringify(library))
+  assert.equal(validated.version, '1.5.0')
+  assert.equal(validated.source.package, 'lucide-react')
+  assert.equal(validated.source.version, '0.562.0')
+  assert.equal(validated.source.licenseSha256, '3c57143f22dac950efebf84002e360bba5458c7b90fe583b0667aaaef1a7256e')
+  assert.deepEqual(validated.icons.Share2, [
+    ['circle', { cx: '18', cy: '5', r: '3' }],
+    ['circle', { cx: '6', cy: '12', r: '3' }],
+    ['circle', { cx: '18', cy: '19', r: '3' }],
+    ['line', { x1: '8.59', x2: '15.42', y1: '13.51', y2: '17.49' }],
+    ['line', { x1: '15.41', x2: '8.59', y1: '6.51', y2: '10.49' }],
+  ])
+  assert.deepEqual(webAppActions, {
+    share: { icon: 'Share2', label: 'Share' },
+    export: { icon: 'Download', label: 'Export' },
+    openFile: { icon: 'FileInput', label: 'Open file' },
+  })
+  assert.equal(getWebAppActionLabel('share'), 'Share')
+  assert.equal(getWebAppActionLabel('export'), 'Export')
+  assert.equal(getWebAppActionLabel('openFile'), 'Open file')
+  assert.throws(() => getWebAppActionLabel('unknown'), RangeError)
+
+  const tampered = structuredClone(library)
+  tampered.webAppActions.share.label = 'Custom Share'
+  assert.throws(() => validateIconLibrary(JSON.stringify(tampered)), /web app action ownership: share/)
+
+  const makeEl = name => {
+    const attrs = new Map()
+    const classes = new Set()
+    return {
+      localName: name,
+      ownerDocument: doc,
+      dataset: {},
+      children: [],
+      classList: {
+        add: c => classes.add(c),
+        [Symbol.iterator]: () => classes[Symbol.iterator](),
+      },
+      get title() { return attrs.get('title') ?? '' },
+      set title(v) { attrs.set('title', String(v)) },
+      getAttribute: k => attrs.get(k) ?? null,
+      hasAttribute: k => attrs.has(k),
+      setAttribute: (k, v) => attrs.set(k, String(v)),
+      append(...nodes) { this.children.push(...nodes) },
+      replaceChildren(...nodes) { this.children = nodes },
+    }
+  }
+  const doc = { createElement: makeEl, createElementNS: (_ns, name) => makeEl(name) }
+
+  const shareBtn = createWebAppActionButton('share', doc)
+  assert.equal(shareBtn.getAttribute('aria-label'), 'Share')
+  assert.equal(shareBtn.title, 'Share')
+  assert.equal(shareBtn.dataset.agenticWebAppAction, 'share')
+  assert.equal(shareBtn.children[0].children.length, 5)
+  assert.equal(createWebAppActionIcon('openFile', doc).children.length, 4)
+
+  const badBtn = makeEl('button')
+  badBtn.setAttribute('aria-label', 'Forked Label')
+  assert.throws(() => applyWebAppAction(badBtn, 'export'), /cannot override its canonical aria-label/)
+
+  const hydrateBtn = makeEl('button')
+  hydrateBtn.dataset.agenticWebAppAction = 'openFile'
+  assert.equal(hydrateWebAppActions({ querySelectorAll: () => [hydrateBtn] }), 1)
+  assert.equal(hydrateBtn.getAttribute('aria-label'), 'Open file')
+
+  assert.match(canvasToolSource, /export function WebAppActionIcon/u)
+  assert.match(index, /WebAppActionIcon, webAppActions/u)
+  assert.match(index, /WebAppActionId/u)
+})

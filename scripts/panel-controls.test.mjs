@@ -438,5 +438,5 @@ test('window-controls-overlay geometry, app-region guards, convertible input-mod
     assert.doesNotMatch(css, /--agentic-(?:row|control)-height\s*:/u)
   }
 
-  assert.match(swSource, /const CACHE_NAME = "agentic-design-system-rich-text-v0\.5\.0-draft-registry-r52";/u)
+  assert.match(swSource, /const CACHE_NAME = "agentic-design-system-rich-text-v0\.5\.0-draft-registry-r53";/u)
 })
