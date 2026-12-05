@@ -5,18 +5,30 @@ export function createMapPanel(doc: Document, options: {
   credit: Node | string
   /** Called on Escape while `selection` is shown. The host clears the selection and returns focus. */
   onDismiss?: () => void
+  /** Optional header toggle label (e.g. for collapsing a companion list into a full-width map). */
+  toggleLabel?: string
+  /** Optional alternate label shown while `expanded` is true. */
+  expandedLabel?: string
+  /** Called with the new boolean `expanded` state when the user activates the header toggle. */
+  onToggle?: (expanded: boolean) => void
+  /** Initial expanded state. Defaults to false. */
+  expanded?: boolean
 }): {
   element: HTMLElement
   viewport: HTMLDivElement
   selection: HTMLElement
   status: HTMLParagraphElement
   fit: HTMLButtonElement
+  toggle: HTMLButtonElement | null
+  setExpanded: (expanded: boolean) => boolean
+  readonly expanded: boolean
 }
 export function createMapMarker(doc: Document, options: {
   label: string
   glyph: string
   onSelect: () => void
 }): HTMLButtonElement
+export function setMapMarkerPreview(target: Element | null | undefined, preview: boolean): void
 export function createMapGroupMarker(doc: Document, options: {
   /** Accessible name of the group toggle; the host supplies the wording. */
   label: string
@@ -24,6 +36,8 @@ export function createMapGroupMarker(doc: Document, options: {
   countLabel: string
   members: readonly { id: string; label: string }[]
   onSelect: (id: string) => void
-}): HTMLDivElement
+  /** Optional host hook on closed-group activation; return `true` when the host handled separation (e.g. camera zoom). */
+  onActivate?: () => boolean | void
+}): HTMLDivElement & { setOpen: (open: boolean, focusToggle?: boolean) => void }
 
 export function readMapPalette(element: HTMLElement): Record<'water' | 'land' | 'area' | 'area-muted' | 'boundary' | 'label' | 'halo', string>
