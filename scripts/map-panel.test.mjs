@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { createMapGroupMarker, createMapMarker, createMapPanel, setMapMarkerPreview } from '../site/map-panel.js'
+import { createComparisonTray } from '../site/collection-layout.js'
+import {
+  createMapGroupMarker,
+  createMapMarker,
+  createMapPanel,
+  createMapRouteCallout,
+  setMapMarkerBadge,
+  setMapMarkerPreview,
+} from '../site/map-panel.js'
 
 class ElementMock {
   constructor(localName) {
@@ -247,4 +255,91 @@ test('setMapMarkerPreview toggles data-agentic-preview non-destructively on pins
   const css = readFileSync(new URL('../site/map-panel.css', import.meta.url), 'utf8')
   assert.match(css, /\[data-agentic-preview="true"\]/u)
   assert.match(css, /\.agentic-map-actions > \[hidden\] \{ display: none; \}/u)
+})
+
+test('createMapMarker badge option and setMapMarkerBadge manage compact pill marker labels', () => {
+  const plain = createMapMarker(doc, { label: 'Select Cafe A', glyph: 'C', onSelect() {} })
+  assert.equal(plain.getAttribute('data-agentic-badge'), null)
+  assert.equal(plain.children.length, 1)
+
+  const badged = createMapMarker(doc, { label: 'Select Cafe A', glyph: 'C', badge: '  Cafe A  ', onSelect() {} })
+  assert.equal(badged.getAttribute('data-agentic-badge'), 'Cafe A')
+  assert.equal(badged.children.length, 2)
+  assert.equal(badged.children[1].className, 'agentic-map-marker-badge')
+  assert.equal(badged.children[1].textContent, 'Cafe A')
+
+  setMapMarkerBadge(badged, 'Roastery')
+  assert.equal(badged.getAttribute('data-agentic-badge'), 'Roastery')
+  assert.equal(badged.children.length, 2)
+  assert.equal(badged.children[1].textContent, 'Roastery')
+
+  setMapMarkerBadge(badged, '   ')
+  assert.equal(badged.getAttribute('data-agentic-badge'), null)
+  assert.equal(badged.children.length, 1)
+
+  assert.throws(() => setMapMarkerBadge(badged, 42), TypeError)
+  const css = readFileSync(new URL('../site/map-panel.css', import.meta.url), 'utf8')
+  assert.match(css, /\.agentic-map-marker\[data-agentic-badge\]/u)
+  assert.match(css, /\.agentic-map-marker-badge/u)
+})
+
+test('createMapRouteCallout manages accessible status text and pointer-safe viewport overlay', () => {
+  assert.throws(() => createMapRouteCallout(doc, { label: '' }), TypeError)
+  const callout = createMapRouteCallout(doc, { label: 'Walking route summary' })
+  assert.equal(callout.element.className, 'agentic-map-route-callout')
+  assert.equal(callout.element.getAttribute('role'), 'status')
+  assert.equal(callout.element.getAttribute('aria-label'), 'Walking route summary')
+  assert.equal(callout.element.hidden, true)
+
+  assert.equal(callout.setText('  620 m · 8 min walk  '), '620 m · 8 min walk')
+  assert.equal(callout.element.textContent, '620 m · 8 min walk')
+  assert.equal(callout.element.hidden, false)
+
+  callout.clear()
+  assert.equal(callout.element.textContent, '')
+  assert.equal(callout.element.hidden, true)
+  assert.throws(() => callout.setText(123), TypeError)
+
+  const css = readFileSync(new URL('../site/map-panel.css', import.meta.url), 'utf8')
+  assert.match(css, /\.agentic-map-route-callout \{[\s\S]*?pointer-events: none;/u)
+})
+
+test('createComparisonTray manages bounded comparison items, expanded state, and inspector drawer tokens', () => {
+  assert.throws(() => createComparisonTray(doc, { label: '' }), TypeError)
+  assert.throws(() => createComparisonTray(doc, { onCompare: 'bad' }), TypeError)
+
+  const events = []
+  const tray = createComparisonTray(doc, {
+    label: 'Compare selections',
+    compareLabel: 'Compare side by side',
+    clearLabel: 'Clear comparison',
+    onCompare: expanded => events.push(['compare', expanded]),
+    onClear: () => events.push(['clear']),
+  })
+  assert.equal(tray.element.className, 'agentic-comparison-tray')
+  assert.equal(tray.element.getAttribute('aria-label'), 'Compare selections')
+  assert.equal(tray.element.hidden, true)
+  assert.equal(tray.status.getAttribute('role'), 'status')
+  assert.equal(tray.items.getAttribute('role'), 'list')
+  assert.equal(tray.compareButton.getAttribute('aria-expanded'), 'false')
+
+  tray.compareButton.click()
+  assert.equal(tray.compareButton.getAttribute('aria-expanded'), 'true')
+  assert.equal(tray.element.getAttribute('data-agentic-expanded'), 'true')
+  assert.deepEqual(events, [['compare', true]])
+
+  tray.setExpanded(false)
+  assert.equal(tray.compareButton.getAttribute('aria-expanded'), 'false')
+  assert.equal(tray.element.getAttribute('data-agentic-expanded'), null)
+
+  tray.setExpanded(true)
+  tray.clearButton.click()
+  assert.equal(tray.compareButton.getAttribute('aria-expanded'), 'false')
+  assert.equal(tray.element.getAttribute('data-agentic-expanded'), null)
+  assert.deepEqual(events, [['compare', true], ['clear']])
+  assert.throws(() => tray.setExpanded('yes'), TypeError)
+
+  const css = readFileSync(new URL('../site/collection-layout.css', import.meta.url), 'utf8')
+  assert.match(css, /\.agentic-comparison-tray,\s*\.agentic-inspector-drawer/u)
+  assert.match(css, /var\(--agentic-control-height-touch\)/u)
 })
