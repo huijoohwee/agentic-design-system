@@ -26,8 +26,17 @@ export function createMapPanel(doc: Document, options: {
 export function createMapMarker(doc: Document, options: {
   label: string
   glyph: string
+  badge?: string | null
   onSelect: () => void
 }): HTMLButtonElement
+export function setMapMarkerBadge(marker: Element | null | undefined, badge: string | null | undefined): void
+export function createMapRouteCallout(doc: Document, options?: {
+  label?: string
+}): {
+  element: HTMLParagraphElement
+  setText: (text: string | null | undefined) => string
+  clear: () => void
+}
 export function setMapMarkerPreview(target: Element | null | undefined, preview: boolean): void
 export function createMapGroupMarker(doc: Document, options: {
   /** Accessible name of the group toggle; the host supplies the wording. */
