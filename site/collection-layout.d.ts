@@ -19,3 +19,18 @@ export function createStickyTableHeader(
   table: HTMLTableElement,
   scrollContainers: readonly HTMLElement[],
 ): { update(): number; reset(): void };
+
+export function createComparisonTray(doc: Document, options?: {
+  label?: string;
+  compareLabel?: string;
+  clearLabel?: string;
+  onCompare?: (expanded: boolean) => void;
+  onClear?: () => void;
+}): {
+  element: HTMLElement;
+  items: HTMLDivElement;
+  status: HTMLParagraphElement;
+  compareButton: HTMLButtonElement;
+  clearButton: HTMLButtonElement;
+  setExpanded: (expanded: boolean) => boolean;
+};
