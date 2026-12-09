@@ -52,9 +52,6 @@
   opacity: var(--agentic-map-emphasis-opacity); pointer-events: auto;
 }
 .agentic-map-selection[data-agentic-map-selection-overlay="true"] > * { min-inline-size: 0; max-inline-size: 100%; }
-.agentic-map-selection[data-agentic-map-selection-overlay="true"] > .agentic-toolbar {
-  inline-size: 100%; max-inline-size: 100%; flex-wrap: wrap;
-}
 .agentic-map-selection[data-agentic-map-selection-overlay="true"][hidden] { display: none; }
 .agentic-map-selection-edge {
   position: absolute; z-index: 2; inset: 0; inline-size: 100%; block-size: 100%;
