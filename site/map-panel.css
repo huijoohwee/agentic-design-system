@@ -19,6 +19,7 @@
 .agentic-map-viewport {
   position: relative; flex: none; overflow: hidden;
   block-size: clamp(20rem, 56svh, 44rem);
+  container-name: agentic-map-viewport; container-type: inline-size;
   background: var(--agentic-map-water);
 }
 .agentic-map-route-callout {
@@ -38,17 +39,18 @@
 }
 .agentic-map-selection {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-  gap: var(--agentic-panel-gap); border-block-end: var(--agentic-panel-border);
-  background: var(--agentic-panel-background); opacity: var(--agentic-map-emphasis-opacity);
+  gap: var(--agentic-panel-gap); opacity: var(--agentic-map-emphasis-opacity);
+}
+.agentic-map-selection:not([data-agentic-map-selection-overlay="true"]) {
+  border-block-end: var(--agentic-panel-border); background: var(--agentic-panel-background);
 }
 .agentic-map-selection[hidden] { display: none; }
 .agentic-map-selection[data-agentic-map-selection-overlay="true"] {
   position: absolute; z-index: 5; display: grid; align-content: start; justify-content: stretch;
-  gap: var(--agentic-panel-gap); inline-size: min(21rem, calc(100% - 1rem));
+  gap: var(--agentic-panel-gap); inline-size: min(19rem, calc(100% - 1.5rem));
   max-block-size: min(62%, 22rem); overflow: auto;
   padding: var(--agentic-control-padding-block) var(--agentic-control-padding-inline);
-  border: var(--agentic-panel-border); border-radius: var(--agentic-control-radius);
-  background: var(--agentic-panel-background); box-shadow: var(--agentic-toolbar-shadow);
+  box-shadow: var(--agentic-toolbar-shadow);
   opacity: var(--agentic-map-emphasis-opacity); pointer-events: auto;
 }
 .agentic-map-selection[data-agentic-map-selection-overlay="true"] > * { min-inline-size: 0; max-inline-size: 100%; }
@@ -92,7 +94,12 @@
 .agentic-map-selection-details dd { min-inline-size: 0; margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 48rem) {
   .agentic-map-selection[data-agentic-map-selection-overlay="true"] {
-    inline-size: min(40%, 21rem); max-block-size: min(42%, 22rem);
+    inline-size: min(21rem, calc(100% - 1rem)); max-block-size: min(62%, 22rem);
+  }
+}
+@container agentic-map-viewport (max-width: 42rem) {
+  .agentic-map-selection[data-agentic-map-selection-overlay="true"] {
+    inline-size: min(15.5rem, calc(100% - 1rem)); max-block-size: min(12.75rem, calc(100% - 1rem));
   }
 }
 :root [data-agentic-map-card] {
