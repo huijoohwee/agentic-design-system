@@ -13,6 +13,8 @@ export function createMapPanel(doc: Document, options: {
   onToggle?: (expanded: boolean) => void
   /** Initial expanded state. Defaults to false. */
   expanded?: boolean
+  /** Optional unique annotation target for the selected map detail region. */
+  selectionTarget?: string
 }): {
   element: HTMLElement
   viewport: HTMLDivElement
@@ -27,13 +29,18 @@ export function createMapMarker(doc: Document, options: {
   label: string
   glyph: string
   badge?: string | null
+  /** Optional unique annotation target for the point button. */
+  selectionTarget?: string
   onSelect: () => void
 }): HTMLButtonElement
 export function setMapMarkerBadge(marker: Element | null | undefined, badge: string | null | undefined): void
 export function createMapRouteCallout(doc: Document, options?: {
   label?: string
+  /** Optional unique annotation target for a visible route summary region. */
+  selectionTarget?: string
 }): {
-  element: HTMLParagraphElement
+  element: HTMLElement
+  status: HTMLSpanElement
   setText: (text: string | null | undefined) => string
   clear: () => void
 }
@@ -47,6 +54,8 @@ export function createMapGroupMarker(doc: Document, options: {
   onSelect: (id: string) => void
   /** Optional host hook on closed-group activation; return `true` when the host handled separation (e.g. camera zoom). */
   onActivate?: () => boolean | void
+  /** Optional unique annotation target for the group toggle button. */
+  selectionTarget?: string
 }): HTMLDivElement & { setOpen: (open: boolean, focusToggle?: boolean) => void }
 
 export function readMapPalette(element: HTMLElement): Record<'water' | 'land' | 'area' | 'area-muted' | 'boundary' | 'label' | 'halo', string>
