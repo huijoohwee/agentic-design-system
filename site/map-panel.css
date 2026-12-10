@@ -99,7 +99,7 @@
 }
 @container agentic-map-viewport (max-width: 42rem) {
   .agentic-map-selection[data-agentic-map-selection-overlay="true"] {
-    inline-size: min(15.5rem, calc(100% - 1rem)); max-block-size: min(12.75rem, calc(100% - 1rem));
+    inline-size: min(21rem, calc(100% - 1rem)); max-block-size: min(42%, 22rem);
   }
 }
 :root [data-agentic-map-card] {
