@@ -138,6 +138,28 @@ test('Escape on a shown selection calls onDismiss once and stops the event', () 
   assert.equal(event.propagationStopped, true)
 })
 
+test('map markers, grouped pins, selection panels and route summaries expose named targets', () => {
+  const marker = createMapMarker(doc, { label: 'Select Cafe A', glyph: 'C', selectionTarget: 'map.poi.cafe-a', onSelect() {} })
+  assert.equal(marker.getAttribute('data-selection-target'), 'map.poi.cafe-a')
+  const { toggle } = group({ selectionTarget: 'map.poi-group.central' })
+  assert.equal(toggle.getAttribute('data-selection-target'), 'map.poi-group.central')
+
+  const mapPanel = createMapPanel(doc, {
+    title: 'Map', fitLabel: 'Fit', onFit() {}, credit: 'Credit', selectionTarget: 'map.selection',
+  })
+  assert.equal(mapPanel.selection.getAttribute('aria-label'), 'Map selection')
+  assert.equal(mapPanel.selection.getAttribute('data-selection-target'), 'map.selection')
+  assert.throws(() => createMapMarker(doc, { label: 'Invalid', glyph: '?', selectionTarget: 'Bad target', onSelect() {} }), TypeError)
+
+  const route = createMapRouteCallout(doc, { label: 'Walking route', selectionTarget: 'map.edge.active' })
+  assert.equal(route.element.localName, 'section')
+  assert.equal(route.element.getAttribute('role'), 'region')
+  assert.equal(route.element.getAttribute('data-selection-target'), 'map.edge.active')
+  route.setText('400 m · 5 min walk')
+  assert.equal(route.status.getAttribute('role'), 'status')
+  assert.equal(route.status.textContent, '400 m · 5 min walk')
+})
+
 test('Escape does nothing while the selection is hidden', () => {
   const calls = []
   const { element } = panel(() => calls.push('dismiss'))
@@ -287,16 +309,16 @@ test('createMapRouteCallout manages accessible status text and pointer-safe view
   assert.throws(() => createMapRouteCallout(doc, { label: '' }), TypeError)
   const callout = createMapRouteCallout(doc, { label: 'Walking route summary' })
   assert.equal(callout.element.className, 'agentic-map-route-callout')
-  assert.equal(callout.element.getAttribute('role'), 'status')
+  assert.equal(callout.element.getAttribute('role'), 'region')
   assert.equal(callout.element.getAttribute('aria-label'), 'Walking route summary')
   assert.equal(callout.element.hidden, true)
 
   assert.equal(callout.setText('  620 m · 8 min walk  '), '620 m · 8 min walk')
-  assert.equal(callout.element.textContent, '620 m · 8 min walk')
+  assert.equal(callout.status.textContent, '620 m · 8 min walk')
   assert.equal(callout.element.hidden, false)
 
   callout.clear()
-  assert.equal(callout.element.textContent, '')
+  assert.equal(callout.status.textContent, '')
   assert.equal(callout.element.hidden, true)
   assert.throws(() => callout.setText(123), TypeError)
 
