@@ -149,6 +149,7 @@
     "doctor": "agentic-os doctor",
     "lane": "agentic-os start",
     "land": "agentic-os land",
+    "end": "agentic-os release-common complete-adlc --apply",
     "successor": "agentic-os successor",
     "release:common": "agentic-os release-common",
     "sync:canonical": "agentic-os canonical-sync",
@@ -158,7 +159,7 @@
   },
   "devDependencies": {
     "@types/react": "^18.3.12",
-    "agentic-os": "https://codeload.github.com/huijoohwee/agentic-os/tar.gz/174a24f87dec0dfc4801898926771172994bf1ad",
+    "agentic-os": "https://codeload.github.com/huijoohwee/agentic-os/tar.gz/24729b991b83c121d91c3bfbd64fae0c4ae2f675",
     "playwright": "1.62.1"
   }
 }
