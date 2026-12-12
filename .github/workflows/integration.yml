@@ -22,8 +22,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
@@ -33,11 +31,8 @@ jobs:
       - name: Install locked shared policy helper
         run: npm ci --ignore-scripts --no-audit --no-fund
 
-      - name: Install Chromium for rendered target audit
-        run: npx playwright install --with-deps chromium
-
       - name: Enforce shared owner reuse
-        uses: huijoohwee/agentic-os/.github/actions/owner-reuse@24729b991b83c121d91c3bfbd64fae0c4ae2f675
+        uses: huijoohwee/agentic-os/.github/actions/owner-reuse@f847f8173c046a93a2eb07c63a4dd25da8016afc
         with:
           baseline: efb6c8e3b19898ccfe48b060a9ecc99c24a4000e
       - name: Check JavaScript syntax
@@ -57,5 +52,8 @@ jobs:
       - name: Check public release contents
         run: node scripts/check-public-release.mjs
 
-      - name: Run Design System source and rendered-page checks
-        run: npm run check:design-system
+      - name: Install Chromium for rendered target audit
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify rendered pages
+        run: node scripts/check-annotation-targets-browser.mjs
