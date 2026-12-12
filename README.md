@@ -56,10 +56,9 @@ profile or unrelated origin storage to claim a storage saving.
 
 The GitHub Actions **Integration Gate** checks JavaScript syntax, the catalog and owner-registry
 contracts, singleton and override guards, strict content security policy, license notices, and the
-public file allowlist. It uses Node.js only; no secrets or paid services are required.
+public file allowlist. Run the source checks and Chromium audit together with the command below.
 
 ```sh
-node scripts/check-public-release.mjs
 npm run check:design-system
 ```
 

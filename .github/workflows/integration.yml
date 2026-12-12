@@ -23,6 +23,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          # The registry verifies source and license bytes at historical revisions.
           fetch-depth: 0
 
       - name: Set up Node.js
@@ -33,11 +34,8 @@ jobs:
       - name: Install locked shared policy helper
         run: npm ci --ignore-scripts --no-audit --no-fund
 
-      - name: Install Chromium for rendered target audit
-        run: npx playwright install --with-deps chromium
-
       - name: Enforce shared owner reuse
-        uses: huijoohwee/agentic-os/.github/actions/owner-reuse@24729b991b83c121d91c3bfbd64fae0c4ae2f675
+        uses: huijoohwee/agentic-os/.github/actions/owner-reuse@f847f8173c046a93a2eb07c63a4dd25da8016afc
         with:
           baseline: efb6c8e3b19898ccfe48b060a9ecc99c24a4000e
       - name: Check JavaScript syntax
@@ -54,8 +52,8 @@ jobs:
           node --check scripts/dev.mjs
           node --check scripts/graph-profile.mjs
 
-      - name: Check public release contents
-        run: node scripts/check-public-release.mjs
+      - name: Install Chromium for component and rendered-page tests
+        run: npx playwright install --with-deps chromium
 
-      - name: Run Design System source and rendered-page checks
+      - name: Check public release contents, components and rendered pages
         run: npm run check:design-system
