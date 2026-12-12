@@ -49,11 +49,8 @@ jobs:
           node --check scripts/dev.mjs
           node --check scripts/graph-profile.mjs
 
-      - name: Check public release contents
-        run: node scripts/check-public-release.mjs
-
-      - name: Install Chromium for rendered target audit
+      - name: Install Chromium for component and rendered-page tests
         run: npx playwright install --with-deps chromium
 
-      - name: Verify rendered pages
-        run: node scripts/check-annotation-targets-browser.mjs
+      - name: Check public release contents, components and rendered pages
+        run: npm run check:design-system
