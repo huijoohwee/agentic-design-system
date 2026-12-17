@@ -18,6 +18,10 @@ stroke, typography, responsive row/control geometry and icon presentation. Local
 show these roles read-only; glyph-scale and animation preferences stay explicit. Checks prove the
 registered profiles and listed consumer pins, rather than whole-repository parity.
 
+`agentic-design-system/react/panels` exports `DialogShell`, `DialogActionButton` and `DesignIcon`.
+Use the shared dialog surface and icon-text actions for modal confirmation flows; provide the
+product-specific title, content, labels and callbacks as children and props.
+
 ## Private archive
 
 This public repository is canonical. `agentic-design-system-private-archive` is a private, frozen
