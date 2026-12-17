@@ -50,7 +50,8 @@ export function DialogShell({ open, title, onClose, children, footer }: DialogSh
     return () => { if (element.open) element.close() }
   }, [open])
   return <dialog ref={dialog} className="agentic-dialog-shell" aria-labelledby={titleId}
-    onCancel={event => { event.preventDefault(); onClose() }}>
+    onCancel={event => { event.preventDefault(); onClose() }}
+    onPointerDown={event => event.stopPropagation()}>
     <header className="agentic-dialog-shell__header">
       <h2 id={titleId} className="agentic-dialog-shell__title">{title}</h2>
       <PanelControlButton control="close" onAction={onClose} />
