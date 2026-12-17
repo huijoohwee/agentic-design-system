@@ -33,6 +33,7 @@ const expectedFiles = [
   "package-lock.json",
   "package.json",
   "packages/react-panels/src/CanvasToolIcon.tsx",
+  "packages/react-panels/src/DialogShell.tsx",
   "packages/react-panels/src/FloatingPanelCloseButton.tsx",
   "packages/react-panels/src/FloatingPanelShell.tsx",
   "packages/react-panels/src/FloatingPanelTabs.tsx",
@@ -86,6 +87,7 @@ const expectedFiles = [
   "site/vendor/graph-profile.css",
   "site/vendor/shared-ui-profile.css",
   "site/vendor/typography.css",
+  "site/dialog-shell.css",
 ].sort();
 const prohibitedPaths = [
   "registry",
@@ -205,6 +207,9 @@ async function assertFloatingPanelOwnerContract(indexHtml) {
   }
 
   const manifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
+  const reactPanels = await readFile(resolve(root, 'packages/react-panels/src/index.ts'), 'utf8');
+  if (!reactPanels.includes("export { DialogShell, DialogActionButton, DesignIcon } from './DialogShell'"))
+    fail('React panels must publish the shared dialog shell and icon-text actions');
   const toolbarOwner = 'site/toolbar.css';
   if (manifest.exports['./toolbar.css'] !== './' + toolbarOwner) fail('Toolbar export must resolve to its source');
   for (const [entry, path] of Object.entries({
