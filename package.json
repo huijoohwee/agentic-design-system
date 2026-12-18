@@ -131,7 +131,7 @@
     "./source-explorer.css": "./site/source-explorer.css"
   },
   "engines": {
-    "node": ">=20.11"
+    "node": ">=22.22.0"
   },
   "peerDependencies": {
     "react": ">=18",
