@@ -7,6 +7,16 @@ attribution, permission evidence, and digest. The local ownership map pins the f
 repositories and keeps rights and adoption state explicit. External consumers remain source-mapped
 until their owners review a migration; no adoption or cross-repository parity is implied.
 
+## Runtime ownership
+
+The static catalog publishes governed references. Each product keeps one native owner for its
+palette, tokens, components and icons. Shared roles consume that owner without redefining or overriding its values. Separate products may keep distinct palettes. Consumers pin the exact
+owner revision and reuse rights, then generate read-only outputs from that source. The applicable
+policy is the [Native design consistency contract 1.1.0](https://github.com/huijoohwee/huijoohwee.github.io/blob/148cb5ccd3bd9f1db69ca1b8b261939bcee5e582/guidelines/design-theme-contract.md).
+
+Unverified tokens, components and icons stay out of the public catalog until their owner,
+source revision, license, attribution, permission evidence and digest are present.
+
 Four candidate profiles centrally own Commerce, Base, Graph and shared interface tokens.
 Profile bytes, source revisions, generated output, rights and consumer pins are checked independently.
 The Graph token grant covers its eight pinned sources; the 2026-11-17 user instruction separately authorizes transferring the shared Markdown/formatting and color-palette implementations. Other private Graph source remains outside those grants. Consumers use immutable projections and native component behavior. Design System owns the
