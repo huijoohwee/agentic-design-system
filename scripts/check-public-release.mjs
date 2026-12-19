@@ -358,6 +358,38 @@ if (catalog.$schema !== "./catalog.schema.json" || catalog.catalogId !== "agenti
   fail("Public catalog does not satisfy its release contract");
 }
 
+// Public records and the catalog guide must resolve to a single native owner.
+const recordIds = new Set();
+const canonicalKeys = new Set();
+for (const record of catalog.records) {
+  if (!record || typeof record.id !== "string" || !record.id.trim()
+    || typeof record.canonicalKey !== "string" || !record.canonicalKey.trim()
+    || recordIds.has(record.id) || canonicalKeys.has(record.canonicalKey)) {
+    fail("Public catalog records must have unique IDs and canonical design-system keys");
+  }
+  recordIds.add(record.id);
+  canonicalKeys.add(record.canonicalKey);
+}
+const readme = await readFile(resolve(root, "README.md"), "utf8");
+const readmeContract = readme.match(/\[Native design consistency contract (\d+\.\d+\.\d+)\]\((https:\/\/github\.com\/huijoohwee\/huijoohwee\.github\.io\/blob\/[a-f0-9]{40}\/guidelines\/design-theme-contract\.md)\)/u);
+const pageContract = registryHtml.match(/<a\s+href="(https:\/\/github\.com\/huijoohwee\/huijoohwee\.github\.io\/blob\/[a-f0-9]{40}\/guidelines\/design-theme-contract\.md)">Native design consistency contract (\d+\.\d+\.\d+)<\/a>/u);
+const tokenCard = registryHtml.match(/<article\b[^>]*id="tokens"[\s\S]*?<\/article>/u)?.[0] ?? "";
+const componentCard = registryHtml.match(/<article\b[^>]*id="components"[\s\S]*?<\/article>/u)?.[0] ?? "";
+if (!readmeContract || !pageContract || readmeContract[1] !== pageContract[2]
+  || readmeContract[2] !== pageContract[1]
+  || !readme.includes("one native owner") || !readme.includes("Separate products may keep distinct palettes")
+  || !readme.includes("without redefining or overriding")
+  || !tokenCard.includes("one native token owner") || !tokenCard.includes("without redefining or overriding")
+  || !componentCard.includes("native product owner") || !componentCard.includes("competing implementation")) {
+  fail("Design catalog must route to one pinned native owner without a competing implementation");
+}
+for (const match of registryHtml.matchAll(/<(?:script|link|img|iframe|source|use)\b[^>]*>/giu)) {
+  const resource = match[0].match(/\b(?:src|href)\s*=\s*["']([^"']+)["']/iu)?.[1];
+  if (resource && /^(?:https?:)?\/\//iu.test(resource)) {
+    fail("Public design-system runtime assets must stay local and offline-capable");
+  }
+}
+
 await checkDesignRegistry();
 
 const notices = await readFile(resolve(root, "site/THIRD-PARTY-NOTICES.txt"), "utf8");
