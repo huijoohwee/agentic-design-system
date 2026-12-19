@@ -217,6 +217,11 @@ const EXPECTED = Object.freeze([
   ["dashboard.primary", "--agentic-dashboard-primary", "themed-color"],
   ["dashboard.secondary", "--agentic-dashboard-secondary", "themed-color"],
   ["dashboard.success", "--agentic-dashboard-success", "themed-color"],
+  ["dashboard.warning", "--agentic-dashboard-warning", "themed-color"],
+  ["dashboard.danger", "--agentic-dashboard-danger", "themed-color"],
+  ["dashboard.neutral", "--agentic-dashboard-neutral", "themed-color"],
+  ["dashboard.orange", "--agentic-dashboard-orange", "themed-color"],
+  ["dashboard.pink", "--agentic-dashboard-pink", "themed-color"],
   ["hover.panel.background", "--agentic-hover-panel-background", "themed-color"],
   ["hover.text.color", "--agentic-hover-text-color", "themed-color"],
   ["hover.label.color", "--agentic-hover-label-color", "themed-color"],
@@ -245,7 +250,7 @@ export function validateSharedUiProfile(source) {
   const profile = JSON.parse(source);
   exactKeys(profile, ["schema", "id", "version", "status", "scope", "tokens"], "root");
   if (profile.schema !== "agentic-design-system/shared-ui-profile/v1" || profile.id !== "shared-ui"
-    || profile.version !== "0.15.0" || profile.status !== "candidate") fail("identity");
+    || profile.version !== "0.16.0" || profile.status !== "candidate") fail("identity");
   exactKeys(profile.scope, ["repository", "surfaces"], "scope");
   if (profile.scope.repository !== "github.com/huijoohwee/agentic-design-system"
     || JSON.stringify(profile.scope.surfaces) !== JSON.stringify(["shared-interface"])) fail("scope");
