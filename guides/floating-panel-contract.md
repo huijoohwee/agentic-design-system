@@ -47,3 +47,11 @@ For a split editor or transport that manages its own viewport, put its single ro
 Native consumers can load `agentic-design-system/panels.css` for the complete MainPanel, FloatingPanel and BottomPanel styles. Offline bundles resolve its imports in order from the same pinned revision. For expandable groups, use `createPanelSectionSummary(document, label, level)` inside native `details[data-agentic-section]`, or the React `CollapsibleSection`. Both use the same heading row and disclosure chevron. Product content, persisted state and placement inputs stay with the host.
 
 Native hosts that route external launchers to tabs can call `open(key, { focus })`, `select(key)` or `close(false)` and observe `onChange({ open, key })`. The shell owns keyboard navigation, selection and controls. `activeKey` and `isOpen` on the returned controller expose current state; each visible change produces one notification. Host content can be populated before first open.
+
+### Panel collection actions
+
+Use `PanelMenuItem` from `agentic-design-system/react/panels` for interactive
+palette and panel actions. It uses the shared collection item presentation and
+owns keyboard, disabled and drag semantics. Hosts supply content and callbacks
+without defining another row or card chrome. Use the existing dashboard card
+grid for dashboard summaries.

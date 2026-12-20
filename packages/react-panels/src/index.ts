@@ -18,3 +18,6 @@ export type { SettingsSectionHeaderProps, CollapsibleSectionProps, PanelDisclosu
 
 export { CanvasToolIcon, canvasTools, WebAppActionIcon, webAppActions } from './CanvasToolIcon'
 export type { CanvasToolId, WebAppActionId } from './CanvasToolIcon'
+
+export { PanelMenuItem } from './PanelMenuItem'
+export type { PanelMenuItemProps } from './PanelMenuItem'
