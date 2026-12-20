@@ -114,6 +114,11 @@
       "import": "./site/dashboard-range.mjs"
     },
     "./dashboard/range.css": "./site/dashboard-range.css",
+    "./transit-control": {
+      "types": "./site/transit-control.d.mts",
+      "import": "./site/transit-control.mjs"
+    },
+    "./transit-control.css": "./site/transit-control.css",
     "./calendar": {
       "types": "./site/calendar.d.mts",
       "import": "./site/calendar.mjs"
