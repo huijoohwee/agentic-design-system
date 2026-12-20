@@ -442,7 +442,7 @@ test('window-controls-overlay geometry, app-region guards, convertible input-mod
 })
 
 test('inline text chips use one shared presentation for links and labels', () => {
-  const css = readFileSync(new URL('../site/vendor/shared-ui-profile.css', import.meta.url), 'utf8')
+  const css = readFileSync(new URL('../site/inline-chip.css', import.meta.url), 'utf8')
   assert.match(css, /\.agentic-inline-chip \{[^}]*display: inline-flex;[^}]*font: inherit;/u)
   assert.match(css, /\.agentic-inline-chip-label \{[^}]*text-overflow: ellipsis;/u)
   assert.match(css, /a\.agentic-inline-chip:is\(:hover, :focus-visible\)/u)

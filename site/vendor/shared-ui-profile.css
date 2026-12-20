@@ -184,19 +184,6 @@
 .agentic-icon-color { color: var(--agentic-base-muted, var(--agentic-theme-text-secondary, CanvasText)); }
 .agentic-icon-hover:is(:hover, :focus-visible) { background: var(--agentic-control-hover-background); }
 .agentic-icon-padding { padding: var(--agentic-control-padding-block); }
-/* Inline text chips share geometry across links and non-interactive labels. */
-.agentic-inline-chip {
-  display: inline-flex; align-items: center; box-sizing: border-box;
-  min-inline-size: 0; max-inline-size: 100%; padding-inline: var(--agentic-control-padding-inline);
-  border: var(--agentic-control-border-width) solid currentColor; border-radius: var(--agentic-control-radius);
-  font: inherit; line-height: inherit; vertical-align: baseline; white-space: nowrap;
-}
-.agentic-inline-chip-label {
-  display: inline-block; min-inline-size: 0; max-inline-size: min(15ch, 100%);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-a.agentic-inline-chip { text-decoration: none; }
-a.agentic-inline-chip:is(:hover, :focus-visible) { text-decoration: underline; }
 .agentic-icon-pill, .agentic-icon-badge { display: inline-flex; align-items: center; justify-content: center; gap: var(--agentic-control-padding-block); min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box; min-block-size: var(--agentic-control-height); padding: 0 var(--agentic-control-padding-inline); border: var(--agentic-panel-control-border, var(--agentic-control-border)); border-radius: var(--agentic-control-radius); white-space: nowrap; }
 .agentic-icon-text, .agentic-icon-pill, .agentic-icon-badge { font: var(--agentic-font-size-body)/var(--agentic-line-height-body) var(--agentic-font-sans); }
 @container agentic-ktv (width < 22.25rem) {

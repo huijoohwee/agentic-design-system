@@ -1,4 +1,4 @@
-export const inlineChipCss = `/* Inline text chips share geometry across links and non-interactive labels. */
+/* Inline text chips share geometry across links and non-interactive labels. */
 .agentic-inline-chip {
   display: inline-flex; align-items: center; box-sizing: border-box;
   min-inline-size: 0; max-inline-size: 100%; padding-inline: var(--agentic-control-padding-inline);
@@ -11,4 +11,3 @@ export const inlineChipCss = `/* Inline text chips share geometry across links a
 }
 a.agentic-inline-chip { text-decoration: none; }
 a.agentic-inline-chip:is(:hover, :focus-visible) { text-decoration: underline; }
-`
