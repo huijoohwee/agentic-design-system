@@ -15,6 +15,7 @@ const expectedFiles = [
   "site/annotation-targets.js", "site/annotation-targets.d.ts",
   "site/dashboard-range.mjs", "site/dashboard-range.css", "site/dashboard-range.d.mts",
   "site/dashboard.mjs", "site/dashboard.d.mts", "packages/react-dashboard/src/index.ts", "scripts/dashboard-renderer.test.mjs",
+  "site/transit-control.mjs", "site/transit-control.d.mts", "site/transit-control.css", "test/transit-control.test.mjs",
   "site/calendar.mjs", "site/calendar.d.mts", "site/calendar.css", "site/popover-surface.css", "scripts/calendar.test.mjs",
   "site/dropdown-menu.js", "site/dropdown-menu.d.ts", "site/native-select.js", "site/native-select.d.ts",
   "packages/react-dropdown/src/index.tsx", "scripts/dropdown.test.mjs",
