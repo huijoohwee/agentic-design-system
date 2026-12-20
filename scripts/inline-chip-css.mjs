@@ -1,0 +1,14 @@
+export const inlineChipCss = `/* Inline text chips share geometry across links and non-interactive labels. */
+.agentic-inline-chip {
+  display: inline-flex; align-items: center; box-sizing: border-box;
+  min-inline-size: 0; max-inline-size: 100%; padding-inline: var(--agentic-control-padding-inline);
+  border: var(--agentic-control-border-width) solid currentColor; border-radius: var(--agentic-control-radius);
+  font: inherit; line-height: inherit; vertical-align: baseline; white-space: nowrap;
+}
+.agentic-inline-chip-label {
+  display: inline-block; min-inline-size: 0; max-inline-size: min(15ch, 100%);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+a.agentic-inline-chip { text-decoration: none; }
+a.agentic-inline-chip:is(:hover, :focus-visible) { text-decoration: underline; }
+`

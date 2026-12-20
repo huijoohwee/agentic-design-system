@@ -53,7 +53,7 @@ const expectedFiles = [
   "scripts/commerce-profile.test.mjs",
   "scripts/dashboard-layout-css.mjs", "scripts/dashboard-layout-service.mjs", "scripts/dashboard-layout-service.test.mjs",
   "scripts/design-registry.mjs",
-  "scripts/design-system-icon-profile.mjs",
+  "scripts/design-system-icon-profile.mjs", "scripts/inline-chip-css.mjs",
   "scripts/dev-csp.mjs", "scripts/dev.mjs",
   "scripts/graph-profile.mjs",
   "scripts/panel-controls.test.mjs",
