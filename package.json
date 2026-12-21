@@ -165,7 +165,7 @@
   },
   "devDependencies": {
     "@types/react": "^18.3.12",
-    "agentic-os": "https://codeload.github.com/huijoohwee/agentic-os/tar.gz/f847f8173c046a93a2eb07c63a4dd25da8016afc",
+    "agentic-os": "https://codeload.github.com/huijoohwee/agentic-os/tar.gz/1c3685e098b67f3fe66fe8bfff2c4b561f388329",
     "playwright": "1.62.1"
   }
 }
