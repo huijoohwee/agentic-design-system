@@ -83,12 +83,14 @@ export function mountSkillsCommandsHeader(host, onChange) {
   disclosureIcon.classList.add('agentic-disclosure-chevron');
   disclosure.append(disclosureIcon);
   disclosure.hidden = true;
+  const disclosureActions = element(doc, 'div', 'agentic-panel-section-actions agentic-skills-disclosure');
+  disclosureActions.append(disclosure);
   const pickerHost = element(doc, 'div');
   const picker = mountCollectionLayoutPicker(pickerHost, {
     layout: filters.layout, label: 'Skills & Commands layout', onChange: value => change('layout', value),
   });
-  actions.append(group('Skills & Commands prefix', 'prefix', prefixes), group('Skills & Commands group by', 'groupBy', facets), pickerHost, searchToggle, disclosure);
-  header.append(heading, subtitle, actions, search);
+  actions.append(group('Skills & Commands prefix', 'prefix', prefixes), group('Skills & Commands group by', 'groupBy', facets), pickerHost, searchToggle);
+  header.append(heading, disclosureActions, subtitle, actions, search);
   host.replaceChildren(header);
   return {
     setDisclosure(hasGroups, collapsed, toggle) {

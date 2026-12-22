@@ -14,7 +14,12 @@
 .agentic-panel-tab-header > h2, .agentic-panel-tab-header > .agentic-panel-tab-subtitle { padding-inline: var(--agentic-control-padding-inline); }
 .agentic-panel-tab-header > .agentic-panel-section-actions { grid-column: 2; grid-row: 1; min-inline-size: 0; max-inline-size: 100%; }
 .agentic-panel-tab-header > .agentic-panel-tab-subtitle { grid-column: 1 / -1; grid-row: 2; }
-.agentic-skills-header .agentic-panel-section-actions { justify-content: flex-start; flex-wrap: wrap; }
+.agentic-skills-header { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.agentic-skills-header > :is(h2, .agentic-skills-meta) { padding-inline: var(--agentic-control-padding-inline); }
+.agentic-skills-header > .agentic-skills-disclosure { grid-column: 2; grid-row: 1; }
+.agentic-skills-header > .agentic-skills-meta { grid-column: 1 / -1; grid-row: 2; }
+.agentic-skills-header > .agentic-panel-section-actions:not(.agentic-skills-disclosure) { grid-column: 1 / -1; grid-row: 3; justify-content: flex-start; flex-wrap: wrap; padding-inline: var(--agentic-control-padding-inline); }
+.agentic-skills-header > input { grid-column: 1 / -1; grid-row: 4; }
 :is(.agentic-panel-tab-header, .agentic-skills-header) [hidden] { display: none; }
 :is(.agentic-panel-tab-body, .agentic-skills-body) {
   flex: 1 1 auto; overflow: auto; min-block-size: 0;

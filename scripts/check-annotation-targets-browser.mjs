@@ -162,12 +162,21 @@ try {
       const header = mountSkillsCommandsHeader(host, () => {});
       header.setDisclosure(true, false, () => clicks++);
       const button = host.querySelector('.agentic-panel-expand-collapse-all');
+      const title = host.querySelector('.agentic-skills-header h2');
+      const reference = document.querySelector('.agentic-panel-tab-header h2');
+      const referencePanel = reference.closest('.agentic-panel-tab-layout');
+      const previousDirection = referencePanel.dir; referencePanel.dir = 'ltr';
+      const textEdge = node => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect().left; };
+      const titleRect = title.getBoundingClientRect(), buttonRect = button.getBoundingClientRect();
+      const alignment = { inset: (textEdge(title) - host.getBoundingClientRect().left) - (textEdge(reference) - referencePanel.getBoundingClientRect().left),
+        row: titleRect.top + titleRect.height / 2 - buttonRect.top - buttonRect.height / 2 };
+      referencePanel.dir = previousDirection;
       const collapse = { label: button.getAttribute('aria-label'), transform: getComputedStyle(button.querySelector('svg')).transform,
         text: button.textContent.trim(), paths: button.querySelectorAll('svg path').length, iconOnly: button.hasAttribute('data-icon-only') };
       button.click(); header.setDisclosure(true, true, () => clicks++);
       const expand = { label: button.getAttribute('aria-label'), transform: getComputedStyle(button.querySelector('svg')).transform };
       header.destroy(); host.remove();
-      return { collapse, expand, clicks };
+      return { collapse, expand, clicks, alignment };
     });
     assert.equal(nativeDisclosure.collapse.label, 'Collapse All');
     assert.equal(nativeDisclosure.expand.label, 'Expand All');
@@ -176,6 +185,7 @@ try {
     assert.equal(nativeDisclosure.collapse.iconOnly, true);
     assert.notEqual(nativeDisclosure.collapse.transform, nativeDisclosure.expand.transform);
     assert.equal(nativeDisclosure.clicks, 1);
+    assert.ok(Math.abs(nativeDisclosure.alignment.inset) <= 1 && Math.abs(nativeDisclosure.alignment.row) <= 1, JSON.stringify(nativeDisclosure.alignment));
     const scrollSamples = await table.evaluate(async () => {
       const frame = document.querySelector('.agentic-table-frame');
       const header = frame.querySelector('thead');
