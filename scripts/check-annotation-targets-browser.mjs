@@ -162,7 +162,9 @@ try {
       const header = mountSkillsCommandsHeader(host, () => {});
       header.setDisclosure(true, false, () => clicks++);
       const button = host.querySelector('.agentic-panel-expand-collapse-all');
-      const collapse = { label: button.getAttribute('aria-label'), transform: getComputedStyle(button.querySelector('svg')).transform };
+      const labelBounds = button.querySelector('span').getBoundingClientRect(), iconBounds = button.querySelector('svg').getBoundingClientRect();
+      const collapse = { label: button.getAttribute('aria-label'), transform: getComputedStyle(button.querySelector('svg')).transform,
+        row: labelBounds.top + labelBounds.height / 2 - iconBounds.top - iconBounds.height / 2 };
       button.click(); header.setDisclosure(true, true, () => clicks++);
       const expand = { label: button.getAttribute('aria-label'), transform: getComputedStyle(button.querySelector('svg')).transform };
       header.destroy(); host.remove();
@@ -170,6 +172,7 @@ try {
     });
     assert.equal(nativeDisclosure.collapse.label, 'Collapse All');
     assert.equal(nativeDisclosure.expand.label, 'Expand All');
+    assert.ok(Math.abs(nativeDisclosure.collapse.row) <= 1);
     assert.notEqual(nativeDisclosure.collapse.transform, nativeDisclosure.expand.transform);
     assert.equal(nativeDisclosure.clicks, 1);
     const scrollSamples = await table.evaluate(async () => {

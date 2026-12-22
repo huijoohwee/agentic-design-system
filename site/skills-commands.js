@@ -77,7 +77,7 @@ export function mountSkillsCommandsHeader(host, onChange) {
     showSearch(false);
   });
   const disclosure = button(PANEL_SECTION.collapseAll, '', () => toggleGroups?.());
-  disclosure.className = 'agentic-form-control agentic-panel-expand-collapse-all';
+  disclosure.className = 'agentic-toolbar-item agentic-panel-expand-collapse-all';
   const disclosureText = element(doc, 'span', '', PANEL_SECTION.collapseAll);
   const disclosureIcon = createDesignIcon('ChevronDown', doc);
   disclosureIcon.classList.add('agentic-disclosure-chevron');
