@@ -155,6 +155,23 @@ try {
       });
     });
     assert.ok(tabHeaderAlignment.every(({title, icon, row}) => Math.abs(title) <= 1 && Math.abs(icon) <= 1 && Math.abs(row) <= 1), JSON.stringify(tabHeaderAlignment));
+    const nativeDisclosure = await table.evaluate(async () => {
+      const { mountSkillsCommandsHeader } = await import('./skills-commands.js');
+      const host = document.createElement('div'); document.body.append(host);
+      let clicks = 0;
+      const header = mountSkillsCommandsHeader(host, () => {});
+      header.setDisclosure(true, false, () => clicks++);
+      const button = host.querySelector('.agentic-panel-expand-collapse-all');
+      const collapse = { label: button.getAttribute('aria-label'), transform: getComputedStyle(button.querySelector('svg')).transform };
+      button.click(); header.setDisclosure(true, true, () => clicks++);
+      const expand = { label: button.getAttribute('aria-label'), transform: getComputedStyle(button.querySelector('svg')).transform };
+      header.destroy(); host.remove();
+      return { collapse, expand, clicks };
+    });
+    assert.equal(nativeDisclosure.collapse.label, 'Collapse All');
+    assert.equal(nativeDisclosure.expand.label, 'Expand All');
+    assert.notEqual(nativeDisclosure.collapse.transform, nativeDisclosure.expand.transform);
+    assert.equal(nativeDisclosure.clicks, 1);
     const scrollSamples = await table.evaluate(async () => {
       const frame = document.querySelector('.agentic-table-frame');
       const header = frame.querySelector('thead');
