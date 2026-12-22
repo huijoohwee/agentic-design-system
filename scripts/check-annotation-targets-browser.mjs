@@ -126,7 +126,7 @@ try {
               <header class="agentic-panel-section-header" data-agentic-sticky="true">
                 <h3 class="agentic-panel-section-title"><button class="agentic-panel-section-toggle">Actions</button></h3>
               </header>
-              <section class="agentic-panel-section-body" style="block-size: 220px"><p class="agentic-panel-section-description">Actions available in this view</p><dl class="agentic-ktv-row"><dt>Key</dt><dd>Value</dd></dl></section>
+              <section class="agentic-panel-section-body" style="block-size: 220px"><p class="agentic-panel-section-description" style="--agentic-base-muted:#6b7280;--agentic-base-text-secondary:#9ca3af">Actions available in this view</p><dl class="agentic-ktv-row"><dt>Key</dt><dd>Value</dd></dl></section>
             </section>
           </div>
         </section>
@@ -296,10 +296,10 @@ try {
       return ['ltr', 'rtl'].map(direction => {
         body.dir = direction;
         const edge = node => { const r = document.createRange(); r.selectNodeContents(node); const rect = r.getBoundingClientRect(); return direction === 'ltr' ? rect.left : rect.right; };
-        return { direction, description: edge(description) - edge(heading), key: edge(key) - edge(heading) };
+        return { direction, description: edge(description) - edge(heading), key: edge(key) - edge(heading), color: getComputedStyle(description).color };
       });
     });
-    assert.ok(sectionAlignment.every(sample => Math.abs(sample.description) < 1 && Math.abs(sample.key) < 1),
+    assert.ok(sectionAlignment.every(sample => Math.abs(sample.description) < 1 && Math.abs(sample.key) < 1 && sample.color === 'rgb(156, 163, 175)'),
       device + ' section content misaligned ' + JSON.stringify(sectionAlignment));
     assert.equal(sectionSamples.length, 8);
     assert.ok(sectionSamples.every(sample => sample.requested === sample.actual && Math.abs(sample.gap) <= 1

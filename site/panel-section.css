@@ -4,7 +4,7 @@
 .agentic-panel-section { scroll-margin-block-start: var(--agentic-section-offset, 0px); }
 .agentic-panel-section-description {
   box-sizing: border-box; min-inline-size: 0; margin: 0; padding-inline: var(--agentic-control-padding-inline);
-  color: var(--agentic-base-muted, var(--agentic-theme-text-secondary, CanvasText));
+  color: var(--agentic-theme-text-secondary, var(--agentic-base-text-secondary, var(--kg-text-secondary, CanvasText)));
   font: var(--agentic-font-size-body)/var(--agentic-line-height-body) var(--agentic-font-sans); overflow-wrap: anywhere;
 }
 .agentic-panel-section-header > :is(h1,h2,h3,h4,h5,h6).agentic-panel-section-title { margin: 0; font-size: inherit; }
