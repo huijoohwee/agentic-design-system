@@ -145,6 +145,8 @@ export type ExpandCollapseAllButtonProps = {
 export function ExpandCollapseAllButton({ allCollapsed, onExpandAll, onCollapseAll,
   titleExpand = PANEL_SECTION.expandAll, titleCollapse = PANEL_SECTION.collapseAll }: ExpandCollapseAllButtonProps) {
   const label = allCollapsed ? titleExpand : titleCollapse
-  return <button type="button" className="agentic-toolbar-item" title={label} aria-label={label}
-    disabled={allCollapsed ? !onExpandAll : !onCollapseAll} onClick={allCollapsed ? onExpandAll : onCollapseAll}>{label}</button>
+  return <button type="button" className="agentic-toolbar-item agentic-panel-expand-collapse-all" title={label} aria-label={label}
+    data-collapsed={allCollapsed} disabled={allCollapsed ? !onExpandAll : !onCollapseAll} onClick={allCollapsed ? onExpandAll : onCollapseAll}>
+    <span>{label}</span><SectionIcon name="ChevronDown" />
+  </button>
 }

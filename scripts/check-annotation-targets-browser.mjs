@@ -120,11 +120,11 @@ try {
           </section>
         </article>
         <section class="agentic-panel-tab-layout" style="block-size: 168px">
-          <header class="agentic-panel-tab-header"><h2>Details</h2></header>
+          <header class="agentic-panel-tab-header"><h2 class="agentic-panel-section-title">Details</h2><div class="agentic-panel-section-actions"><button class="agentic-toolbar-item agentic-panel-expand-collapse-all" data-collapsed="false"><span>Collapse All</span><span><svg class="agentic-icon agentic-disclosure-chevron"></svg></span></button></div></header>
           <div class="agentic-panel-tab-body">
             <section class="agentic-panel-section" data-agentic-flush-top="false">
               <header class="agentic-panel-section-header" data-agentic-sticky="true">
-                <h3 class="agentic-panel-section-title"><button class="agentic-panel-section-toggle">Actions</button></h3>
+                <h3 class="agentic-panel-section-title"><button class="agentic-panel-section-toggle"><span>Actions</span><span><svg class="agentic-icon agentic-disclosure-chevron"></svg></span></button></h3>
               </header>
               <section class="agentic-panel-section-body" style="block-size: 220px"><p class="agentic-panel-section-description" style="--agentic-base-muted:#6b7280;--agentic-base-text-secondary:#9ca3af">Actions available in this view</p><dl class="agentic-ktv-row"><dt>Key</dt><dd>Value</dd></dl></section>
             </section>
@@ -141,6 +141,20 @@ try {
         </section>`,
     }));
     await table.goto(fixtureUrl);
+    const tabHeaderAlignment = await table.evaluate(() => {
+      const panel = document.querySelector('.agentic-panel-tab-layout');
+      return ['ltr', 'rtl'].map(direction => {
+        panel.dir = direction;
+        const title = panel.querySelector('.agentic-panel-tab-header h2');
+        const action = panel.querySelector('.agentic-panel-tab-header button');
+        const section = panel.querySelector('.agentic-panel-section-toggle');
+        const edge = node => { const range = document.createRange(); range.selectNodeContents(node); const r = range.getBoundingClientRect(); return direction === 'ltr' ? r.left : r.right; };
+        const iconEdge = node => { const r = node.querySelector('svg').getBoundingClientRect(); return direction === 'ltr' ? r.right : r.left; };
+        const a = action.getBoundingClientRect(), t = title.getBoundingClientRect();
+        return { direction, title: edge(title) - edge(section.firstElementChild), icon: iconEdge(action) - iconEdge(section), row: a.top + a.height / 2 - t.top - t.height / 2 };
+      });
+    });
+    assert.ok(tabHeaderAlignment.every(({title, icon, row}) => Math.abs(title) <= 1 && Math.abs(icon) <= 1 && Math.abs(row) <= 1), JSON.stringify(tabHeaderAlignment));
     const scrollSamples = await table.evaluate(async () => {
       const frame = document.querySelector('.agentic-table-frame');
       const header = frame.querySelector('thead');

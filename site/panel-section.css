@@ -23,6 +23,7 @@
 .agentic-panel-section-toggle .agentic-icon { flex-shrink: 0; }
 :is(.agentic-panel-section-toggle, .agentic-heading-action)[aria-expanded="true"] .agentic-disclosure-chevron,
 details[open] > .agentic-panel-disclosure-summary .agentic-disclosure-chevron { transform: rotate(180deg); }
+.agentic-panel-expand-collapse-all[data-collapsed="false"] .agentic-disclosure-chevron { transform: rotate(180deg); }
 :root {
   --agentic-heading-weight: 600;
   --agentic-heading-action-size: var(--agentic-control-height);

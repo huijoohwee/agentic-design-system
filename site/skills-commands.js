@@ -76,8 +76,12 @@ export function mountSkillsCommandsHeader(host, onChange) {
     event.stopPropagation();
     showSearch(false);
   });
-  const disclosure = button(PANEL_SECTION.collapseAll, PANEL_SECTION.collapseAll, () => toggleGroups?.());
-  disclosure.className = 'agentic-form-control';
+  const disclosure = button(PANEL_SECTION.collapseAll, '', () => toggleGroups?.());
+  disclosure.className = 'agentic-form-control agentic-panel-expand-collapse-all';
+  const disclosureText = element(doc, 'span', '', PANEL_SECTION.collapseAll);
+  const disclosureIcon = createDesignIcon('ChevronDown', doc);
+  disclosureIcon.classList.add('agentic-disclosure-chevron');
+  disclosure.append(disclosureText, disclosureIcon);
   disclosure.hidden = true;
   const pickerHost = element(doc, 'div');
   const picker = mountCollectionLayoutPicker(pickerHost, {
@@ -91,7 +95,8 @@ export function mountSkillsCommandsHeader(host, onChange) {
       toggleGroups = toggle;
       disclosure.hidden = !hasGroups;
       const label = collapsed ? PANEL_SECTION.expandAll : PANEL_SECTION.collapseAll;
-      disclosure.textContent = disclosure.title = label;
+      disclosureText.textContent = disclosure.title = label;
+      disclosure.dataset.collapsed = String(collapsed);
       disclosure.setAttribute('aria-label', label);
     },
     destroy() { picker.destroy(); header.remove(); },
