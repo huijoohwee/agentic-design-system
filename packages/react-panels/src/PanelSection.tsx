@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { PANEL_SECTION, recoverSectionFocus, isSectionGroupCollapsed, updateSectionGroup } from '../../../site/panel-section.js'
 import { createDesignIcon } from '../../../site/toolbar-icons.js'
 import '../../../site/vendor/shared-ui-profile.css'
@@ -7,6 +7,56 @@ import '../../../site/skills-commands.css'
 
 const classes = (...values: Array<string | false | undefined>) => values.filter(Boolean).join(' ')
 type HeadingTag = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
+
+type GroupEntry = { collapsed: boolean; setCollapsed: (value: boolean) => void }
+function createPanelDisclosureController() {
+  const entries = new Map<string, GroupEntry>(), listeners = new Set<() => void>()
+  let version = 0, requested: boolean | undefined
+  const notify = () => { version++; listeners.forEach(listener => listener()) }
+  return {
+    subscribe: (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener) } },
+    snapshot: () => version,
+    register: (key: string, collapsed: boolean, setCollapsed: (value: boolean) => void) => {
+      const entry = { collapsed, setCollapsed }
+      entries.set(key, entry); notify()
+      if (requested !== undefined && requested !== collapsed) setCollapsed(requested)
+      return () => { if (entries.get(key) === entry) { entries.delete(key); notify() } }
+    },
+    update: (key: string, collapsed: boolean) => {
+      const entry = entries.get(key)
+      if (entry && entry.collapsed !== collapsed) { entry.collapsed = collapsed; notify() }
+    },
+    hasSections: () => entries.size > 0,
+    allCollapsed: () => entries.size > 0 && [...entries.values()].every(entry => entry.collapsed),
+    setAll: (collapsed: boolean) => {
+      requested = collapsed
+      for (const entry of entries.values()) if (entry.collapsed !== collapsed) entry.setCollapsed(collapsed)
+    },
+  }
+}
+type PanelDisclosureController = ReturnType<typeof createPanelDisclosureController>
+const PanelDisclosureContext = React.createContext<PanelDisclosureController | null>(null)
+
+/** Track nested sections, including sections mounted after a bulk action. */
+export function usePanelDisclosureGroup() {
+  const controller = useRef<PanelDisclosureController | null>(null)
+  if (!controller.current) controller.current = createPanelDisclosureController()
+  const group = controller.current
+  useSyncExternalStore(group.subscribe, group.snapshot, group.snapshot)
+  const expandAll = useCallback(() => group.setAll(false), [group])
+  const collapseAll = useCallback(() => group.setAll(true), [group])
+  return { group, allCollapsed: group.allCollapsed(), hasSections: group.hasSections(), expandAll, collapseAll }
+}
+export function PanelDisclosureGroup({ group, children }: { group: PanelDisclosureController; children: React.ReactNode }) {
+  return <PanelDisclosureContext.Provider value={group}>{children}</PanelDisclosureContext.Provider>
+}
+function useGroupSection(key: string, collapsed: boolean, setCollapsed: (value: boolean) => void) {
+  const group = React.useContext(PanelDisclosureContext)
+  const latest = useRef({ collapsed, setCollapsed }); latest.current = { collapsed, setCollapsed }
+  const apply = useCallback((value: boolean) => latest.current.setCollapsed(value), [])
+  useLayoutEffect(() => group?.register(key, latest.current.collapsed, apply), [group, key, apply])
+  useLayoutEffect(() => { group?.update(key, collapsed) }, [group, key, collapsed])
+}
 type PanelTabHeaderProps = Omit<React.HTMLAttributes<HTMLElement>, 'title' | 'children' | 'className'> & {
   title: React.ReactNode
   subtitle?: React.ReactNode
@@ -84,6 +134,10 @@ export function CollapsibleSection({ title, children, actions, defaultCollapsed 
   const generatedId = useId(), contentId = id || `section-${generatedId}`
   const [innerCollapsed, setInnerCollapsed] = useState(defaultCollapsed)
   const isCollapsed = collapsed ?? innerCollapsed
+  useGroupSection(generatedId, isCollapsed, next => {
+    if (collapsed === undefined) setInnerCollapsed(next)
+    onToggle?.(next)
+  })
   const [hasExpanded, setHasExpanded] = useState(!isCollapsed)
   const body = useRef<HTMLElement>(null), trigger = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -113,6 +167,8 @@ export type PanelDisclosureProps = Omit<React.DetailsHTMLAttributes<HTMLDetailsE
 /** Native disclosure for content that must be mounted before its first expansion. */
 export function PanelDisclosure({ id, title, children, expanded, onExpandedChange, className,
   summaryClassName, stickyHeader = true, ...props }: PanelDisclosureProps) {
+  const groupId = useId()
+  useGroupSection(groupId, !expanded, next => onExpandedChange(!next))
   const ref = useRef<HTMLDetailsElement>(null)
   useEffect(() => {
     if (!expanded && ref.current) recoverSectionFocus(ref.current.querySelector(':scope > section'), ref.current.querySelector(':scope > summary'))
