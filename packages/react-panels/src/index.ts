@@ -13,7 +13,7 @@ export type { PanelControlGroupProps, PanelControlActions, PanelControlDisabledS
 export { DialogShell, DialogActionButton, DesignIcon } from './DialogShell'
 export type { DialogShellProps, DialogActionButtonProps, DialogActionTone, DesignIconName } from './DialogShell'
 
-export { PanelTabHeader, HeadingActions, SettingsSectionHeader, CollapsibleSection, PanelDisclosure, PanelScrollRegion, ExpandCollapseAllButton, useCollapsibleSectionGroup } from './PanelSection'
+export { PanelTabHeader, HeadingActions, SettingsSectionHeader, CollapsibleSection, PanelDisclosure, PanelScrollRegion, ExpandCollapseAllButton, useCollapsibleSectionGroup, PanelDisclosureGroup, usePanelDisclosureGroup } from './PanelSection'
 export type { SettingsSectionHeaderProps, CollapsibleSectionProps, PanelDisclosureProps, ExpandCollapseAllButtonProps } from './PanelSection'
 
 export { CanvasToolIcon, canvasTools, WebAppActionIcon, webAppActions } from './CanvasToolIcon'

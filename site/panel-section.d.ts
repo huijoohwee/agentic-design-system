@@ -1,6 +1,6 @@
 export function panelHeadingFontSizePx(depth: number, presentation?: boolean): number
 export const PANEL_SECTION: Readonly<{
-  section: string; header: string; title: string; actions: string; body: string; scroll: string
+  section: string; header: string; title: string; actions: string; body: string; content: string; description: string; scroll: string
   defaultCollapsed: boolean; expand: string; collapse: string; expandAll: string; collapseAll: string
 }>
 export function recoverSectionFocus(body: Element | null, trigger: Element | null): void

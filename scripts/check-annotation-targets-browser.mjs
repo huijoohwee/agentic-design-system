@@ -120,13 +120,14 @@ try {
           </section>
         </article>
         <section class="agentic-panel-tab-layout" style="block-size: 168px">
-          <header class="agentic-panel-tab-header"><h2>Details</h2></header>
+          <header class="agentic-panel-tab-header"><h2 class="agentic-panel-section-title">Details</h2><div class="agentic-panel-section-actions"><button class="agentic-toolbar-item agentic-panel-expand-collapse-all" data-icon-only data-collapsed="false" aria-label="Collapse All"><span><svg class="agentic-icon agentic-disclosure-chevron"></svg></span></button></div></header>
+          <nav class="agentic-panel-tab-toolbar"><button class="agentic-toolbar-item">Panel action</button></nav>
           <div class="agentic-panel-tab-body">
             <section class="agentic-panel-section" data-agentic-flush-top="false">
               <header class="agentic-panel-section-header" data-agentic-sticky="true">
-                <h3 class="agentic-panel-section-title"><button class="agentic-panel-section-toggle">Actions</button></h3>
+                <h3 class="agentic-panel-section-title"><button class="agentic-panel-section-toggle"><span>Actions</span><span><svg class="agentic-icon agentic-disclosure-chevron"></svg></span></button></h3>
               </header>
-              <section class="agentic-panel-section-body" style="block-size: 220px">Actions available in this view</section>
+              <section class="agentic-panel-section-body" style="block-size: 220px"><p class="agentic-panel-section-description" style="--agentic-base-muted:#6b7280;--agentic-base-text-secondary:#9ca3af">Actions available in this view</p><label class="agentic-panel-section-content">Field <input></label><dl class="agentic-ktv-row"><dt>Key</dt><dd>Value</dd></dl></section>
             </section>
           </div>
         </section>
@@ -141,6 +142,70 @@ try {
         </section>`,
     }));
     await table.goto(fixtureUrl);
+    const tabHeaderAlignment = await table.evaluate(() => {
+      const panel = document.querySelector('.agentic-panel-tab-layout');
+      return ['ltr', 'rtl'].map(direction => {
+        panel.dir = direction;
+        const title = panel.querySelector('.agentic-panel-tab-header h2');
+        const action = panel.querySelector('.agentic-panel-tab-header button');
+        const section = panel.querySelector('.agentic-panel-section-toggle');
+        const edge = node => { const range = document.createRange(); range.selectNodeContents(node); const r = range.getBoundingClientRect(); return direction === 'ltr' ? r.left : r.right; };
+        const iconEdge = node => { const r = node.querySelector('svg').getBoundingClientRect(); return direction === 'ltr' ? r.right : r.left; };
+        const a = action.getBoundingClientRect(), t = title.getBoundingClientRect();
+        const header = panel.querySelector('.agentic-panel-tab-header').getBoundingClientRect();
+        const sectionHeader = panel.querySelector('.agentic-panel-section-header').getBoundingClientRect();
+        const toolbar = panel.querySelector('.agentic-panel-tab-toolbar').getBoundingClientRect();
+        const tool = panel.querySelector('.agentic-panel-tab-toolbar button').getBoundingClientRect();
+        return { direction, title: edge(title) - edge(section.firstElementChild), icon: iconEdge(action) - iconEdge(section), row: a.top + a.height / 2 - t.top - t.height / 2,
+          dividerStart: header.left - sectionHeader.left, dividerEnd: header.right - sectionHeader.right,
+          toolbarHeight: toolbar.height - header.height, toolbarStart: direction === 'ltr' ? tool.left - sectionHeader.left : tool.right - sectionHeader.right,
+          buttonFits: tool.top >= toolbar.top && tool.bottom <= toolbar.bottom };
+      });
+    });
+    assert.ok(tabHeaderAlignment.every(({title, icon, row, dividerStart, dividerEnd, toolbarHeight, toolbarStart, buttonFits}) => Math.abs(title) <= 1 && Math.abs(icon) <= 1 && Math.abs(row) <= 1 && Math.abs(dividerStart) <= 1 && Math.abs(dividerEnd) <= 1 && Math.abs(toolbarHeight) <= 1 && Math.abs(toolbarStart) <= 1 && buttonFits), JSON.stringify(tabHeaderAlignment));
+    const crowdedHeader = await table.evaluate(() => {
+      const header = document.querySelector('.agentic-panel-tab-header');
+      const actions = header.querySelector('.agentic-panel-section-actions');
+      header.style.inlineSize = '240px';
+      const expected = header.getBoundingClientRect().height;
+      const added = Array.from({ length: 12 }, () => { const button = document.createElement('button'); button.className = 'agentic-toolbar-item'; button.textContent = 'Action'; actions.append(button); return button; });
+      const row = header.getBoundingClientRect(), title = header.querySelector('h2').getBoundingClientRect();
+      const result = { height: row.height, expected, titleWidth: title.width, scrollable: actions.scrollWidth > actions.clientWidth };
+      added.forEach(button => button.remove()); header.style.removeProperty('inline-size');
+      return result;
+    });
+    assert.ok(Math.abs(crowdedHeader.height - crowdedHeader.expected) <= 1 && crowdedHeader.titleWidth > 40 && crowdedHeader.scrollable, JSON.stringify(crowdedHeader));
+    const nativeDisclosure = await table.evaluate(async () => {
+      const { mountSkillsCommandsHeader } = await import('./skills-commands.js');
+      const host = document.createElement('div'); document.body.append(host);
+      let clicks = 0;
+      const header = mountSkillsCommandsHeader(host, () => {});
+      header.setDisclosure(true, false, () => clicks++);
+      const button = host.querySelector('.agentic-panel-expand-collapse-all');
+      const title = host.querySelector('.agentic-skills-header h2');
+      const reference = document.querySelector('.agentic-panel-tab-header h2');
+      const referencePanel = reference.closest('.agentic-panel-tab-layout');
+      const previousDirection = referencePanel.dir; referencePanel.dir = 'ltr';
+      const textEdge = node => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect().left; };
+      const titleRect = title.getBoundingClientRect(), buttonRect = button.getBoundingClientRect();
+      const alignment = { inset: (textEdge(title) - host.getBoundingClientRect().left) - (textEdge(reference) - referencePanel.getBoundingClientRect().left),
+        row: titleRect.top + titleRect.height / 2 - buttonRect.top - buttonRect.height / 2 };
+      referencePanel.dir = previousDirection;
+      const collapse = { label: button.getAttribute('aria-label'), transform: getComputedStyle(button.querySelector('svg')).transform,
+        text: button.textContent.trim(), paths: button.querySelectorAll('svg path').length, iconOnly: button.hasAttribute('data-icon-only') };
+      button.click(); header.setDisclosure(true, true, () => clicks++);
+      const expand = { label: button.getAttribute('aria-label'), transform: getComputedStyle(button.querySelector('svg')).transform };
+      header.destroy(); host.remove();
+      return { collapse, expand, clicks, alignment };
+    });
+    assert.equal(nativeDisclosure.collapse.label, 'Collapse All');
+    assert.equal(nativeDisclosure.expand.label, 'Expand All');
+    assert.equal(nativeDisclosure.collapse.text, '');
+    assert.equal(nativeDisclosure.collapse.paths, 2);
+    assert.equal(nativeDisclosure.collapse.iconOnly, true);
+    assert.notEqual(nativeDisclosure.collapse.transform, nativeDisclosure.expand.transform);
+    assert.equal(nativeDisclosure.clicks, 1);
+    assert.ok(Math.abs(nativeDisclosure.alignment.inset) <= 1 && Math.abs(nativeDisclosure.alignment.row) <= 1, JSON.stringify(nativeDisclosure.alignment));
     const scrollSamples = await table.evaluate(async () => {
       const frame = document.querySelector('.agentic-table-frame');
       const header = frame.querySelector('thead');
@@ -288,6 +353,20 @@ try {
       }
       return samples;
     });
+    const sectionAlignment = await table.evaluate(() => {
+      const body = document.querySelector('.agentic-panel-tab-body');
+      const heading = body.querySelector('.agentic-panel-section-toggle');
+      const description = body.querySelector('.agentic-panel-section-description');
+      const content = body.querySelector('.agentic-panel-section-content');
+      const key = body.querySelector('.agentic-ktv-row dt');
+      return ['ltr', 'rtl'].map(direction => {
+        body.dir = direction;
+        const edge = node => { const r = document.createRange(); r.selectNodeContents(node); const rect = r.getBoundingClientRect(); return direction === 'ltr' ? rect.left : rect.right; };
+        return { direction, description: edge(description) - edge(heading), content: edge(content) - edge(heading), key: edge(key) - edge(heading), color: getComputedStyle(description).color };
+      });
+    });
+    assert.ok(sectionAlignment.every(sample => Math.abs(sample.description) < 1 && Math.abs(sample.content) < 1 && Math.abs(sample.key) < 1 && sample.color === 'rgb(156, 163, 175)'),
+      device + ' section content misaligned ' + JSON.stringify(sectionAlignment));
     assert.equal(sectionSamples.length, 8);
     assert.ok(sectionSamples.every(sample => sample.requested === sample.actual && Math.abs(sample.gap) <= 1
       && sample.visible && /^rgb\(/.test(sample.color)), device + ' panel header moved or bled ' + JSON.stringify(sectionSamples));
