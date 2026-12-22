@@ -121,6 +121,7 @@ try {
         </article>
         <section class="agentic-panel-tab-layout" style="block-size: 168px">
           <header class="agentic-panel-tab-header"><h2 class="agentic-panel-section-title">Details</h2><div class="agentic-panel-section-actions"><button class="agentic-toolbar-item agentic-panel-expand-collapse-all" data-icon-only data-collapsed="false" aria-label="Collapse All"><span><svg class="agentic-icon agentic-disclosure-chevron"></svg></span></button></div></header>
+          <nav class="agentic-panel-tab-toolbar"><button class="agentic-toolbar-item">Panel action</button></nav>
           <div class="agentic-panel-tab-body">
             <section class="agentic-panel-section" data-agentic-flush-top="false">
               <header class="agentic-panel-section-header" data-agentic-sticky="true">
@@ -151,10 +152,17 @@ try {
         const edge = node => { const range = document.createRange(); range.selectNodeContents(node); const r = range.getBoundingClientRect(); return direction === 'ltr' ? r.left : r.right; };
         const iconEdge = node => { const r = node.querySelector('svg').getBoundingClientRect(); return direction === 'ltr' ? r.right : r.left; };
         const a = action.getBoundingClientRect(), t = title.getBoundingClientRect();
-        return { direction, title: edge(title) - edge(section.firstElementChild), icon: iconEdge(action) - iconEdge(section), row: a.top + a.height / 2 - t.top - t.height / 2 };
+        const header = panel.querySelector('.agentic-panel-tab-header').getBoundingClientRect();
+        const sectionHeader = panel.querySelector('.agentic-panel-section-header').getBoundingClientRect();
+        const toolbar = panel.querySelector('.agentic-panel-tab-toolbar').getBoundingClientRect();
+        const tool = panel.querySelector('.agentic-panel-tab-toolbar button').getBoundingClientRect();
+        return { direction, title: edge(title) - edge(section.firstElementChild), icon: iconEdge(action) - iconEdge(section), row: a.top + a.height / 2 - t.top - t.height / 2,
+          dividerStart: header.left - sectionHeader.left, dividerEnd: header.right - sectionHeader.right,
+          toolbarHeight: toolbar.height - header.height, toolbarStart: direction === 'ltr' ? tool.left - sectionHeader.left : tool.right - sectionHeader.right,
+          buttonFits: tool.top >= toolbar.top && tool.bottom <= toolbar.bottom };
       });
     });
-    assert.ok(tabHeaderAlignment.every(({title, icon, row}) => Math.abs(title) <= 1 && Math.abs(icon) <= 1 && Math.abs(row) <= 1), JSON.stringify(tabHeaderAlignment));
+    assert.ok(tabHeaderAlignment.every(({title, icon, row, dividerStart, dividerEnd, toolbarHeight, toolbarStart, buttonFits}) => Math.abs(title) <= 1 && Math.abs(icon) <= 1 && Math.abs(row) <= 1 && Math.abs(dividerStart) <= 1 && Math.abs(dividerEnd) <= 1 && Math.abs(toolbarHeight) <= 1 && Math.abs(toolbarStart) <= 1 && buttonFits), JSON.stringify(tabHeaderAlignment));
     const nativeDisclosure = await table.evaluate(async () => {
       const { mountSkillsCommandsHeader } = await import('./skills-commands.js');
       const host = document.createElement('div'); document.body.append(host);
