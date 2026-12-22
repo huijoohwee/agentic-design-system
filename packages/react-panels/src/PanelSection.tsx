@@ -33,13 +33,13 @@ export function SettingsSectionHeader({ title, actions, ariaLabel, fontClassName
     {actions != null && <section className={classes(PANEL_SECTION.actions, actionsClassName)}>{actions}</section>}
   </header>
 }
-function SectionIcon({ name }: { name: 'Link2' | 'ChevronDown' }) {
+function SectionIcon({ name }: { name: 'Link2' | 'ChevronDown' | 'ChevronsDown' }) {
   const ref = useRef<HTMLSpanElement>(null)
   useEffect(() => {
     const host = ref.current
     if (!host) return
     const icon = createDesignIcon(name, host.ownerDocument)
-    if (name === 'ChevronDown') icon.classList.add('agentic-disclosure-chevron')
+    if (name === 'ChevronDown' || name === 'ChevronsDown') icon.classList.add('agentic-disclosure-chevron')
     host.append(icon)
     return () => icon.remove()
   }, [name])
@@ -146,7 +146,7 @@ export function ExpandCollapseAllButton({ allCollapsed, onExpandAll, onCollapseA
   titleExpand = PANEL_SECTION.expandAll, titleCollapse = PANEL_SECTION.collapseAll }: ExpandCollapseAllButtonProps) {
   const label = allCollapsed ? titleExpand : titleCollapse
   return <button type="button" className="agentic-toolbar-item agentic-panel-expand-collapse-all" title={label} aria-label={label}
-    data-collapsed={allCollapsed} disabled={allCollapsed ? !onExpandAll : !onCollapseAll} onClick={allCollapsed ? onExpandAll : onCollapseAll}>
-    <span>{label}</span><SectionIcon name="ChevronDown" />
+    data-icon-only="" data-collapsed={allCollapsed} disabled={allCollapsed ? !onExpandAll : !onCollapseAll} onClick={allCollapsed ? onExpandAll : onCollapseAll}>
+    <SectionIcon name="ChevronsDown" />
   </button>
 }

@@ -120,7 +120,7 @@ try {
           </section>
         </article>
         <section class="agentic-panel-tab-layout" style="block-size: 168px">
-          <header class="agentic-panel-tab-header"><h2 class="agentic-panel-section-title">Details</h2><div class="agentic-panel-section-actions"><button class="agentic-toolbar-item agentic-panel-expand-collapse-all" data-collapsed="false"><span>Collapse All</span><span><svg class="agentic-icon agentic-disclosure-chevron"></svg></span></button></div></header>
+          <header class="agentic-panel-tab-header"><h2 class="agentic-panel-section-title">Details</h2><div class="agentic-panel-section-actions"><button class="agentic-toolbar-item agentic-panel-expand-collapse-all" data-icon-only data-collapsed="false" aria-label="Collapse All"><span><svg class="agentic-icon agentic-disclosure-chevron"></svg></span></button></div></header>
           <div class="agentic-panel-tab-body">
             <section class="agentic-panel-section" data-agentic-flush-top="false">
               <header class="agentic-panel-section-header" data-agentic-sticky="true">
@@ -162,9 +162,8 @@ try {
       const header = mountSkillsCommandsHeader(host, () => {});
       header.setDisclosure(true, false, () => clicks++);
       const button = host.querySelector('.agentic-panel-expand-collapse-all');
-      const labelBounds = button.querySelector('span').getBoundingClientRect(), iconBounds = button.querySelector('svg').getBoundingClientRect();
       const collapse = { label: button.getAttribute('aria-label'), transform: getComputedStyle(button.querySelector('svg')).transform,
-        row: labelBounds.top + labelBounds.height / 2 - iconBounds.top - iconBounds.height / 2 };
+        text: button.textContent.trim(), paths: button.querySelectorAll('svg path').length, iconOnly: button.hasAttribute('data-icon-only') };
       button.click(); header.setDisclosure(true, true, () => clicks++);
       const expand = { label: button.getAttribute('aria-label'), transform: getComputedStyle(button.querySelector('svg')).transform };
       header.destroy(); host.remove();
@@ -172,7 +171,9 @@ try {
     });
     assert.equal(nativeDisclosure.collapse.label, 'Collapse All');
     assert.equal(nativeDisclosure.expand.label, 'Expand All');
-    assert.ok(Math.abs(nativeDisclosure.collapse.row) <= 1);
+    assert.equal(nativeDisclosure.collapse.text, '');
+    assert.equal(nativeDisclosure.collapse.paths, 2);
+    assert.equal(nativeDisclosure.collapse.iconOnly, true);
     assert.notEqual(nativeDisclosure.collapse.transform, nativeDisclosure.expand.transform);
     assert.equal(nativeDisclosure.clicks, 1);
     const scrollSamples = await table.evaluate(async () => {
