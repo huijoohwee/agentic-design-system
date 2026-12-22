@@ -176,7 +176,12 @@ export function PanelDisclosure({ id, title, children, expanded, onExpandedChang
   return <details {...props} ref={ref} id={id} data-agentic-section="" data-agentic-sticky={stickyHeader}
     className={classes(PANEL_SECTION.section, className)} open={expanded}
     onToggle={event => { if (event.currentTarget.open !== expanded) onExpandedChange(event.currentTarget.open) }}>
-    <summary data-agentic-sticky={stickyHeader} className={classes(PANEL_SECTION.header, summaryClassName)}>{title}</summary>
+    <summary data-agentic-sticky={stickyHeader} className={classes(PANEL_SECTION.header, 'agentic-panel-disclosure-summary', summaryClassName)}>
+      <div className={classes(PANEL_SECTION.title, 'agentic-panel-section-toggle')}>
+        {typeof title === 'string' || typeof title === 'number' ? <span>{title}</span> : title}
+        <SectionIcon name="ChevronDown" />
+      </div>
+    </summary>
     <section className={PANEL_SECTION.body}>{children}</section>
   </details>
 }
