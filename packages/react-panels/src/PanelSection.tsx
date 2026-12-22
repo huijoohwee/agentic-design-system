@@ -64,11 +64,10 @@ type PanelTabHeaderProps = Omit<React.HTMLAttributes<HTMLElement>, 'title' | 'ch
   actionsLabel?: string
 }
 export function PanelTabHeader({ title, subtitle, actions, actionsLabel, ...props }: PanelTabHeaderProps) {
-  return <header {...props} className="agentic-panel-tab-header">
+  return <><header {...props} className="agentic-panel-tab-header">
     <h2 className={PANEL_SECTION.title}>{title}</h2>
-    {subtitle && <span className="agentic-panel-tab-subtitle">{subtitle}</span>}
     {actions && <div className={PANEL_SECTION.actions} role={actionsLabel ? 'group' : undefined} aria-label={actionsLabel}>{actions}</div>}
-  </header>
+  </header>{subtitle && <p className="agentic-panel-tab-subtitle agentic-panel-section-description">{subtitle}</p>}</>
 }
 export type SettingsSectionHeaderProps = Omit<React.HTMLAttributes<HTMLElement>, 'title' | 'children'> & {
   title: React.ReactNode; actions?: React.ReactNode; ariaLabel?: string; fontClassName?: string

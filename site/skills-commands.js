@@ -20,8 +20,8 @@ export function mountSkillsCommandsHeader(host, onChange) {
   let filters = initialCatalogFilters, toggleGroups;
   const header = element(doc, 'header', 'agentic-skills-header');
   const heading = element(doc, 'h2', 'agentic-panel-section-title', skillsCommandsTab.label);
-  const subtitle = element(doc, 'span', 'agentic-skills-meta', '/ # @ invocation catalog');
-  const actions = element(doc, 'div', 'agentic-panel-section-actions');
+  const subtitle = element(doc, 'p', 'agentic-panel-tab-subtitle agentic-panel-section-description', '/ # @ invocation catalog');
+  const actions = element(doc, 'div', 'agentic-panel-tab-toolbar');
   function button(label, face, click) {
     const control = element(doc, 'button', '', face);
     control.type = 'button';
@@ -66,7 +66,8 @@ export function mountSkillsCommandsHeader(host, onChange) {
     }
   }
   const searchToggle = button('Search skills and commands', '', () => showSearch(search.hidden));
-  searchToggle.className = 'agentic-form-control';
+  searchToggle.className = 'agentic-toolbar-item';
+  searchToggle.dataset.iconOnly = '';
   searchToggle.append(createDesignIcon('Search', doc));
   searchToggle.setAttribute('aria-expanded', 'false');
   search.addEventListener('input', () => change('query', search.value));
@@ -90,8 +91,8 @@ export function mountSkillsCommandsHeader(host, onChange) {
     layout: filters.layout, label: 'Skills & Commands layout', onChange: value => change('layout', value),
   });
   actions.append(group('Skills & Commands prefix', 'prefix', prefixes), group('Skills & Commands group by', 'groupBy', facets), pickerHost, searchToggle);
-  header.append(heading, disclosureActions, subtitle, actions, search);
-  host.replaceChildren(header);
+  header.append(heading, disclosureActions);
+  host.replaceChildren(header, subtitle, actions, search);
   return {
     setDisclosure(hasGroups, collapsed, toggle) {
       toggleGroups = toggle;
@@ -101,7 +102,7 @@ export function mountSkillsCommandsHeader(host, onChange) {
       disclosure.dataset.collapsed = String(collapsed);
       disclosure.setAttribute('aria-label', label);
     },
-    destroy() { picker.destroy(); header.remove(); },
+    destroy() { picker.destroy(); header.remove(); subtitle.remove(); actions.remove(); search.remove(); },
   };
 }
 
