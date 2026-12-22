@@ -21,3 +21,5 @@ export type { CanvasToolId, WebAppActionId } from './CanvasToolIcon'
 
 export { PanelMenuItem } from './PanelMenuItem'
 export type { PanelMenuItemProps } from './PanelMenuItem'
+
+export { TreeScope, TreeRow, TreeChevron, TreeSlot, TreeDisclosure, TreeFileButton, TreeLabel } from './TreeControls'

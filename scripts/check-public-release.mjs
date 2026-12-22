@@ -41,6 +41,7 @@ const expectedFiles = [
   "packages/react-panels/src/PanelControlButton.tsx",
   "packages/react-panels/src/PanelControlGroup.tsx",
   "packages/react-panels/src/PanelMenuItem.tsx",
+  "packages/react-panels/src/TreeControls.tsx",
   "packages/react-panels/src/design-system-runtime.d.ts",
   "packages/react-panels/src/index.ts",
   "packages/react-ktv/src/index.tsx",
