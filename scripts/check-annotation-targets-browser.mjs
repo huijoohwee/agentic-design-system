@@ -126,7 +126,7 @@ try {
               <header class="agentic-panel-section-header" data-agentic-sticky="true">
                 <h3 class="agentic-panel-section-title"><button class="agentic-panel-section-toggle"><span>Actions</span><span><svg class="agentic-icon agentic-disclosure-chevron"></svg></span></button></h3>
               </header>
-              <section class="agentic-panel-section-body" style="block-size: 220px"><p class="agentic-panel-section-description" style="--agentic-base-muted:#6b7280;--agentic-base-text-secondary:#9ca3af">Actions available in this view</p><dl class="agentic-ktv-row"><dt>Key</dt><dd>Value</dd></dl></section>
+              <section class="agentic-panel-section-body" style="block-size: 220px"><p class="agentic-panel-section-description" style="--agentic-base-muted:#6b7280;--agentic-base-text-secondary:#9ca3af">Actions available in this view</p><label class="agentic-panel-section-content">Field <input></label><dl class="agentic-ktv-row"><dt>Key</dt><dd>Value</dd></dl></section>
             </section>
           </div>
         </section>
@@ -326,14 +326,15 @@ try {
       const body = document.querySelector('.agentic-panel-tab-body');
       const heading = body.querySelector('.agentic-panel-section-toggle');
       const description = body.querySelector('.agentic-panel-section-description');
+      const content = body.querySelector('.agentic-panel-section-content');
       const key = body.querySelector('.agentic-ktv-row dt');
       return ['ltr', 'rtl'].map(direction => {
         body.dir = direction;
         const edge = node => { const r = document.createRange(); r.selectNodeContents(node); const rect = r.getBoundingClientRect(); return direction === 'ltr' ? rect.left : rect.right; };
-        return { direction, description: edge(description) - edge(heading), key: edge(key) - edge(heading), color: getComputedStyle(description).color };
+        return { direction, description: edge(description) - edge(heading), content: edge(content) - edge(heading), key: edge(key) - edge(heading), color: getComputedStyle(description).color };
       });
     });
-    assert.ok(sectionAlignment.every(sample => Math.abs(sample.description) < 1 && Math.abs(sample.key) < 1 && sample.color === 'rgb(156, 163, 175)'),
+    assert.ok(sectionAlignment.every(sample => Math.abs(sample.description) < 1 && Math.abs(sample.content) < 1 && Math.abs(sample.key) < 1 && sample.color === 'rgb(156, 163, 175)'),
       device + ' section content misaligned ' + JSON.stringify(sectionAlignment));
     assert.equal(sectionSamples.length, 8);
     assert.ok(sectionSamples.every(sample => sample.requested === sample.actual && Math.abs(sample.gap) <= 1

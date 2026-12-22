@@ -41,6 +41,7 @@ test('group updates retain identity for unchanged state and do not mutate owner 
   assert.equal(isSectionGroupCollapsed(['a'], first), true)
   assert.equal(isSectionGroupCollapsed(['a', 'b'], first), false)
   assert.equal(PANEL_SECTION.defaultCollapsed, true)
+  assert.equal(PANEL_SECTION.content, 'agentic-panel-section-content')
   assert.equal(PANEL_SECTION.description, 'agentic-panel-section-description')
   assert(Object.isFrozen(PANEL_SECTION))
 })
