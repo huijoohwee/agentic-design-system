@@ -19,18 +19,18 @@ test('tree labels share dropdown option geometry and selection on desktop and to
           import { menuOptionClassName } from '/dropdown-menu.js';
           import { mountSourceExplorer } from '/source-explorer.js';
           document.querySelector('#option').className = menuOptionClassName(true);
-          mountSourceExplorer(document.querySelector('#tree'), {items:[{id:'a',name:'Example'}],selectedId:'a',onOpen(){}});
+          mountSourceExplorer(document.querySelector('#tree'), {items:[{id:'a',name:'Folder/Example'}],selectedId:'a',onOpen(){}});
         </script>` })
       if (!assets.has(path)) return route.abort()
       const mime = path.endsWith('.css') ? 'text/css' : path.endsWith('.json') ? 'application/json' : 'text/javascript'
       return route.fulfill({ contentType: mime, body: await readFile(new URL('../site' + path, import.meta.url)) })
     })
     await page.goto('http://localhost/')
-    await page.locator('.agentic-tree-label').waitFor()
+    await page.locator('.agentic-tree-label').first().waitFor()
     for (const width of [1200, 390]) {
       await page.setViewportSize({ width, height: 800 })
       const geometry = await page.evaluate(() => {
-        const tree = document.querySelector('.agentic-tree-label'), option = document.querySelector('#option')
+        const tree = document.querySelector('.agentic-tree-label[aria-selected=true]'), option = document.querySelector('#option')
         const measure = node => {
           const s = getComputedStyle(node)
           return [s.height, s.minHeight, s.paddingInlineStart, s.paddingInlineEnd, s.gap,
@@ -39,6 +39,17 @@ test('tree labels share dropdown option geometry and selection on desktop and to
         return [measure(tree), measure(option)]
       })
       assert.deepEqual(geometry[0], geometry[1], `option geometry at ${width}px`)
+      const controls = await page.evaluate(() => {
+        const disclosure = document.querySelector('.agentic-tree-disclosure')
+        const option = document.querySelector('#option')
+        const glyph = disclosure.querySelector('svg')
+        const rect = node => { const r = node.getBoundingClientRect(); return [r.width, r.height] }
+        return { disclosure: rect(disclosure), optionHeight: rect(option)[1], glyph: rect(glyph) }
+      })
+      assert.deepEqual(controls.disclosure, [controls.optionHeight, controls.optionHeight], `disclosure size at ${width}px`)
+      assert.deepEqual(controls.glyph, [16, 16], `glyph size at ${width}px`)
+      await page.locator('.agentic-tree-disclosure').hover()
+      assert.notEqual(await page.locator('.agentic-tree-disclosure').evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)')
     }
   } finally { await browser.close() }
 })
