@@ -1,21 +1,12 @@
 import React from 'react'
-import iconLibrary from '../../../site/icons.json' with { type: 'json' }
-import { createDesignIcon } from '../../../site/toolbar-icons.js'
+import { DesignIcon, type DesignIconName } from './DesignIcon'
 import { PanelControlButton } from './PanelControlButton'
 import '../../../site/vendor/shared-ui-profile.css'
 import '../../../site/floating-panel.css'
 import '../../../site/dialog-shell.css'
 
-export type DesignIconName = keyof typeof iconLibrary.icons
-
-export function DesignIcon({ name }: { name: DesignIconName }) {
-  const host = React.useRef<HTMLSpanElement>(null)
-  React.useLayoutEffect(() => {
-    const element = host.current
-    if (element) element.replaceChildren(createDesignIcon(name, element.ownerDocument))
-  }, [name])
-  return <span ref={host} aria-hidden="true" className="agentic-dialog-icon" />
-}
+export { DesignIcon } from './DesignIcon'
+export type { DesignIconName } from './DesignIcon'
 
 export type DialogActionTone = 'default' | 'destructive'
 export type DialogActionButtonProps = Omit<

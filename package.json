@@ -30,6 +30,10 @@
       "types": "./site/inline-editor.d.ts",
       "import": "./site/inline-editor.js"
     },
+    "./react/tree": {
+      "types": "./packages/react-panels/src/TreeControls.tsx",
+      "import": "./packages/react-panels/src/TreeControls.tsx"
+    },
     "./react/panels": {
       "types": "./packages/react-panels/src/index.ts",
       "import": "./packages/react-panels/src/index.ts"
