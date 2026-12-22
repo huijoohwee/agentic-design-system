@@ -1,7 +1,6 @@
 import React from 'react'
 import { DesignIcon } from './DialogShell'
 import { indexTreeRows, treeGuideSegments, sourceTreeFileIcon, type TreeRowIdentity } from '../../../site/source-explorer.js'
-import '../../../site/source-explorer.css'
 
 const TreeContext = React.createContext({ index: indexTreeRows([]), targets: [] as string[], hover: (_key: string | null) => {}, setFocusKey: (_key: string | null) => {} })
 
