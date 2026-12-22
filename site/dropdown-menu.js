@@ -9,21 +9,56 @@ export function menuIndicatorStyle(kind) {
     const size = `var(--agentic-icon-size-${kind === 'chevron' ? 'compact' : 'default'})`;
     return { inlineSize: size, blockSize: size, display: 'block', flex: '0 0 auto' };
 }
-export function createMenuIndicator(kind, label) {
-    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+export function createMenuIndicator(kind, label, doc = globalThis.document) {
+    const icon = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
     for (const [key, value] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }))
         icon.setAttribute(key, value);
     icon.classList.add('agentic-icon', 'agentic-menu-mark');
     Object.assign(icon.style, menuIndicatorStyle(kind));
     icon.setAttribute('role', 'img');
     icon.setAttribute('aria-label', label);
-    const path = document.createElementNS(icon.namespaceURI, 'path');
+    const path = doc.createElementNS(icon.namespaceURI, 'path');
     path.setAttribute('d', MENU_INDICATOR_PATHS[kind]);
     icon.append(path);
     return icon;
 }
 export function menuOptionClassName(selected) {
     return `${MENU_OPTION_CLASS_NAME}${selected ? ' agentic-menu-selected' : ''}`;
+}
+/** Create a nested menu section with one disclosure control and a labelled group. */
+export function createMenuSection({ id, label, description = '', expanded = false, onExpandedChange }, doc = globalThis.document) {
+    if (!doc || !id || !label) throw new TypeError('A document, section id and label are required');
+    const element = doc.createElement('li'), button = doc.createElement('button'), group = doc.createElement('ul');
+    element.setAttribute('role', 'none');
+    element.dataset.agenticMenuSection = '';
+    button.type = 'button'; button.tabIndex = -1;
+    button.className = menuOptionClassName(false) + ' agentic-menu-section-toggle';
+    button.setAttribute('role', 'menuitem'); button.setAttribute('aria-label', label);
+    group.id = id; group.className = 'agentic-menu-section-children';
+    group.setAttribute('role', 'group'); group.setAttribute('aria-label', label);
+    Object.assign(group.style, { listStyle: 'none', margin: '0', paddingInlineStart: 'calc(2 * var(--agentic-menu-padding))',
+        flexDirection: 'column', gap: 'var(--agentic-menu-gap)', minInlineSize: '0' });
+    button.setAttribute('aria-controls', id);
+    const title = doc.createElement('span'); title.className = 'agentic-menu-label'; title.textContent = label;
+    button.append(title);
+    if (description) {
+        const text = doc.createElement('span'); text.className = 'agentic-menu-section-description'; text.textContent = description;
+        Object.assign(text.style, { flex: 'none', color: 'var(--agentic-base-text-secondary, GrayText)', fontSize: 'var(--agentic-font-size-small, .875em)' });
+        button.append(text);
+    }
+    const chevron = createMenuIndicator('chevron', 'Expand choices', doc); chevron.setAttribute('aria-hidden', 'true');
+    button.append(chevron);
+    function setExpanded(value, notify = true) {
+        if (typeof value !== 'boolean') throw new TypeError('Expansion state must be boolean');
+        const changed = button.getAttribute('aria-expanded') !== String(value);
+        if (!value && group.contains(doc.activeElement)) button.focus({ preventScroll: true });
+        button.setAttribute('aria-expanded', String(value)); group.hidden = !value;
+        group.style.display = value ? 'flex' : 'none'; chevron.style.transform = value ? 'rotate(180deg)' : '';
+        if (changed && notify) onExpandedChange?.(value);
+    }
+    button.addEventListener('click', () => setExpanded(group.hidden));
+    setExpanded(expanded, false); element.append(button, group);
+    return { element, button, group, setExpanded };
 }
 export function readDropdownOpenEventDetail(event) {
     const detail = event?.detail;
@@ -81,6 +116,24 @@ export function bindMenuKeyboard(menu, dismiss) {
         if (event.key === 'Tab') {
             dismiss?.(true);
             return;
+        }
+        const section = event.target.closest?.('[data-agentic-menu-section]');
+        const trigger = section?.firstElementChild;
+        if (section && event.key === 'ArrowRight' && event.target === trigger) {
+            event.preventDefault(); event.stopPropagation();
+            if (trigger.getAttribute('aria-expanded') !== 'true') trigger.click();
+            else focusMenuEntry(menuEntries(section.lastElementChild)[0]);
+            return;
+        }
+        if (section && event.key === 'ArrowLeft') {
+            const parent = section.parentElement?.closest('[data-agentic-menu-section]');
+            const target = event.target !== trigger || trigger.getAttribute('aria-expanded') === 'true' ? section : parent;
+            if (target) {
+                event.preventDefault(); event.stopPropagation();
+                const toggle = target.firstElementChild;
+                if (toggle.getAttribute('aria-expanded') === 'true') toggle.click();
+                focusMenuEntry(toggle); return;
+            }
         }
         const entries = menuEntries(menu), current = entries.indexOf(document.activeElement);
         if (!entries.length)

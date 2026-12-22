@@ -164,7 +164,7 @@
     "release:common": "agentic-os release-common",
     "sync:canonical": "agentic-os canonical-sync",
     "dev": "node scripts/dev.mjs",
-    "check:design-system": "node scripts/check-public-release.mjs && node scripts/check-annotation-targets-browser.mjs",
+    "check:design-system": "node scripts/check-public-release.mjs && node scripts/check-annotation-targets-browser.mjs && node --test scripts/dropdown.test.mjs",
     "mcp": "node scripts/design-registry.mjs mcp"
   },
   "devDependencies": {

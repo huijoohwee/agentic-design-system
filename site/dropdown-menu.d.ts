@@ -10,8 +10,11 @@ export const SHARED_ICON_VIEW_BOX: string
 export const MENU_INDICATOR_PATHS: Readonly<Record<'chevron' | 'check', string>>
 export type MenuIndicatorKind = keyof typeof MENU_INDICATOR_PATHS
 export function menuIndicatorStyle(kind: MenuIndicatorKind): { inlineSize: string; blockSize: string; display: string; flex: string }
-export function createMenuIndicator(kind: MenuIndicatorKind, label: string): SVGSVGElement
+export function createMenuIndicator(kind: MenuIndicatorKind, label: string, doc?: Document): SVGSVGElement
 export function menuOptionClassName(selected: boolean): string
+export function createMenuSection(options: { id: string; label: string; description?: string; expanded?: boolean; onExpandedChange?: (expanded: boolean) => void }, doc?: Document): {
+  element: HTMLLIElement; button: HTMLButtonElement; group: HTMLUListElement; setExpanded: (expanded: boolean, notify?: boolean) => void
+}
 export function readDropdownOpenEventDetail(event?: Event | null): DropdownOpenDetail | null
 export function emitDropdownOpen(sourceId: string): void
 export function subscribeDropdownOpen(listener: (detail: DropdownOpenDetail) => void): () => void
