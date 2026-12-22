@@ -3,6 +3,42 @@ import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { chromium } from 'playwright'
 
+test('shared menu sections expand and collapse with nested keyboard focus', async () => {
+  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {})
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 800 } })
+    const assets = new Set(['/dropdown-menu.js', '/icons.json', '/vendor/shared-ui-profile.css'])
+    await page.route('http://localhost/**', async route => {
+      const path = new URL(route.request().url()).pathname
+      if (path === '/') return route.fulfill({ contentType: 'text/html', body: `<!doctype html>
+        <link rel="stylesheet" href="/vendor/shared-ui-profile.css">
+        <menu class="agentic-menu" id="menu" aria-label="Areas"></menu><script type="module">
+        import {createMenuSection, bindMenuKeyboard, menuOptionClassName} from '/dropdown-menu.js';
+        const root = createMenuSection({id:'country', label:'Malaysia', description:'Adm 0'});
+        const state = createMenuSection({id:'state', label:'Sabah', description:'Adm 1'});
+        const row = document.createElement('li'), leaf = document.createElement('button');
+        leaf.setAttribute('role','menuitem'); leaf.className = menuOptionClassName(false); leaf.textContent = 'Sandakan';
+        row.append(leaf); state.group.append(row); root.group.append(state.element); menu.append(root.element);
+        bindMenuKeyboard(menu); root.button.focus();</script>` })
+      if (!assets.has(path)) return route.abort()
+      const mime = { js: 'text/javascript', json: 'application/json', css: 'text/css' }
+      return route.fulfill({ contentType: mime[path.split('.').pop()], body: await readFile(new URL('../site' + path, import.meta.url)) })
+    })
+    await page.goto('http://localhost/')
+    const country = page.getByRole('menuitem', { name: 'Malaysia' }), state = page.getByRole('menuitem', { name: 'Sabah' })
+    const district = page.getByRole('menuitem', { name: 'Sandakan' })
+    assert.equal(await state.isVisible(), false)
+    await country.press('ArrowRight'); assert.equal(await country.getAttribute('aria-expanded'), 'true')
+    await country.press('ArrowRight'); assert.equal(await state.evaluate(node => node === document.activeElement), true)
+    await state.press('Enter'); await state.press('ArrowRight')
+    assert.equal(await district.evaluate(node => node === document.activeElement), true)
+    await district.press('ArrowLeft'); assert.equal(await state.getAttribute('aria-expanded'), 'false')
+    assert.equal(await state.evaluate(node => node === document.activeElement), true)
+    await state.press('ArrowLeft'); assert.equal(await country.getAttribute('aria-expanded'), 'false')
+    assert.equal(await district.isVisible(), false)
+  } finally { await browser.close() }
+})
+
 test('the native dropdown keeps form values and uses the shared menu in both themes', async () => {
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {})
   try {
