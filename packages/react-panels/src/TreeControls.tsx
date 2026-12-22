@@ -1,6 +1,7 @@
 import React from 'react'
 import { DesignIcon } from './DesignIcon'
 import { indexTreeRows, treeGuideSegments, sourceTreeFileIcon, type TreeRowIdentity } from '../../../site/source-explorer.js'
+import { menuOptionClassName } from '../../../site/dropdown-menu.js'
 
 const TreeContext = React.createContext({ index: indexTreeRows([]), targets: [] as string[], hover: (_key: string | null) => {}, setFocusKey: (_key: string | null) => {} })
 
@@ -59,7 +60,10 @@ export function TreeFileButton({ name, selected, onSelect, onContextMenu }: {
 }
 
 export const TreeLabel = React.forwardRef<HTMLButtonElement, Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'style' | 'type'>>(
-  function TreeLabel(props, ref) { return <button {...props} ref={ref} type="button" className="agentic-tree-label" /> },
+  function TreeLabel(props, ref) {
+    return <button {...props} ref={ref} type="button" className={`agentic-tree-label ${menuOptionClassName(false)}`}
+      data-selected={props['aria-current'] === 'page' || props['aria-selected'] === true || props['aria-selected'] === 'true' || undefined} />
+  },
 )
 
 export { DesignIcon } from './DesignIcon'

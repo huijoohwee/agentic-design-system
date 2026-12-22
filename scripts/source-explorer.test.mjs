@@ -1,6 +1,47 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { chromium } from 'playwright'
 import {buildSourceFileTree, flattenVisibleSourceFileTree, expandSourceFolderAncestors, toggleSourceFolderPath} from '../site/source-explorer.js'
+
+test('tree labels share dropdown option geometry and selection on desktop and touch', async () => {
+  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {})
+  try {
+    const page = await browser.newPage()
+    const assets = new Set(['/source-explorer.js', '/source-explorer.css', '/dropdown-menu.js',
+      '/toolbar-icons.js', '/icons.json', '/vendor/shared-ui-profile.css'])
+    await page.route('http://localhost/**', async route => {
+      const path = new URL(route.request().url()).pathname
+      if (path === '/') return route.fulfill({ contentType: 'text/html', body: `<!doctype html>
+        <link rel="stylesheet" href="/vendor/shared-ui-profile.css"><link rel="stylesheet" href="/source-explorer.css">
+        <button id="option">Example</button><div id="tree"></div>
+        <script type="module">
+          import { menuOptionClassName } from '/dropdown-menu.js';
+          import { mountSourceExplorer } from '/source-explorer.js';
+          document.querySelector('#option').className = menuOptionClassName(true);
+          mountSourceExplorer(document.querySelector('#tree'), {items:[{id:'a',name:'Example'}],selectedId:'a',onOpen(){}});
+        </script>` })
+      if (!assets.has(path)) return route.abort()
+      const mime = path.endsWith('.css') ? 'text/css' : path.endsWith('.json') ? 'application/json' : 'text/javascript'
+      return route.fulfill({ contentType: mime, body: await readFile(new URL('../site' + path, import.meta.url)) })
+    })
+    await page.goto('http://localhost/')
+    await page.locator('.agentic-tree-label').waitFor()
+    for (const width of [1200, 390]) {
+      await page.setViewportSize({ width, height: 800 })
+      const geometry = await page.evaluate(() => {
+        const tree = document.querySelector('.agentic-tree-label'), option = document.querySelector('#option')
+        const measure = node => {
+          const s = getComputedStyle(node)
+          return [s.height, s.minHeight, s.paddingInlineStart, s.paddingInlineEnd, s.gap,
+            s.borderRadius, s.fontFamily, s.fontSize, s.lineHeight, s.backgroundColor, s.borderTopColor]
+        }
+        return [measure(tree), measure(option)]
+      })
+      assert.deepEqual(geometry[0], geometry[1], `option geometry at ${width}px`)
+    }
+  } finally { await browser.close() }
+})
 test('keeps stable IDs, input order and folder visibility while selecting a nested source', () => {
   const {root} = buildSourceFileTree([{id:'p',name:'Plan/Inputs/Price',active:true},{id:'r',name:'Plan/Report'}])
   const expandedPaths = expandSourceFolderAncestors({expandedPaths:new Set(),selectedFolderPath:'Plan/Inputs'})
