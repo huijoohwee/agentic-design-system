@@ -163,6 +163,18 @@ try {
       });
     });
     assert.ok(tabHeaderAlignment.every(({title, icon, row, dividerStart, dividerEnd, toolbarHeight, toolbarStart, buttonFits}) => Math.abs(title) <= 1 && Math.abs(icon) <= 1 && Math.abs(row) <= 1 && Math.abs(dividerStart) <= 1 && Math.abs(dividerEnd) <= 1 && Math.abs(toolbarHeight) <= 1 && Math.abs(toolbarStart) <= 1 && buttonFits), JSON.stringify(tabHeaderAlignment));
+    const crowdedHeader = await table.evaluate(() => {
+      const header = document.querySelector('.agentic-panel-tab-header');
+      const actions = header.querySelector('.agentic-panel-section-actions');
+      header.style.inlineSize = '240px';
+      const expected = header.getBoundingClientRect().height;
+      const added = Array.from({ length: 12 }, () => { const button = document.createElement('button'); button.className = 'agentic-toolbar-item'; button.textContent = 'Action'; actions.append(button); return button; });
+      const row = header.getBoundingClientRect(), title = header.querySelector('h2').getBoundingClientRect();
+      const result = { height: row.height, expected, titleWidth: title.width, scrollable: actions.scrollWidth > actions.clientWidth };
+      added.forEach(button => button.remove()); header.style.removeProperty('inline-size');
+      return result;
+    });
+    assert.ok(Math.abs(crowdedHeader.height - crowdedHeader.expected) <= 1 && crowdedHeader.titleWidth > 40 && crowdedHeader.scrollable, JSON.stringify(crowdedHeader));
     const nativeDisclosure = await table.evaluate(async () => {
       const { mountSkillsCommandsHeader } = await import('./skills-commands.js');
       const host = document.createElement('div'); document.body.append(host);
