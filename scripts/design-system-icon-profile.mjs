@@ -501,7 +501,7 @@ ${dashboardLayoutCss(profile)}
 export function validateIconLibrary(source) {
   const library = JSON.parse(source);
   exactKeys(library, ["schema", "version", "owner", "source", "viewBox", "panelControls", "canvasTools", "webAppActions", "icons"], "icon library");
-  if (library.schema !== "agentic-design-system/icon-library/v1" || library.version !== "1.5.0"
+  if (library.schema !== "agentic-design-system/icon-library/v1" || library.version !== "1.6.0"
     || library.owner !== "github.com/huijoohwee/agentic-design-system" || library.viewBox !== "0 0 24 24") fail("icon identity");
   exactKeys(library.source, ["package", "version", "license", "licenseSha256"], "icon source");
   if (library.source.package !== "lucide-react" || library.source.version !== "0.562.0"

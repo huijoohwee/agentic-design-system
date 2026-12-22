@@ -118,7 +118,7 @@ test('Share2 glyph and semantic webAppActions roles enforce lucide-react 0.562.0
   } = await import('../site/toolbar-icons.js')
 
   const validated = validateIconLibrary(JSON.stringify(library))
-  assert.equal(validated.version, '1.5.0')
+  assert.equal(validated.version, '1.6.0')
   assert.equal(validated.source.package, 'lucide-react')
   assert.equal(validated.source.version, '0.562.0')
   assert.equal(validated.source.licenseSha256, '3c57143f22dac950efebf84002e360bba5458c7b90fe583b0667aaaef1a7256e')
