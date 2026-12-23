@@ -2,6 +2,7 @@ import React from 'react'
 import { DesignIcon } from './DesignIcon'
 import { indexTreeRows, treeGuideSegments, sourceTreeFileIcon, type TreeRowIdentity } from '../../../site/source-explorer.js'
 import { menuOptionClassName } from '../../../site/dropdown-menu.js'
+import { DisclosureChevron } from './DisclosureChevron'
 
 const TreeContext = React.createContext({ index: indexTreeRows([]), targets: [] as string[], hover: (_key: string | null) => {}, setFocusKey: (_key: string | null) => {} })
 
@@ -36,7 +37,7 @@ export function TreeRow({ rowKey, label, onSelectAncestor, children, ...events }
 }
 
 export function TreeChevron({ expanded }: { expanded: boolean }) {
-  return <span className="agentic-tree-chevron" data-expanded={expanded} aria-hidden="true"><DesignIcon name="ChevronDown" /></span>
+  return <DisclosureChevron expanded={expanded} direction="start" />
 }
 
 export function TreeSlot({ children }: { children: React.ReactNode }) {

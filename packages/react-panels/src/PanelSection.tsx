@@ -4,6 +4,7 @@ import { createDesignIcon } from '../../../site/toolbar-icons.js'
 import '../../../site/vendor/shared-ui-profile.css'
 import '../../../site/panel-section.css'
 import '../../../site/skills-commands.css'
+import { DisclosureChevron } from './DisclosureChevron'
 
 const classes = (...values: Array<string | false | undefined>) => values.filter(Boolean).join(' ')
 type HeadingTag = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
@@ -82,13 +83,12 @@ export function SettingsSectionHeader({ title, actions, ariaLabel, fontClassName
     {actions != null && <section className={classes(PANEL_SECTION.actions, actionsClassName)}>{actions}</section>}
   </header>
 }
-function SectionIcon({ name }: { name: 'Link2' | 'ChevronDown' | 'ChevronsDown' }) {
+function SectionIcon({ name }: { name: 'Link2' }) {
   const ref = useRef<HTMLSpanElement>(null)
   useEffect(() => {
     const host = ref.current
     if (!host) return
     const icon = createDesignIcon(name, host.ownerDocument)
-    if (name === 'ChevronDown' || name === 'ChevronsDown') icon.classList.add('agentic-disclosure-chevron')
     host.append(icon)
     return () => icon.remove()
   }, [name])
@@ -104,7 +104,7 @@ const SectionToggle = React.forwardRef<HTMLButtonElement, SectionToggleProps>(fu
   return <button ref={trigger} type="button" role="button" aria-expanded={expanded} aria-controls={controls}
     aria-label={label} title={label} className={children == null ? 'agentic-heading-action' : 'agentic-panel-section-toggle'}
     onClick={onToggle}>
-    {children != null && <span>{children}</span>}<SectionIcon name="ChevronDown" />
+    {children != null && <span>{children}</span>}<DisclosureChevron expanded={expanded} />
   </button>
 })
 
@@ -178,7 +178,7 @@ export function PanelDisclosure({ id, title, children, expanded, onExpandedChang
     <summary data-agentic-sticky={stickyHeader} className={classes(PANEL_SECTION.header, 'agentic-panel-disclosure-summary', summaryClassName)}>
       <div className={classes(PANEL_SECTION.title, 'agentic-panel-section-toggle')}>
         {typeof title === 'string' || typeof title === 'number' ? <span>{title}</span> : title}
-        <SectionIcon name="ChevronDown" />
+        <DisclosureChevron expanded={expanded} />
       </div>
     </summary>
     <section className={PANEL_SECTION.body}>{children}</section>
@@ -207,6 +207,6 @@ export function ExpandCollapseAllButton({ allCollapsed, onExpandAll, onCollapseA
   const label = allCollapsed ? titleExpand : titleCollapse
   return <button type="button" className="agentic-toolbar-item agentic-panel-expand-collapse-all" title={label} aria-label={label}
     data-icon-only="" data-collapsed={allCollapsed} disabled={allCollapsed ? !onExpandAll : !onCollapseAll} onClick={allCollapsed ? onExpandAll : onCollapseAll}>
-    <SectionIcon name="ChevronsDown" />
+    <DisclosureChevron expanded={!allCollapsed} multiple />
   </button>
 }
