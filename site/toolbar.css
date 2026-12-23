@@ -1,3 +1,6 @@
+/* Expanded choices use the same gap as adjacent menu rows. */
+.agentic-menu-section-children { margin-block-start: var(--agentic-menu-gap); }
+
 /* Compact toolbar surface, shared by native HTML and component hosts. */
 :root, :host {
   --agentic-toolbar-inset: var(--agentic-control-padding-inline);
