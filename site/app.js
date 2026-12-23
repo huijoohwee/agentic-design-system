@@ -3,6 +3,7 @@ import { mountFloatingPanel } from './floating-panel.js';
 import { attachViewerSurface } from './viewer-surface.js';
 import { attachMarkdownEditor } from './markdown.js';
 import { installPanelSections } from './panel-section.js';
+import { mountSourceExplorer } from './source-explorer.js';
 import { registerWebMcpTools, searchRegistry, validateRegistryContext } from "./registry-query.js?v=c104158";
 import { hydrateDesignIcons, hydratePanelControls } from "./toolbar-icons.js";
 import { installHoverLabels, createHoverPanel } from "./hover.js";
@@ -10,6 +11,17 @@ import { buildSettingsKeyTooltip, buildSettingsValueTooltip } from "./hover-text
 import { createFieldTypeIcon, createKeyTypeValueRow, createKeyTypeValueRows } from "./key-type-value.js";
 
 hydratePanelControls(document);
+mountSourceExplorer(document.querySelector('#tree-preview'), {
+  label: 'Shared tree controls',
+  items: [
+    { id: 'brief', name: 'Projects/Planning/Project brief.md' },
+    { id: 'notes', name: 'Projects/Planning/Workshop notes.md' },
+    { id: 'report', name: 'Projects/Reports/Draft report.md' },
+    { id: 'readme', name: 'README.md' },
+  ],
+  selectedId: 'brief',
+  onOpen(id) { document.querySelector('#tree-preview-status').textContent = 'Selected file: ' + id; },
+});
 const sectionCss = document.createElement('link'); sectionCss.rel = 'stylesheet'; sectionCss.href = './panel-section.css'; document.head.append(sectionCss);
 installPanelSections(document);
 const sectionPreview = document.createElement('section'); sectionPreview.id = 'section-preview'; sectionPreview.className = 'agentic-panel-scroll-region'; sectionPreview.style.setProperty('--agentic-scroll-block-size', '18rem'); sectionPreview.tabIndex = 0; sectionPreview.setAttribute('aria-label', 'Shared section preview');
@@ -393,7 +405,7 @@ loadRegistry().catch(error => {
 });
 
 async function prepareOfflineRegistry() {
-  const registration = await navigator.serviceWorker.register("./sw.js?v=floating-panel-preview-5", {
+  const registration = await navigator.serviceWorker.register("./sw.js?v=tree-token-preview-1", {
     scope: "./", updateViaCache: "none",
   });
   const worker = registration.installing ?? registration.waiting ?? registration.active;
