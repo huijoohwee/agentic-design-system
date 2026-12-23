@@ -61,6 +61,19 @@ test('tree labels share dropdown option geometry and selection on desktop and to
       })
       assert.ok(insets[0] > 0, `visible inset at ${width}px`)
       assert.equal(insets[0], insets[1], `matching edge insets at ${width}px`)
+      const contentWidth = await page.locator('.agentic-tree-row').first().evaluate(row => {
+        const plain = row.cloneNode(true)
+        plain.querySelector('.agentic-tree-action').remove()
+        plain.style.setProperty('--agentic-tree-depth', '0')
+        const content = document.createElement('div')
+        content.style.width = '100%'
+        plain.replaceChildren(content)
+        row.parentElement.append(plain)
+        const bounds = plain.getBoundingClientRect(), child = content.getBoundingClientRect()
+        plain.remove()
+        return [bounds.right, child.right]
+      })
+      assert.equal(contentWidth[0], contentWidth[1], 'Rows without actions retain their full content width')
       await page.locator('.agentic-tree-disclosure').hover()
       assert.notEqual(await page.locator('.agentic-tree-disclosure .agentic-disclosure-control').evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)')
     }
