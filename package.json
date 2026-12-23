@@ -8,6 +8,7 @@
     "./toolbar.css": "./site/toolbar.css",
     "./panels.css": "./site/panels.css",
     "./profile.css": "./site/vendor/shared-ui-profile.css",
+    "./graph-theme.css": "./site/graph-theme.css",
     "./dropdown": {
       "types": "./site/dropdown-menu.d.ts",
       "import": "./site/dropdown-menu.js"
@@ -164,7 +165,7 @@
     "release:common": "agentic-os release-common",
     "sync:canonical": "agentic-os canonical-sync",
     "dev": "node scripts/dev.mjs",
-    "check:design-system": "node scripts/check-public-release.mjs && node scripts/check-annotation-targets-browser.mjs && node --test scripts/dropdown.test.mjs",
+    "check:design-system": "node scripts/check-public-release.mjs && node scripts/check-annotation-targets-browser.mjs && node --test scripts/dropdown.test.mjs scripts/graph-profile-export.test.mjs",
     "mcp": "node scripts/design-registry.mjs mcp"
   },
   "devDependencies": {

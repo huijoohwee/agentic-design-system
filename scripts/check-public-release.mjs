@@ -82,6 +82,8 @@ const expectedFiles = [
   "site/key-type-value.js", "site/key-type-value.d.ts",
   "site/hover.js", "site/hover.d.ts", "site/hover-text.js", "site/hover-text.d.ts", "site/hover.css",
   "site/registry.css",
+  "site/graph-theme.css",
+  "scripts/graph-profile-export.test.mjs",
   "site/registry-query.js",
   "site/sw.js",
   "site/tokens/base-profile.json",
