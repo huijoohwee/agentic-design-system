@@ -13,12 +13,11 @@ test('shared menu sections expand and collapse with nested keyboard focus', asyn
       if (path === '/') return route.fulfill({ contentType: 'text/html', body: `<!doctype html>
         <link rel="stylesheet" href="/vendor/shared-ui-profile.css">
         <menu class="agentic-menu" id="menu" aria-label="Areas"></menu><script type="module">
-        import {createMenuSection, bindMenuKeyboard, menuOptionClassName} from '/dropdown-menu.js';
+        import {createMenuSection, createMenuOption, bindMenuKeyboard} from '/dropdown-menu.js';
         const root = createMenuSection({id:'country', label:'Malaysia', description:'Adm 0'});
         const state = createMenuSection({id:'state', label:'Sabah', description:'Adm 1'});
-        const row = document.createElement('li'), leaf = document.createElement('button');
-        leaf.setAttribute('role','menuitem'); leaf.className = menuOptionClassName(false); leaf.textContent = 'Sandakan';
-        row.append(leaf); state.group.append(row); root.group.append(state.element); menu.append(root.element);
+        const leaf = createMenuOption({label:'Sandakan', description:'Adm 2', role:'menuitemcheckbox', selected:false, reserveIndicator:true});
+        state.group.append(leaf.element); root.group.append(state.element); menu.append(root.element);
         bindMenuKeyboard(menu); root.button.focus();</script>` })
       if (!assets.has(path)) return route.abort()
       const mime = { js: 'text/javascript', json: 'application/json', css: 'text/css' }
@@ -26,7 +25,7 @@ test('shared menu sections expand and collapse with nested keyboard focus', asyn
     })
     await page.goto('http://localhost/')
     const country = page.getByRole('menuitem', { name: 'Malaysia' }), state = page.getByRole('menuitem', { name: 'Sabah' })
-    const district = page.getByRole('menuitem', { name: 'Sandakan' })
+    const district = page.getByRole('menuitemcheckbox', { name: 'Sandakan' })
     assert.equal(await state.isVisible(), false)
     await country.press('ArrowRight'); assert.equal(await country.getAttribute('aria-expanded'), 'true')
     const spacing = await page.evaluate(() => ({
@@ -37,6 +36,9 @@ test('shared menu sections expand and collapse with nested keyboard focus', asyn
     assert.notEqual(spacing.root, 'normal')
     await country.press('ArrowRight'); assert.equal(await state.evaluate(node => node === document.activeElement), true)
     await state.press('Enter'); await state.press('ArrowRight')
+    assert.equal(await district.getAttribute('aria-description'), 'Adm 2')
+    assert.equal(await district.getAttribute('aria-checked'), 'false')
+    assert.equal(await district.locator('.agentic-menu-mark').evaluate(node => node.style.visibility), 'hidden')
     assert.equal(await district.evaluate(node => node === document.activeElement), true)
     await district.press('ArrowLeft'); assert.equal(await state.getAttribute('aria-expanded'), 'false')
     assert.equal(await state.evaluate(node => node === document.activeElement), true)

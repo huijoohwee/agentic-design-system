@@ -12,6 +12,7 @@ export type MenuIndicatorKind = keyof typeof MENU_INDICATOR_PATHS
 export function menuIndicatorStyle(kind: MenuIndicatorKind): { inlineSize: string; blockSize: string; display: string; flex: string }
 export function createMenuIndicator(kind: MenuIndicatorKind, label: string, doc?: Document): SVGSVGElement
 export function menuOptionClassName(selected: boolean): string
+export function createMenuOption(options: { label: string; description?: string; role?: 'menuitem' | 'menuitemradio' | 'menuitemcheckbox'; selected?: boolean; disabled?: boolean; reserveIndicator?: boolean }, doc?: Document): { element: HTMLLIElement; button: HTMLButtonElement }
 export function createMenuSection(options: { id: string; label: string; description?: string; expanded?: boolean; onExpandedChange?: (expanded: boolean) => void }, doc?: Document): {
   element: HTMLLIElement; button: HTMLButtonElement; group: HTMLUListElement; setExpanded: (expanded: boolean, notify?: boolean) => void
 }
