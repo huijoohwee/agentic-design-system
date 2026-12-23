@@ -14,12 +14,12 @@ test('tree labels share dropdown option geometry and selection on desktop and to
       const path = new URL(route.request().url()).pathname
       if (path === '/') return route.fulfill({ contentType: 'text/html', body: `<!doctype html>
         <link rel="stylesheet" href="/vendor/shared-ui-profile.css"><link rel="stylesheet" href="/source-explorer.css">
-        <button id="option">Example</button><div id="tree"></div>
+        <div class="agentic-menu-items"><button id="option">Example</button><button>Second</button></div><div id="tree"></div>
         <script type="module">
           import { menuOptionClassName } from '/dropdown-menu.js';
           import { mountSourceExplorer } from '/source-explorer.js';
           document.querySelector('#option').className = menuOptionClassName(true);
-          mountSourceExplorer(document.querySelector('#tree'), {items:[{id:'a',name:'Folder/Example'}],selectedId:'a',onOpen(){}});
+          mountSourceExplorer(document.querySelector('#tree'), {items:[{id:'a',name:'Folder/Example'},{id:'b',name:'Folder/Second'}],selectedId:'a',onOpen(){}});
         </script>` })
       if (!assets.has(path)) return route.abort()
       const mime = path.endsWith('.css') ? 'text/css' : path.endsWith('.json') ? 'application/json' : 'text/javascript'
@@ -64,6 +64,14 @@ test('tree labels share dropdown option geometry and selection on desktop and to
       assert.ok(controls.disclosure[1] <= controls.optionHeight && controls.centered, `centered disclosure at ${width}px`)
       assert.deepEqual(controls.padding, [controls.tokenPadding, controls.tokenPadding], `shared block padding at ${width}px`)
       assert.ok(parseFloat(controls.tokenPadding) > 0)
+      const rowGaps = await page.evaluate(() => {
+        const rows = [...document.querySelectorAll('.agentic-tree-row')]
+        const options = [...document.querySelector('.agentic-menu-items').children]
+        const gap = (first, second) => second.getBoundingClientRect().top - first.getBoundingClientRect().bottom
+        return [gap(rows[0], rows[1]), gap(rows[1], rows[2]), gap(options[0], options[1])]
+      })
+      assert.ok(rowGaps[2] > 0, 'menu reference has a positive gap')
+      assert.deepEqual(rowGaps.slice(0, 2), [rowGaps[2], rowGaps[2]], `tree and menu row spacing at ${width}px`)
       assert.deepEqual(controls.glyph, [16, 16], `glyph size at ${width}px`)
       const insets = await page.locator('.agentic-tree-row').first().evaluate(row => {
         const bounds = row.getBoundingClientRect()

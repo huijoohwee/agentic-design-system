@@ -28,7 +28,8 @@
   --agentic-tree-indent: calc(var(--agentic-tree-control-size) + var(--agentic-control-padding-block, .25rem));
   --agentic-tree-guide-hit: var(--agentic-tree-slot-size);
 }
-.agentic-tree { min-inline-size: 0; }
+.agentic-tree { display: grid; align-content: start; gap: var(--agentic-menu-gap); min-inline-size: 0; margin: 0; padding: 0; list-style: none; }
+.agentic-tree > li { display: grid; gap: var(--agentic-menu-gap); min-inline-size: 0; }
 .agentic-tree-row { position: relative; display: flex; align-items: center; min-inline-size: 0; padding-inline-start: calc(var(--agentic-tree-depth, 0) * var(--agentic-tree-indent)); }
 .agentic-tree-row:has(> .agentic-tree-action) { padding-inline-end: var(--agentic-tree-inset); }
 .agentic-tree-slot { display: inline-flex; flex: none; align-items: center; justify-content: center; margin-inline-start: var(--agentic-tree-inset); inline-size: var(--agentic-tree-control-size); block-size: var(--agentic-tree-control-size); }
