@@ -309,6 +309,7 @@ export function renderSharedUiCss(profile, sourceRevision, profileDigest) {
   const annotationTarget = '[data-agentic-annotation-target="true"]';
   const declarations = profile.tokens.map(token => `  ${token.cssVar}: ${token.value};`);
   const borderWidth = profile.tokens.find(token => token.key === "control.border-width").value;
+  declarations.push("  --agentic-heading-weight: 600;");
   declarations.push("  --agentic-ktv-panel-width: var(--agentic-panel-width);");
   declarations.push("  --agentic-floating-panel-radius: var(--agentic-panel-radius);");
   const input = 'input:not([type="hidden"], [type="file"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="button"], [type="submit"], [type="reset"], [type="image"], [hidden], .sr-only, .file-input)';
@@ -394,7 +395,7 @@ ${annotationTarget} {
 }
 .agentic-panel-section { box-sizing: border-box; min-inline-size: 0; max-inline-size: 100%; padding-inline: calc(var(--agentic-control-padding-inline) + var(--agentic-control-padding-block)); }
 .agentic-panel-section-header { box-sizing: border-box; display: flex; min-inline-size: 0; max-inline-size: 100%; min-block-size: var(--agentic-row-height); align-items: center; justify-content: space-between; gap: var(--agentic-control-padding-block); padding-inline: var(--agentic-control-padding-inline); font: var(--agentic-font-size-body)/var(--agentic-line-height-body) var(--agentic-font-sans); }
-.agentic-panel-section-title { min-inline-size: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.agentic-panel-section-title { min-inline-size: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; font-weight: var(--agentic-heading-weight); }
 .agentic-panel-section-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: center; justify-content: end; gap: var(--agentic-control-padding-block); }
 .agentic-panel-section-body { min-inline-size: 0; max-inline-size: 100%; padding-inline: calc(var(--agentic-control-padding-inline) + var(--agentic-control-padding-block)); padding-block: var(--agentic-control-padding-inline); }
 .agentic-panel-section :is(.agentic-panel-section, .agentic-panel-section-body) { padding-inline: 0; }
@@ -473,7 +474,7 @@ select:not([multiple]):not([size]:not([size="1"])) option {
 }
 .agentic-menu-option:is(:hover, :focus-visible) { background: var(--agentic-control-hover-background); }
 ${selectedMenuOption} {
-  color: var(--agentic-base-accent, var(--agentic-theme-accent, LinkText)); background: var(--agentic-base-selected, var(--agentic-theme-accent-soft-bg, color-mix(in srgb, Highlight 12%, Canvas)));
+  color: var(--agentic-control-selected-foreground); background: var(--agentic-control-selected-background);
 }
 .agentic-control-edge, .agentic-menu button[aria-pressed] {
   border-style: solid; border-width: var(--agentic-control-border-width);
