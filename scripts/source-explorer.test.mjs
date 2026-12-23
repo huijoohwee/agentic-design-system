@@ -38,7 +38,7 @@ test('tree labels share dropdown option geometry and selection on desktop and to
         const tree = document.querySelector('.agentic-tree-label[aria-selected=true]'), option = document.querySelector('#option')
         const measure = node => {
           const s = getComputedStyle(node)
-          return [s.height, s.minHeight, s.paddingInlineStart, s.paddingInlineEnd, s.gap,
+          return [s.height, s.minHeight, s.paddingBlockStart, s.paddingBlockEnd, s.paddingInlineStart, s.paddingInlineEnd, s.gap,
             s.borderRadius, s.fontFamily, s.fontSize, s.lineHeight, s.backgroundColor, s.borderTopColor]
         }
         return [measure(tree), measure(option)]
@@ -49,9 +49,21 @@ test('tree labels share dropdown option geometry and selection on desktop and to
         const option = document.querySelector('#option')
         const glyph = disclosure.querySelector('svg')
         const rect = node => { const r = node.getBoundingClientRect(); return [r.width, r.height] }
-        return { disclosure: rect(disclosure), optionHeight: rect(option)[1], glyph: rect(glyph) }
+        const slot = disclosure.getBoundingClientRect(), label = disclosure.parentElement.querySelector('.agentic-tree-label').getBoundingClientRect()
+        const probe = document.createElement('span')
+        probe.style.paddingBlock = 'var(--agentic-control-padding-block)'
+        option.parentElement.append(probe)
+        const tokenPadding = getComputedStyle(probe).paddingBlockStart
+        probe.remove()
+        const style = getComputedStyle(option)
+        return { disclosure: rect(disclosure), optionHeight: rect(option)[1], glyph: rect(glyph),
+          centered: slot.top + slot.height / 2 === label.top + label.height / 2,
+          padding: [style.paddingBlockStart, style.paddingBlockEnd], tokenPadding }
       })
-      assert.deepEqual(controls.disclosure, [controls.optionHeight, controls.optionHeight], `disclosure size at ${width}px`)
+      assert.equal(controls.disclosure[0], controls.disclosure[1], `square disclosure at ${width}px`)
+      assert.ok(controls.disclosure[1] <= controls.optionHeight && controls.centered, `centered disclosure at ${width}px`)
+      assert.deepEqual(controls.padding, [controls.tokenPadding, controls.tokenPadding], `shared block padding at ${width}px`)
+      assert.ok(parseFloat(controls.tokenPadding) > 0)
       assert.deepEqual(controls.glyph, [16, 16], `glyph size at ${width}px`)
       const insets = await page.locator('.agentic-tree-row').first().evaluate(row => {
         const bounds = row.getBoundingClientRect()
