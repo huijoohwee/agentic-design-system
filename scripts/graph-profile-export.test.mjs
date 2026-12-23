@@ -9,4 +9,6 @@ test('Graph theme resolves to the shared Design System stylesheet', () => {
   assert.equal(realpathSync(exported), realpathSync(source));
   assert.match(readFileSync(exported, 'utf8'), /--agentic-theme-accent:\s*var\(--kg-accent\)/u);
   assert.match(readFileSync(new URL('../site/registry.css', import.meta.url), 'utf8'), /@import ['"]\.\/graph-theme\.css['"]/u);
+  assert.match(readFileSync(exported, 'utf8'), /--agentic-theme-control-border: var\(--commerce-control-border, var\(--agentic-theme-border\)\)/u);
+  assert.doesNotMatch(readFileSync(new URL('../site/registry.css', import.meta.url), 'utf8'), /--agentic-theme-[\w-]+\s*:/u);
 });
