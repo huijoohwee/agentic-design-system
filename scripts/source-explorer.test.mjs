@@ -98,6 +98,27 @@ test('tree labels share dropdown option geometry and selection on desktop and to
       assert.notEqual(await page.locator('.agentic-tree-disclosure .agentic-disclosure-control').evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)')
     }
     assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').count(), 1, 'selected file shows its ancestor guide')
+    const guideShape = await page.locator('.agentic-tree-guide:not([hidden])').evaluate(guide => {
+      const vertical = getComputedStyle(guide, '::before'), horizontal = getComputedStyle(guide, '::after')
+      return { height: parseFloat(vertical.height), rowHeight: guide.getBoundingClientRect().height,
+        verticalBorder: vertical.borderInlineStartWidth, horizontalBorder: horizontal.borderBlockStartWidth,
+        horizontalWidth: parseFloat(horizontal.width) }
+    })
+    assert.ok(guideShape.height < guideShape.rowHeight, 'guide ends at the row center')
+    assert.equal(guideShape.verticalBorder, '1px')
+    assert.equal(guideShape.horizontalBorder, '1px')
+    assert.ok(guideShape.horizontalWidth > 0, 'guide bends toward its row')
+    const submenuGap = await page.evaluate(() => {
+      const section = document.createElement('div')
+      section.innerHTML = '<button>Section</button><menu class="agentic-menu-items agentic-menu-section-children"><li>Choice</li></menu>'
+      document.body.append(section)
+      const gap = section.lastElementChild.getBoundingClientRect().top - section.firstElementChild.getBoundingClientRect().bottom
+      const reference = getComputedStyle(document.querySelector('.agentic-menu-items')).rowGap
+      section.remove()
+      return [gap, parseFloat(reference)]
+    })
+    assert.ok(submenuGap[0] > 0, 'expanded choices have a top gap')
+    assert.equal(submenuGap[0], submenuGap[1], 'expanded choices use the shared menu gap')
     await page.locator('.agentic-tree-disclosure').click()
     assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').count(), 0, 'collapsed descendants have no guides')
     await page.locator('.agentic-tree-disclosure').click()
@@ -121,11 +142,12 @@ test('guides connect visible ancestors to selection and hover in both tree surfa
     { key: 'after', depth: 2 }, { key: 'outside', depth: 0 },
   ])
   const segments = (key, targets = ['selected']) => treeGuideSegments(index, key, targets).map(row => row.key)
-  assert.deepEqual(segments('a/one'), ['docs'])
-  assert.deepEqual(segments('first'), ['docs', 'seeds'])
-  assert.deepEqual(segments('selected'), ['docs', 'seeds'])
+  assert.deepEqual(segments('seeds'), ['docs'])
+  assert.deepEqual(segments('a/one'), [])
+  assert.deepEqual(segments('first'), [])
+  assert.deepEqual(segments('selected'), ['seeds'])
   assert.deepEqual(segments('after'), [])
-  assert.deepEqual(segments('after', ['selected', 'after']), ['docs', 'seeds'])
+  assert.deepEqual(segments('after', ['selected', 'after']), ['seeds'])
   assert.deepEqual(segments('first', ['missing']), [])
   assert.equal(sourceTreeFileIcon('example.py'), 'FileCode2')
 })

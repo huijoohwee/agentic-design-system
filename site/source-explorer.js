@@ -224,13 +224,13 @@ export function indexTreeRows(rows) {
     return index;
 }
 
-/** Return only the ancestor segments between a disclosure and a visible target. */
+/** Return the immediate connection for rows on a visible target's branch. */
 export function treeGuideSegments(index, key, targets) {
-    const row = index.get(key);
-    if (!row) return [];
-    const orders = targets.map(target => index.get(target)?.start).filter(order => order !== undefined);
-    return row.ancestors.filter(ancestor => orders.some(order =>
-        order >= row.start && order > ancestor.start && order <= ancestor.end));
+  const row = index.get(key);
+  const parent = row?.ancestors.at(-1);
+  if (!parent) return [];
+  const orders = targets.map(target => index.get(target)?.start).filter(order => order !== undefined);
+  return orders.some(order => order >= row.start && order <= row.end) ? [parent] : [];
 }
 
 export function sourceTreeFileIcon(name) {
