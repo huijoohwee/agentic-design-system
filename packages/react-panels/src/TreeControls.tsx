@@ -43,6 +43,23 @@ export function TreeSlot({ children }: { children: React.ReactNode }) {
   return <span className="agentic-tree-slot" aria-hidden="true">{children}</span>
 }
 
+export function TreeSectionHeader({ title, expanded, onToggle, actions, sticky = true }: {
+  title: string; expanded: boolean; onToggle: () => void; actions?: React.ReactNode; sticky?: boolean
+}) {
+  return <header className={`agentic-tree-section-header${sticky ? ' agentic-sticky-header' : ''}`}
+    aria-label={`${title} header`} data-agentic-sticky={sticky}>
+    <button type="button" className="agentic-tree-section-toggle" aria-expanded={expanded} onClick={onToggle}>
+      <TreeSlot><TreeChevron expanded={expanded} /></TreeSlot>
+      <span className="agentic-tree-section-label">{title}</span>
+    </button>
+    {actions && <nav className="agentic-tree-section-actions" aria-label={`${title} actions`}>{actions}</nav>}
+  </header>
+}
+
+export function TreeAction({ children, ...props }: Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'style' | 'type'>) {
+  return <button {...props} type="button" className="agentic-tree-action">{children}</button>
+}
+
 export function TreeDisclosure({ name, expanded, onToggle, kind = 'folder' }: {
   name: string; expanded: boolean; onToggle: () => void; kind?: 'folder' | 'heading'
 }) {

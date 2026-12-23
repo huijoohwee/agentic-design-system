@@ -92,7 +92,7 @@ function SectionIcon({ name }: { name: 'Link2' | 'ChevronDown' | 'ChevronsDown' 
     host.append(icon)
     return () => icon.remove()
   }, [name])
-  return <span ref={ref} aria-hidden="true" />
+  return <span ref={ref} className="agentic-panel-icon" aria-hidden="true" />
 }
 type SectionToggleProps = {
   expanded: boolean; onToggle: () => void; controls?: string; children?: React.ReactNode
