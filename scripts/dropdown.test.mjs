@@ -39,6 +39,11 @@ test('shared menu sections expand and collapse with nested keyboard focus', asyn
     assert.equal(await district.getAttribute('aria-description'), 'Adm 2')
     assert.equal(await district.getAttribute('aria-checked'), 'false')
     assert.equal(await district.locator('.agentic-menu-mark').evaluate(node => node.style.visibility), 'hidden')
+    const badges = await page.locator('.agentic-menu-section-description').evaluateAll(nodes => nodes.map(node => {
+      const style = getComputedStyle(node)
+      return [style.display, style.borderTopWidth, style.borderRadius, node.getBoundingClientRect().height]
+    }))
+    assert.ok(badges.length >= 3 && badges.every(badge => badge[0] === 'flex' && badge[1] !== '0px' && badge[2] !== '0px' && badge[3] === badges[0][3]))
     assert.equal(await district.evaluate(node => node === document.activeElement), true)
     await district.press('ArrowLeft'); assert.equal(await state.getAttribute('aria-expanded'), 'false')
     assert.equal(await state.evaluate(node => node === document.activeElement), true)
