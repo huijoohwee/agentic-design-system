@@ -29,6 +29,12 @@ test('shared menu sections expand and collapse with nested keyboard focus', asyn
     const district = page.getByRole('menuitem', { name: 'Sandakan' })
     assert.equal(await state.isVisible(), false)
     await country.press('ArrowRight'); assert.equal(await country.getAttribute('aria-expanded'), 'true')
+    const spacing = await page.evaluate(() => ({
+      root: getComputedStyle(document.querySelector('menu')).rowGap,
+      nested: getComputedStyle(document.querySelector('#country')).rowGap,
+    }))
+    assert.equal(spacing.nested, spacing.root)
+    assert.notEqual(spacing.root, 'normal')
     await country.press('ArrowRight'); assert.equal(await state.evaluate(node => node === document.activeElement), true)
     await state.press('Enter'); await state.press('ArrowRight')
     assert.equal(await district.evaluate(node => node === document.activeElement), true)
