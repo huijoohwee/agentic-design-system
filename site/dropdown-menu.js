@@ -37,7 +37,6 @@ export function createMenuOption({ label, description = '', role = 'menuitem', s
     title.className = 'agentic-menu-label'; title.textContent = label; button.append(title);
     if (description) {
         const text = doc.createElement('span'); text.className = 'agentic-menu-section-description'; text.textContent = description;
-        Object.assign(text.style, { flex: 'none', color: 'var(--agentic-base-text-secondary, GrayText)', fontSize: 'var(--agentic-font-size-small, .875em)' });
         button.setAttribute('aria-description', description); button.append(text);
     }
     if (selected || reserveIndicator) {

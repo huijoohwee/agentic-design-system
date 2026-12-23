@@ -322,7 +322,7 @@
         "consumerPins": [],
         "projection": {
           "path": "./vendor/shared-ui-profile.css",
-          "digest": "sha256:70212dc96cd7211cfc8bf80f4338ec8bf101b1156acdd7ed1e961e9aff2fe851"
+          "digest": "sha256:93a4a7b60f1ffbbf9fd5b946afd6671b1f93cd425e8f3ba4551319b56370b272"
         }
       }
     ]
