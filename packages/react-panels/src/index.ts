@@ -23,3 +23,32 @@ export { PanelMenuItem } from './PanelMenuItem'
 export type { PanelMenuItemProps } from './PanelMenuItem'
 
 export { TreeScope, TreeRow, TreeChevron, TreeSlot, TreeDisclosure, TreeFileButton, TreeLabel } from './TreeControls'
+
+
+import React from 'react'
+import 'agentic-design-system/collection-layout.css'
+
+type PreviewAttributes = Pick<React.HTMLAttributes<HTMLElement>, 'id' | 'aria-label'> & {
+  [key: `data-${string}`]: string | undefined
+}
+
+export type CollectionCardPreviewProps = {
+  title: React.ReactNode
+  aspectRatio: '16:9' | '9:16'
+  children: React.ReactNode
+  cardProps?: PreviewAttributes
+  previewProps?: PreviewAttributes
+}
+
+/** Shared collection card frame. The host supplies the preview content. */
+export function CollectionCardPreview({ title, aspectRatio, children, cardProps, previewProps }: CollectionCardPreviewProps) {
+  return React.createElement('article', { ...cardProps, className: 'agentic-collection-card-preview' },
+    React.createElement('header', { className: 'agentic-collection-title' }, title),
+    React.createElement('div', { className: 'agentic-collection-card-preview-body' },
+      React.createElement('section', {
+        ...previewProps, className: 'agentic-collection-preview agentic-collection-card-preview-frame',
+        'data-agentic-preview-aspect': aspectRatio,
+      }, children),
+    ),
+  )
+}
