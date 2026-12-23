@@ -120,12 +120,12 @@ try {
           </section>
         </article>
         <section class="agentic-panel-tab-layout" style="block-size: 168px">
-          <header class="agentic-panel-tab-header"><h2 class="agentic-panel-section-title">Details</h2><div class="agentic-panel-section-actions"><button class="agentic-toolbar-item agentic-panel-expand-collapse-all" data-icon-only data-collapsed="false" aria-label="Collapse All"><span><svg class="agentic-icon agentic-disclosure-chevron"></svg></span></button></div></header>
+          <header class="agentic-panel-tab-header"><h2 class="agentic-panel-section-title">Details</h2><div class="agentic-panel-section-actions"><button class="agentic-toolbar-item agentic-panel-expand-collapse-all" data-icon-only data-collapsed="false" aria-label="Collapse All"><span class="agentic-disclosure-control" data-direction="down" data-expanded="true"><svg class="agentic-icon agentic-disclosure-chevron"></svg></span></button></div></header>
           <nav class="agentic-panel-tab-toolbar"><button class="agentic-toolbar-item">Panel action</button></nav>
           <div class="agentic-panel-tab-body">
             <section class="agentic-panel-section" data-agentic-flush-top="false">
               <header class="agentic-panel-section-header" data-agentic-sticky="true">
-                <h3 class="agentic-panel-section-title"><button class="agentic-panel-section-toggle"><span>Actions</span><span><svg class="agentic-icon agentic-disclosure-chevron"></svg></span></button></h3>
+                <h3 class="agentic-panel-section-title"><button class="agentic-panel-section-toggle"><span>Actions</span><span class="agentic-disclosure-control" data-direction="down" data-expanded="false"><svg class="agentic-icon agentic-disclosure-chevron"></svg></span></button></h3>
               </header>
               <section class="agentic-panel-section-body" style="block-size: 220px"><p class="agentic-panel-section-description" style="--agentic-base-muted:#6b7280;--agentic-base-text-secondary:#9ca3af">Actions available in this view</p><label class="agentic-panel-section-content">Field <input></label><dl class="agentic-ktv-row"><dt>Key</dt><dd>Value</dd></dl></section>
             </section>
