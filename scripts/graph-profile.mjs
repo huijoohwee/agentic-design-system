@@ -79,6 +79,7 @@ function parseProfile(source) {
   const keys = new Set();
   const variables = new Set();
   for (const token of profile.tokens) {
+    if (/^--kg-launch-menu-(?:pad|gap|item-pad-[xy])$/u.test(token.cssVar)) fail("launch menu spacing belongs to shared UI");
     exactKeys(token, ["key", "cssVar", "type", "values", ...(token.reducedMotion === undefined ? [] : ["reducedMotion"])], "token");
     if (!TOKEN_KEY.test(token.key ?? "") || !CSS_VAR.test(token.cssVar ?? "")
       || token.key !== (token.cssVar.startsWith("--kg-") ? token.cssVar.slice(5) : `legacy.${token.cssVar.slice(2)}`) || keys.has(token.key) || variables.has(token.cssVar)) fail(`duplicate or invalid token ${token.key ?? ""}`);
