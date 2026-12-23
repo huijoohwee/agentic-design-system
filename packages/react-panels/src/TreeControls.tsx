@@ -70,11 +70,14 @@ export function TreeDisclosure({ name, expanded, onToggle, kind = 'folder' }: {
   </button>
 }
 
-export function TreeFileButton({ name, selected, onSelect, onContextMenu }: {
+export function TreeFileButton({ name, selected, onSelect, onContextMenu, icon, title }: {
   name: string; selected: boolean; onSelect: () => void; onContextMenu?: React.MouseEventHandler<HTMLButtonElement>
+  icon?: React.ReactNode; title?: string
 }) {
   return <button type="button" className="agentic-tree-slot agentic-tree-disclosure" aria-label={`Select file ${name}`}
-    aria-pressed={selected} onClick={onSelect} onContextMenu={onContextMenu}><DesignIcon name={sourceTreeFileIcon(name)} /></button>
+    aria-pressed={selected} title={title} onClick={onSelect} onContextMenu={onContextMenu}>
+    {icon ?? <DesignIcon name={sourceTreeFileIcon(name)} />}
+  </button>
 }
 
 export const TreeLabel = React.forwardRef<HTMLButtonElement, Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'style' | 'type'>>(
