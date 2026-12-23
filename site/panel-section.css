@@ -22,11 +22,12 @@
   font: inherit; font-weight: 600; text-align: start; cursor: pointer;
 }
 .agentic-panel-section-toggle > span:first-child { min-inline-size: 0; overflow-wrap: anywhere; }
+.agentic-panel-icon { display: inline-grid; flex: none; place-items: center; line-height: 0; }
 .agentic-panel-section-toggle .agentic-icon { flex-shrink: 0; }
 :is(.agentic-panel-section-toggle, .agentic-heading-action)[aria-expanded="true"] .agentic-disclosure-chevron,
 details[open] > .agentic-panel-disclosure-summary .agentic-disclosure-chevron { transform: rotate(180deg); }
 .agentic-panel-expand-collapse-all[data-collapsed="false"] .agentic-disclosure-chevron { transform: rotate(180deg); }
-.agentic-panel-expand-collapse-all[data-icon-only][data-collapsed] { justify-content: flex-end; padding-inline-end: var(--agentic-control-padding-inline); }
+.agentic-panel-expand-collapse-all[data-icon-only] { display: inline-grid; place-items: center; padding: 0; }
 :root {
   --agentic-heading-weight: 600;
   --agentic-heading-action-size: var(--agentic-control-height);
