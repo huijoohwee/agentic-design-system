@@ -1,4 +1,4 @@
-import { bindDropdownPopup, MENU_CLASS_NAME, menuOptionClassName, createMenuIndicator } from './dropdown-menu.js';
+import { bindDropdownPopup, MENU_CLASS_NAME, createMenuOption, createMenuIndicator } from './dropdown-menu.js';
 const mounted = new WeakMap();
 const enhancedRoots = new WeakMap();
 /** A native form value remains authoritative; only its visible popup is replaced. */
@@ -91,22 +91,9 @@ export function enhanceSelect(select) {
                 menu.append(heading);
             }
             group = groupName;
-            const row = document.createElement('li'), item = document.createElement('button'), text = document.createElement('span');
-            row.setAttribute('role', 'none');
-            item.type = 'button';
-            item.tabIndex = -1;
+            const { element: row, button: item } = createMenuOption({ label: option.label, role: 'menuitemradio',
+                selected: option.selected, disabled: option.disabled || parent?.tagName === 'OPTGROUP' && parent.disabled });
             item.value = option.value;
-            item.className = menuOptionClassName(option.selected);
-            item.setAttribute('role', 'menuitemradio');
-            item.setAttribute('aria-label', option.label);
-            item.setAttribute('aria-checked', String(option.selected));
-            item.disabled = option.disabled || parent?.tagName === 'OPTGROUP' && parent.disabled;
-            text.className = 'agentic-menu-label';
-            text.textContent = option.label;
-            item.append(text);
-            if (option.selected)
-                item.append(createMenuIndicator('check', 'Selected'));
-            row.append(item);
             menu.append(row);
             item.addEventListener('click', event => {
                 if (event.defaultPrevented || item.disabled)
