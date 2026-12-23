@@ -109,3 +109,74 @@ test('guides connect visible ancestors to selection and hover in both tree surfa
   assert.deepEqual(segments('first', ['missing']), [])
   assert.equal(sourceTreeFileIcon('example.py'), 'FileCode2')
 })
+
+test('section, toolbar and dropdown use the shared control states and spacing', async () => {
+  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {})
+  try {
+    const page = await browser.newPage()
+    const assets = new Set(['/panel-section.js', '/panel-section.css', '/toolbar.css', '/toolbar-icons.js',
+      '/dropdown-menu.js', '/native-select.js', '/icons.json', '/vendor/shared-ui-profile.css'])
+    await page.route('http://localhost/**', async route => {
+      const path = new URL(route.request().url()).pathname
+      if (path === '/') return route.fulfill({ contentType: 'text/html', body: `<!doctype html>
+        <meta name="color-scheme" content="light dark">
+        <link rel="stylesheet" href="/vendor/shared-ui-profile.css"><link rel="stylesheet" href="/panel-section.css">
+        <header class="agentic-toolbar"><button class="agentic-toolbar-item" aria-pressed="true">Selected</button></header>
+        <section id="group"></section><label for="choice">Choice</label>
+        <select id="choice"><option>List</option><option>Grid</option></select>
+        <menu><button class="agentic-form-control agentic-menu-option" aria-selected="true">Selected</button></menu>
+        <script type="module">
+          import {createPanelSectionsAction, createPanelSectionSummary, setPanelSectionExpanded} from '/panel-section.js';
+          import {enhanceSelect} from '/native-select.js';
+          const group = document.querySelector('#group');
+          const action = createPanelSectionsAction(document, () => {
+            const sections = [...group.querySelectorAll('details')], expanded = sections.every(s => !s.open);
+            sections.forEach(s => setPanelSectionExpanded(s, expanded)); action.setExpanded(expanded);
+          });
+          document.querySelector('header').append(action.button);
+          for (const title of ['First', 'Second']) {
+            const details = document.createElement('details'); details.dataset.agenticSection = '';
+            details.append(createPanelSectionSummary(document, title), document.createElement('p')); group.append(details);
+          }
+          enhanceSelect(document.querySelector('#choice'));
+        </script>` })
+      if (!assets.has(path)) return route.abort()
+      const mime = { js: 'text/javascript', json: 'application/json', css: 'text/css' }
+      return route.fulfill({ contentType: mime[path.split('.').pop()], body: await readFile(new URL('../site' + path, import.meta.url)) })
+    })
+    await page.goto('http://localhost/')
+    const expand = page.getByRole('button', { name: 'Expand All' })
+    await expand.waitFor()
+    for (const width of [1200, 390]) {
+      await page.setViewportSize({ width, height: 800 })
+      for (const colorScheme of ['light', 'dark']) {
+        await page.emulateMedia({ colorScheme })
+        const colors = await page.evaluate(() => {
+          const style = selector => getComputedStyle(document.querySelector(selector))
+          return [style('.agentic-toolbar-item[aria-pressed]').backgroundColor,
+            style('.agentic-menu-option').backgroundColor, style('.agentic-toolbar').columnGap,
+            style('.agentic-toolbar').paddingInlineStart]
+        })
+        assert.equal(colors[0], colors[1], 'selection uses the same token')
+        assert.equal(colors[2], '4px')
+        assert.equal(colors[3], '8px')
+      }
+    }
+    await expand.hover()
+    const size = await expand.evaluate(node => {
+      const rect = node.getBoundingClientRect(), icon = node.querySelector('.agentic-disclosure-control').getBoundingClientRect()
+      return [rect.width, rect.height, icon.width, icon.height, getComputedStyle(node).backgroundColor]
+    })
+    assert.deepEqual(size.slice(0, 4), [48, 48, 48, 48])
+    assert.notEqual(size[4], 'rgba(0, 0, 0, 0)')
+    await expand.click()
+    assert.equal(await page.locator('details[open]').count(), 2)
+    const collapse = page.getByRole('button', { name: 'Collapse All' })
+    await collapse.click()
+    assert.equal(await page.locator('details[open]').count(), 0)
+    await page.locator('summary').first().hover()
+    assert.notEqual(await page.locator('summary .agentic-disclosure-control').first().evaluate(n => getComputedStyle(n).backgroundColor), 'rgba(0, 0, 0, 0)')
+    await page.getByRole('button', { name: 'Choice' }).click()
+    assert.equal(await page.getByRole('menuitemradio', { name: 'List', checked: true }).isVisible(), true)
+  } finally { await browser.close() }
+})

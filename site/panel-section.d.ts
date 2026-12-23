@@ -1,3 +1,6 @@
+export function createPanelSectionsAction(doc: Document, onToggle: () => void): {
+  button: HTMLButtonElement; setExpanded(expanded: boolean): void
+}
 export function panelHeadingFontSizePx(depth: number, presentation?: boolean): number
 export const PANEL_SECTION: Readonly<{
   section: string; header: string; title: string; actions: string; body: string; content: string; description: string; scroll: string
