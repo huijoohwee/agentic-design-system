@@ -8,7 +8,7 @@ test('tree labels share dropdown option geometry and selection on desktop and to
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {})
   try {
     const page = await browser.newPage()
-    const assets = new Set(['/source-explorer.js', '/source-explorer.css', '/dropdown-menu.js',
+    const assets = new Set(['/source-explorer.js', '/source-explorer.css', '/dropdown-menu.js', '/panel-section.js', '/toolbar.css',
       '/toolbar-icons.js', '/icons.json', '/vendor/shared-ui-profile.css'])
     await page.route('http://localhost/**', async route => {
       const path = new URL(route.request().url()).pathname
@@ -49,7 +49,7 @@ test('tree labels share dropdown option geometry and selection on desktop and to
       assert.deepEqual(controls.disclosure, [controls.optionHeight, controls.optionHeight], `disclosure size at ${width}px`)
       assert.deepEqual(controls.glyph, [16, 16], `glyph size at ${width}px`)
       await page.locator('.agentic-tree-disclosure').hover()
-      assert.notEqual(await page.locator('.agentic-tree-disclosure').evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)')
+      assert.notEqual(await page.locator('.agentic-tree-disclosure .agentic-disclosure-control').evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)')
     }
   } finally { await browser.close() }
 })
