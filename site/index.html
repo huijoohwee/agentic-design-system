@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="./floating-panel.css">
   <link rel="stylesheet" href="./hover.css">
   <link rel="stylesheet" href="./toolbar.css">
+  <link rel="stylesheet" href="./source-explorer.css">
   <link rel="stylesheet" href="./registry.css">
     <link rel="stylesheet" href="./collection-layout.css">
 </head>
@@ -47,6 +48,12 @@
           <li class="agentic-collection-item" data-layout="list">Workshop notes</li>
           <li class="agentic-collection-item" data-layout="list">Draft report</li>
         </ul>
+      </section>
+      <section class="agentic-dashboard-card" aria-labelledby="tree-preview-title">
+        <h2 id="tree-preview-title">Shared tree controls</h2>
+        <p class="agentic-dashboard-description">Hover or select a file to reveal its ancestor guides. Use the folder controls or arrow keys to navigate.</p>
+        <div id="tree-preview"></div>
+        <p id="tree-preview-status" class="agentic-dashboard-description" aria-live="polite"></p>
       </section>
       <ul id="catalog-grid" class="agentic-dashboard-grid" data-columns="2" aria-label="Native owners and candidate token profiles"></ul>
       <p id="catalog-empty" class="agentic-dashboard-card" hidden>No matching registry records.</p>
@@ -87,6 +94,6 @@
     <section id="panel-console" data-panel-tab="console" data-panel-label="Console" data-panel-icon="SquareTerminal"><p>The header stays in place while the content scrolls. Graph’s tool panel and the Workspace Pack Console use this shell.</p></section>
     <section id="panel-setup-guide" data-panel-tab="setup-guide" data-panel-label="Setup Guide" data-panel-icon="HelpCircle"><p>Host guides use these shared tabs while keeping their steps and actions in the product.</p></section>
   </section>
-  <script type="module" src="./app.js?v=floating-panel-preview-8"></script>
+  <script type="module" src="./app.js?v=tree-token-preview-1"></script>
 </body>
 </html>

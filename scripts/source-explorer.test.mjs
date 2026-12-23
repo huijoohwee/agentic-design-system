@@ -77,6 +77,11 @@ test('tree labels share dropdown option geometry and selection on desktop and to
       await page.locator('.agentic-tree-disclosure').hover()
       assert.notEqual(await page.locator('.agentic-tree-disclosure .agentic-disclosure-control').evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)')
     }
+    assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').count(), 1, 'selected file shows its ancestor guide')
+    await page.locator('.agentic-tree-disclosure').click()
+    assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').count(), 0, 'collapsed descendants have no guides')
+    await page.locator('.agentic-tree-disclosure').click()
+    assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').count(), 1, 'reopening restores the selected guide')
   } finally { await browser.close() }
 })
 test('keeps stable IDs, input order and folder visibility while selecting a nested source', () => {
