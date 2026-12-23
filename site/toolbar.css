@@ -95,8 +95,7 @@
   inline-size: var(--agentic-control-height); block-size: var(--agentic-control-height);
   border-radius: var(--agentic-control-radius); line-height: 0;
 }
-.agentic-disclosure-control:hover,
-button:is(:hover, :focus-visible) > .agentic-disclosure-control,
+button:not(.agentic-toolbar-item):is(:hover, :focus-visible) > .agentic-disclosure-control,
 button:is(:hover, :focus-visible) > .agentic-tree-slot > .agentic-disclosure-control,
 summary:hover .agentic-disclosure-control,
 summary:focus-visible .agentic-disclosure-control { background: var(--agentic-control-hover-background); }
