@@ -27,6 +27,11 @@ test('tree labels share dropdown option geometry and selection on desktop and to
     })
     await page.goto('http://localhost/')
     await page.locator('.agentic-tree-label').first().waitFor()
+    await page.locator('.agentic-tree-row').first().evaluate(row => {
+      const action = document.createElement('button')
+      action.className = 'agentic-tree-action'
+      row.append(action)
+    })
     for (const width of [1200, 390]) {
       await page.setViewportSize({ width, height: 800 })
       const geometry = await page.evaluate(() => {
@@ -48,6 +53,14 @@ test('tree labels share dropdown option geometry and selection on desktop and to
       })
       assert.deepEqual(controls.disclosure, [controls.optionHeight, controls.optionHeight], `disclosure size at ${width}px`)
       assert.deepEqual(controls.glyph, [16, 16], `glyph size at ${width}px`)
+      const insets = await page.locator('.agentic-tree-row').first().evaluate(row => {
+        const bounds = row.getBoundingClientRect()
+        const disclosure = row.querySelector('.agentic-tree-disclosure').getBoundingClientRect()
+        const action = row.querySelector('.agentic-tree-action').getBoundingClientRect()
+        return [disclosure.left - bounds.left, bounds.right - action.right]
+      })
+      assert.ok(insets[0] > 0, `visible inset at ${width}px`)
+      assert.equal(insets[0], insets[1], `matching edge insets at ${width}px`)
       await page.locator('.agentic-tree-disclosure').hover()
       assert.notEqual(await page.locator('.agentic-tree-disclosure .agentic-disclosure-control').evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)')
     }
