@@ -286,7 +286,7 @@ test('annotation target lookup has one stable selector and keeps the shared pane
   assert.match(source, /dialog\.setAttribute\('role', 'dialog'\)/u)
 })
 
-function annotationFixture({ name = 'sample.target', tag = 'button', role = '', hit = true, hidden = false, left = 0 } = {}) {
+function annotationFixture({ name = 'sample.target', tag = 'button', role = '', namespaceURI = '', tabindex = null, hit = true, hidden = false, left = 0 } = {}) {
   let element
   const document = {
     defaultView: {
@@ -300,6 +300,7 @@ function annotationFixture({ name = 'sample.target', tag = 'button', role = '', 
   element = {
     nodeType: 1,
     tagName: tag.toUpperCase(),
+    namespaceURI,
     ownerDocument: document,
     childNodes: [{ nodeType: 3, nodeValue: 'Visible target', textContent: 'Visible target' }],
     hidden,
@@ -307,7 +308,7 @@ function annotationFixture({ name = 'sample.target', tag = 'button', role = '', 
     isConnected: true,
     parentElement: null,
     labels: [],
-    getAttribute: key => key === SELECTION_TARGET_ATTRIBUTE ? name : key === 'role' ? role : key === 'href' && tag === 'a' ? '#target' : null,
+    getAttribute: key => key === SELECTION_TARGET_ATTRIBUTE ? name : key === 'role' ? role : key === 'tabindex' ? tabindex : key === 'href' && tag === 'a' ? '#target' : null,
     hasAttribute: key => key === SELECTION_TARGET_ATTRIBUTE || key === 'href' && tag === 'a',
     getBoundingClientRect: () => ({ left, top: 0, width: 100, height: 40 }),
     scrollIntoView: () => {},
@@ -344,6 +345,16 @@ test('annotation audit accepts an explicitly named search form as a semantic lan
   const target = annotationFixture({ tag: 'form', role: 'search' })
   const root = { querySelectorAll: selector => selector === SELECTION_TARGET_SELECTOR ? [target] : [] }
   assert.equal(assertAnnotationTargets(root).targets[0].ok, true)
+})
+
+test('annotation audit accepts only keyboard-focusable SVG button groups', () => {
+  const svg = { tag: 'g', role: 'button', namespaceURI: 'http://www.w3.org/2000/svg', tabindex: '0' }
+  const audit = options => assertAnnotationTargets({ querySelectorAll: () => [annotationFixture(options)] })
+  assert.equal(audit(svg).targets[0].ok, true)
+  for (const invalid of [{ namespaceURI: '' }, { role: '' }, { tabindex: '-1' }, { tabindex: null }]) {
+    assert.throws(() => audit({ ...svg, ...invalid }), /semantic-target-required/u)
+  }
+  assert.throws(() => audit({ ...svg, hit: false }), /not-hit-testable/u)
 })
 
 test('shared table headers use scrollport borders and release at the end of the table', async () => {
