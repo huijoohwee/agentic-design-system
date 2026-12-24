@@ -97,7 +97,13 @@ test('tree labels share dropdown option geometry and selection on desktop and to
       await page.locator('.agentic-tree-disclosure').hover()
       assert.notEqual(await page.locator('.agentic-tree-disclosure .agentic-disclosure-control').evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)')
     }
-    assert.equal(await page.locator('.agentic-tree-guide').count(), 2, 'both siblings show their connection')
+    await page.mouse.move(0, 0)
+    assert.equal(await page.locator('.agentic-tree-guide').count(), 2, 'each sibling retains its guide control')
+    assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').count(), 1, 'selection shows guides for one row')
+    assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').getAttribute('data-shape'), 'i', 'selected first sibling continues its guide')
+    await page.locator('.agentic-tree-row').last().hover()
+    assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').count(), 1, 'hover shows guides for one row')
+    assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').getAttribute('data-shape'), 'l', 'hovered last sibling ends its guide')
     const guideShape = await page.locator('.agentic-tree-guide[data-shape="l"]').evaluate(guide => {
       const vertical = getComputedStyle(guide, '::before'), horizontal = getComputedStyle(guide, '::after')
       return { height: parseFloat(vertical.height), rowHeight: guide.getBoundingClientRect().height,
@@ -108,6 +114,7 @@ test('tree labels share dropdown option geometry and selection on desktop and to
     assert.equal(guideShape.verticalBorder, '1px')
     assert.equal(guideShape.horizontalBorder, '1px')
     assert.ok(guideShape.horizontalWidth > 0, 'guide bends toward its row')
+    await page.locator('.agentic-tree-row').nth(1).hover()
     const continuing = await page.locator('.agentic-tree-guide[data-shape="i"]').evaluate(guide => ({
       height: parseFloat(getComputedStyle(guide, '::before').height), rowHeight: guide.getBoundingClientRect().height,
       horizontal: getComputedStyle(guide, '::after').content,
@@ -140,7 +147,9 @@ test('tree labels share dropdown option geometry and selection on desktop and to
     await page.locator('.agentic-tree-disclosure').click()
     assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').count(), 0, 'collapsed descendants have no guides')
     await page.locator('.agentic-tree-disclosure').click()
-    assert.equal(await page.locator('.agentic-tree-guide').count(), 2, 'reopening restores sibling guides')
+    assert.equal(await page.locator('.agentic-tree-guide').count(), 2, 'reopening restores sibling guide controls')
+    await page.locator('.agentic-tree-row').last().hover()
+    assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').count(), 1, 'reopened tree shows only the hovered sibling guide')
   } finally { await browser.close() }
 })
 test('keeps stable IDs, input order and folder visibility while selecting a nested source', () => {

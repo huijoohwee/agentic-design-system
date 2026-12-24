@@ -89,6 +89,16 @@ export function mountSourceExplorer(host, { items, label = 'Source files', selec
     search.setAttribute('aria-label', search.placeholder);
     search.value = prior?.query || '';
     host.replaceChildren(search, tree);
+    let hoveredKey = null;
+    let focusedKey = null;
+    let wrappers = [];
+    function updateGuideVisibility() {
+        const activeKey = hoveredKey || focusedKey || (selectedId ? 'file:' + selectedId : null);
+        for (const wrapper of wrappers) {
+            const active = wrapper.dataset.treeKey === activeKey;
+            for (const guide of wrapper.querySelectorAll('.agentic-tree-guide')) guide.hidden = !active;
+        }
+    }
     function filter() {
         const query = search.value.trim().toLocaleLowerCase();
         const matches = query ? items.filter(item => item.name.toLocaleLowerCase().includes(query)) : items;
@@ -103,9 +113,12 @@ export function mountSourceExplorer(host, { items, label = 'Source files', selec
     function render(moveFocus = false) {
         explorerState.set(host, { expandedPaths, query: search.value });
         const nodes = flattenVisibleSourceFileTree({ root, expandedPaths });
+        const visibleKeys = new Set(nodes.map(node => node.key));
+        if (!visibleKeys.has(hoveredKey)) hoveredKey = null;
+        if (!visibleKeys.has(focusedKey)) focusedKey = null;
         if (!nodes.some(node => node.key === focusKey)) focusKey = nodes[0]?.key || null;
         const indexByKey = indexTreeRows(nodes);
-        const wrappers = [];
+        wrappers = [];
         const rows = nodes.map((node, index) => {
             const folder = node.kind === 'folder', open = expandedPaths.has(node.path);
             const row = document.createElement('button');
@@ -115,6 +128,15 @@ export function mountSourceExplorer(host, { items, label = 'Source files', selec
             const wrapper = document.createElement('div');
             wrapper.className = 'agentic-tree-row';
             wrapper.dataset.treeKey = node.key;
+            wrapper.onpointerenter = () => { hoveredKey = node.key; updateGuideVisibility(); };
+            wrapper.onpointerleave = () => { hoveredKey = null; updateGuideVisibility(); };
+            wrapper.onfocusin = () => { focusedKey = node.key; updateGuideVisibility(); };
+            wrapper.onfocusout = event => {
+                if (!wrapper.contains(event.relatedTarget)) {
+                    focusedKey = null;
+                    updateGuideVisibility();
+                }
+            };
             wrapper.style.setProperty('--agentic-tree-depth', String(node.depth - 1));
             wrappers.push(wrapper);
             const slot = document.createElement(folder ? 'button' : 'span');
@@ -158,6 +180,7 @@ export function mountSourceExplorer(host, { items, label = 'Source files', selec
             row.onclick = () => {
                 if (folder) return toggle();
                 selectedId = node.fileId;
+                updateGuideVisibility();
                 focusAt(index);
                 rows.forEach(button => {
                     if (button.hasAttribute('aria-selected')) button.setAttribute('aria-selected', String(button === row));
@@ -177,6 +200,7 @@ export function mountSourceExplorer(host, { items, label = 'Source files', selec
             return row;
         });
         tree.replaceChildren(...wrappers);
+        updateGuideVisibility();
         if (moveFocus) rows.find(button => button.tabIndex === 0)?.focus();
     }
     filter();
