@@ -100,7 +100,7 @@ test('tree labels share dropdown option geometry and selection on desktop and to
     await page.mouse.move(0, 0)
     assert.equal(await page.locator('.agentic-tree-guide').count(), 2, 'each sibling retains its guide control')
     assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').count(), 1, 'selection ends at the first sibling')
-    assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').getAttribute('data-shape'), 'l', 'selected first sibling ends its guide')
+    assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').getAttribute('data-shape'), 'i', 'selected first sibling continues its guide')
     await page.locator('.agentic-tree-row').last().hover()
     assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').count(), 2, 'hover shows the path to the last sibling')
     assert.equal(await page.locator('.agentic-tree-guide:not([hidden])[data-shape="l"]').count(), 1, 'hovered sibling ends its guide')
@@ -161,7 +161,7 @@ test('keeps stable IDs, input order and folder visibility while selecting a nest
 })
 
 import { indexTreeRows, treeGuideSegments, sourceTreeFileIcon } from '../site/source-explorer.js'
-test('guides follow the active path and end at each selected ancestor', () => {
+test('guides follow the active path and preserve visible sibling branches', () => {
   const index = indexTreeRows([
     { key: 'docs', depth: 0 }, { key: 'a', depth: 1 }, { key: 'a/one', depth: 2 },
     { key: 'seeds', depth: 1 }, { key: 'first', depth: 2 }, { key: 'selected', depth: 2 },
@@ -173,10 +173,27 @@ test('guides follow the active path and end at each selected ancestor', () => {
   assert.deepEqual(segments('a/one'), [{ key: 'docs', shape: 'i', first: false }])
   assert.deepEqual(segments('seeds'), [{ key: 'docs', shape: 'l', first: false }])
   assert.deepEqual(segments('first'), [{ key: 'seeds', shape: 'i', first: true }])
-  assert.deepEqual(segments('selected'), [{ key: 'seeds', shape: 'l', first: false }])
+  assert.deepEqual(segments('selected'), [{ key: 'seeds', shape: 'i', first: false }])
   assert.deepEqual(segments('after'), [])
   assert.deepEqual(segments('missing'), [])
   assert.equal(sourceTreeFileIcon('example.py'), 'FileCode2')
+})
+
+test('hover and selection show continuing and terminal branches for folders and files', () => {
+  const index = indexTreeRows([
+    { key: 'root', depth: 0 }, { key: 'folder-a', depth: 1 },
+    { key: 'folder-b', depth: 1 }, { key: 'file-a', depth: 2 },
+    { key: 'file-b', depth: 2 }, { key: 'file-c', depth: 2 },
+  ])
+  const guide = (row, active) => treeGuideSegments(index, row, active).map(({ key, shape }) => [key, shape])
+  assert.deepEqual(guide('folder-a', 'folder-a'), [['root', 'i']])
+  assert.deepEqual(guide('folder-b', 'folder-b'), [['root', 'l']])
+  assert.deepEqual(guide('file-a', 'file-a'), [['folder-b', 'i']])
+  assert.deepEqual(guide('file-b', 'file-b'), [['folder-b', 'i']])
+  assert.deepEqual(guide('file-c', 'file-c'), [['folder-b', 'l']])
+  assert.deepEqual(guide('folder-a', 'file-b'), [['root', 'i']])
+  assert.deepEqual(guide('folder-b', 'file-b'), [['root', 'l']])
+  assert.deepEqual(guide('file-c', 'file-b'), [])
 })
 
 test('section, toolbar and dropdown use the shared control states and spacing', async () => {

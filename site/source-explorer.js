@@ -248,7 +248,7 @@ export function indexTreeRows(rows) {
     return index;
 }
 
-/** Draw the path to the active row, ending each branch at its target. */
+/** Draw the active path using the visible siblings at each level. */
 export function treeGuideSegments(index, key, activeKey) {
     const row = index.get(key);
     const target = index.get(activeKey);
@@ -257,8 +257,10 @@ export function treeGuideSegments(index, key, activeKey) {
     const path = [...target.ancestors, target];
     for (let i = 0; i < path.length - 1; i++) {
         const parent = path[i], child = path[i + 1];
-        if (row.start <= parent.start || row.start > child.start) continue;
-        segments.push({ key: parent.key, depth: parent.depth, shape: row.start === child.start ? 'l' : 'i', first: row.start === parent.start + 1 });
+        if (row.start <= parent.start || row.start > target.start) continue;
+        if (row.start > child.start && child.last) continue;
+        const shape = row.start === child.start && child.last ? 'l' : 'i';
+        segments.push({ key: parent.key, depth: parent.depth, shape, first: row.start === parent.start + 1 });
     }
     return segments;
 }
