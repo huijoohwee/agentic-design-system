@@ -4,31 +4,24 @@ import { indexTreeRows, treeGuideSegments, sourceTreeFileIcon, type TreeRowIdent
 import { menuOptionClassName } from '../../../site/dropdown-menu.js'
 import { DisclosureChevron } from './DisclosureChevron'
 
-const TreeContext = React.createContext({ index: indexTreeRows([]), targets: [] as string[], hover: (_key: string | null) => {}, setFocusKey: (_key: string | null) => {} })
+const TreeContext = React.createContext({ index: indexTreeRows([]) })
 
-export function TreeScope({ rows, selectedKey, children }: { rows: readonly TreeRowIdentity[]; selectedKey?: string | null; children: React.ReactNode }) {
-  const [hoverKey, hover] = React.useState<string | null>(null)
-  const [focusKey, setFocusKey] = React.useState<string | null>(null)
+export function TreeScope({ rows, children }: { rows: readonly TreeRowIdentity[]; selectedKey?: string | null; children: React.ReactNode }) {
   const index = React.useMemo(() => indexTreeRows(rows), [rows])
-  const targets = React.useMemo(() => [selectedKey, hoverKey, focusKey].filter((key): key is string => !!key), [selectedKey, hoverKey, focusKey])
-  const value = React.useMemo(() => ({ index, targets, hover, setFocusKey }), [index, targets])
+  const value = React.useMemo(() => ({ index }), [index])
   return <TreeContext.Provider value={value}>{children}</TreeContext.Provider>
 }
 
 export function TreeRow({ rowKey, label, onSelectAncestor, children, ...events }: {
   rowKey: string; label: string; onSelectAncestor?: (key: string) => void; children: React.ReactNode
 } & Pick<React.HTMLAttributes<HTMLElement>, 'onDragOver' | 'onDragLeave' | 'onDrop'>) {
-  const { index, targets, hover, setFocusKey } = React.useContext(TreeContext)
+  const { index } = React.useContext(TreeContext)
   const row = index.get(rowKey)
   if (!row) return null
   return <section {...events} className="agentic-tree-row" aria-label={label} data-directory-tree-path={rowKey}
-    style={{ '--agentic-tree-depth': row.depth } as React.CSSProperties}
-    onPointerEnter={() => hover(rowKey)} onPointerLeave={() => hover(null)}
-    onFocusCapture={() => setFocusKey(rowKey)} onBlurCapture={event => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setFocusKey(null)
-    }}>
-    {treeGuideSegments(index, rowKey, targets).map(ancestor => <button key={ancestor.key} type="button"
-      className="agentic-tree-guide" tabIndex={-1} aria-label={`Select ancestor ${ancestor.key} from hierarchy guide`}
+    style={{ '--agentic-tree-depth': row.depth } as React.CSSProperties}>
+    {treeGuideSegments(index, rowKey).map(ancestor => <button key={ancestor.key} type="button"
+      className="agentic-tree-guide" data-shape={ancestor.shape} data-first={ancestor.first || undefined} tabIndex={-1} aria-label={`Select ancestor ${ancestor.key} from hierarchy guide`}
       style={{ '--agentic-tree-guide-depth': ancestor.depth } as React.CSSProperties} onClick={() => onSelectAncestor?.(ancestor.key)}>
       <span role="img" aria-label={`Hierarchy guide for ${ancestor.key}`} />
     </button>)}

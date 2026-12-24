@@ -105,15 +105,7 @@ export function mountSourceExplorer(host, { items, label = 'Source files', selec
         const nodes = flattenVisibleSourceFileTree({ root, expandedPaths });
         if (!nodes.some(node => node.key === focusKey)) focusKey = nodes[0]?.key || null;
         const indexByKey = indexTreeRows(nodes);
-        let hoverKey = null, focusedKey = null;
         const wrappers = [];
-        function updateGuides() {
-            const targets = [selectedId && 'file:' + selectedId, hoverKey, focusedKey].filter(Boolean);
-            for (const wrapper of wrappers) {
-                const visible = new Set(treeGuideSegments(indexByKey, wrapper.dataset.treeKey, targets).map(item => item.key));
-                for (const guide of wrapper.querySelectorAll('.agentic-tree-guide')) guide.hidden = !visible.has(guide.dataset.ancestor);
-            }
-        }
         const rows = nodes.map((node, index) => {
             const folder = node.kind === 'folder', open = expandedPaths.has(node.path);
             const row = document.createElement('button');
@@ -137,10 +129,6 @@ export function mountSourceExplorer(host, { items, label = 'Source files', selec
             row.className = 'agentic-tree-label ' + menuOptionClassName(false);
             row.textContent = node.label;
             wrapper.append(slot, row);
-            wrapper.onpointerenter = () => { hoverKey = node.key; updateGuides(); };
-            wrapper.onpointerleave = () => { hoverKey = null; updateGuides(); };
-            row.onfocus = () => { focusedKey = node.key; updateGuides(); };
-            row.onblur = () => { focusedKey = null; updateGuides(); };
             if (folder) row.setAttribute('aria-expanded', String(open));
             else row.setAttribute('aria-selected', String(selectedId === node.fileId));
             row.tabIndex = focusKey === node.key || (!focusKey && !index) ? 0 : -1;
@@ -156,10 +144,12 @@ export function mountSourceExplorer(host, { items, label = 'Source files', selec
                 render(true);
             };
             if (folder) slot.onclick = () => { focusKey = node.key; toggle(); };
-            for (const ancestor of indexByKey.get(node.key).ancestors) {
+            for (const ancestor of treeGuideSegments(indexByKey, node.key)) {
                 const guide = document.createElement('button');
                 guide.type = 'button'; guide.tabIndex = -1; guide.className = 'agentic-tree-guide';
                 guide.dataset.ancestor = ancestor.key;
+                guide.dataset.shape = ancestor.shape;
+                if (ancestor.first) guide.dataset.first = 'true';
                 guide.style.setProperty('--agentic-tree-guide-depth', String(ancestor.depth - 1));
                 guide.setAttribute('aria-label', 'Select ancestor ' + ancestor.key + ' from hierarchy guide');
                 guide.onclick = () => focusAt(nodes.findIndex(item => item.key === ancestor.key));
@@ -172,7 +162,6 @@ export function mountSourceExplorer(host, { items, label = 'Source files', selec
                 rows.forEach(button => {
                     if (button.hasAttribute('aria-selected')) button.setAttribute('aria-selected', String(button === row));
                 });
-                updateGuides();
                 onOpen(node.fileId);
             };
             row.onkeydown = event => {
@@ -188,7 +177,6 @@ export function mountSourceExplorer(host, { items, label = 'Source files', selec
             return row;
         });
         tree.replaceChildren(...wrappers);
-        updateGuides();
         if (moveFocus) rows.find(button => button.tabIndex === 0)?.focus();
     }
     filter();
@@ -214,23 +202,33 @@ export function createVarianceBar(document, low, high, scale, label) {
 
 /** Index visible preorder rows. A guide ends at the last visible descendant. */
 export function indexTreeRows(rows) {
-    const index = new Map(), ancestors = [];
+    const index = new Map(), ancestors = [], entries = [];
     for (const [order, row] of rows.entries()) {
         while (ancestors.length && ancestors.at(-1).depth >= row.depth) ancestors.pop().end = order - 1;
-        const entry = { key: row.key, depth: row.depth, start: order, end: rows.length - 1, ancestors: [...ancestors] };
+        const entry = { key: row.key, depth: row.depth, start: order, end: rows.length - 1, ancestors: [...ancestors], last: true };
         index.set(row.key, entry);
+        entries.push(entry);
         ancestors.push(entry);
+    }
+    for (const entry of entries) {
+        const next = entries[entry.end + 1];
+        entry.last = !next || next.depth !== entry.depth || next.ancestors.at(-1)?.key !== entry.ancestors.at(-1)?.key;
     }
     return index;
 }
 
-/** Return the immediate connection for rows on a visible target's branch. */
-export function treeGuideSegments(index, key, targets) {
+/** Connect siblings and retain only ancestor lines with following siblings. */
+export function treeGuideSegments(index, key) {
   const row = index.get(key);
   const parent = row?.ancestors.at(-1);
   if (!parent) return [];
-  const orders = targets.map(target => index.get(target)?.start).filter(order => order !== undefined);
-  return orders.some(order => order >= row.start && order <= row.end) ? [parent] : [];
+  const segments = [];
+  for (const ancestor of row.ancestors) {
+    const owner = ancestor.ancestors.at(-1);
+    if (owner && !ancestor.last) segments.push({ key: owner.key, depth: owner.depth, shape: 'i', first: false });
+  }
+  segments.push({ key: parent.key, depth: parent.depth, shape: row.last ? 'l' : 'i', first: row.start === parent.start + 1 });
+  return segments;
 }
 
 export function sourceTreeFileIcon(name) {

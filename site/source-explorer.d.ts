@@ -51,7 +51,8 @@ export declare function mountSourceExplorer(host: HTMLElement, options: {
 export declare function createVarianceBar(document: Document, low: number, high: number, scale: number, label: string): HTMLElement;
 
 export type TreeRowIdentity = { key: string; depth: number };
-export type TreeRowIndexEntry = TreeRowIdentity & { start: number; end: number; ancestors: TreeRowIndexEntry[] };
+export type TreeRowIndexEntry = TreeRowIdentity & { start: number; end: number; ancestors: TreeRowIndexEntry[]; last: boolean };
+export type TreeGuideSegment = { key: string; depth: number; shape: 'i' | 'l'; first: boolean };
 export declare function indexTreeRows(rows: readonly TreeRowIdentity[]): Map<string, TreeRowIndexEntry>;
-export declare function treeGuideSegments(index: ReadonlyMap<string, TreeRowIndexEntry>, key: string, targets: readonly string[]): TreeRowIndexEntry[];
+export declare function treeGuideSegments(index: ReadonlyMap<string, TreeRowIndexEntry>, key: string): TreeGuideSegment[];
 export declare function sourceTreeFileIcon(name: string): 'FileJson2' | 'FileCode2' | 'FileImage' | 'FileText';
