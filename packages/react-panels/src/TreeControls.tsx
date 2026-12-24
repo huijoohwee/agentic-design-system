@@ -7,6 +7,7 @@ import { DisclosureChevron } from './DisclosureChevron'
 type TreeContextValue = {
   index: ReturnType<typeof indexTreeRows>
   activeKey: string | null
+  selectedKey: string | null
   setHoveredKey: React.Dispatch<React.SetStateAction<string | null>>
   setFocusedKey: React.Dispatch<React.SetStateAction<string | null>>
 }
@@ -14,6 +15,7 @@ type TreeContextValue = {
 const TreeContext = React.createContext<TreeContextValue>({
   index: indexTreeRows([]),
   activeKey: null,
+  selectedKey: null,
   setHoveredKey: () => undefined,
   setFocusedKey: () => undefined,
 })
@@ -25,14 +27,14 @@ export function TreeScope({ rows, selectedKey, children }: { rows: readonly Tree
   const activeKey = (hoveredKey && index.has(hoveredKey) ? hoveredKey : null)
     ?? (focusedKey && index.has(focusedKey) ? focusedKey : null)
     ?? (selectedKey && index.has(selectedKey) ? selectedKey : null)
-  const value = React.useMemo(() => ({ index, activeKey, setHoveredKey, setFocusedKey }), [index, activeKey])
+  const value = React.useMemo(() => ({ index, activeKey, selectedKey: selectedKey ?? null, setHoveredKey, setFocusedKey }), [index, activeKey, selectedKey])
   return <TreeContext.Provider value={value}>{children}</TreeContext.Provider>
 }
 
 export function TreeRow({ rowKey, label, onSelectAncestor, children, ...events }: {
   rowKey: string; label: string; onSelectAncestor?: (key: string) => void; children: React.ReactNode
 } & Pick<React.HTMLAttributes<HTMLElement>, 'onDragOver' | 'onDragLeave' | 'onDrop'>) {
-  const { index, activeKey, setHoveredKey, setFocusedKey } = React.useContext(TreeContext)
+  const { index, activeKey, selectedKey, setHoveredKey, setFocusedKey } = React.useContext(TreeContext)
   const row = index.get(rowKey)
   if (!row) return null
   return <section {...events} className="agentic-tree-row" aria-label={label} data-directory-tree-path={rowKey}
@@ -44,7 +46,7 @@ export function TreeRow({ rowKey, label, onSelectAncestor, children, ...events }
         setFocusedKey(current => current === rowKey ? null : current)
     }}
     style={{ '--agentic-tree-depth': row.depth } as React.CSSProperties}>
-    {treeGuideSegments(index, rowKey, activeKey).map(ancestor => <button key={ancestor.key} type="button"
+    {treeGuideSegments(index, rowKey, activeKey, selectedKey).map(ancestor => <button key={ancestor.key} type="button"
       className="agentic-tree-guide" data-shape={ancestor.shape} data-first={ancestor.first || undefined}
       tabIndex={-1} aria-label={`Select ancestor ${ancestor.key} from hierarchy guide`}
       style={{ '--agentic-tree-guide-depth': ancestor.depth } as React.CSSProperties} onClick={() => onSelectAncestor?.(ancestor.key)}>

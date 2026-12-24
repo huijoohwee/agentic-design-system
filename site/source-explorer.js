@@ -96,7 +96,7 @@ export function mountSourceExplorer(host, { items, label = 'Source files', selec
     function updateGuideVisibility() {
         const activeKey = hoveredKey || focusedKey || (selectedId ? 'file:' + selectedId : null);
         for (const wrapper of wrappers) {
-            const segments = new Map(treeGuideSegments(indexByKey, wrapper.dataset.treeKey, activeKey).map(segment => [segment.key, segment]));
+            const segments = new Map(treeGuideSegments(indexByKey, wrapper.dataset.treeKey, activeKey, selectedId ? 'file:' + selectedId : null).map(segment => [segment.key, segment]));
             for (const guide of wrapper.querySelectorAll('.agentic-tree-guide')) {
                 const segment = segments.get(guide.dataset.ancestor);
                 guide.hidden = !segment;
@@ -248,14 +248,19 @@ export function indexTreeRows(rows) {
     return index;
 }
 
-/** Draw the active row's connection to its immediate parent. */
-export function treeGuideSegments(index, key, activeKey) {
+/** Draw the active row's connection relative to the selected branch. */
+export function treeGuideSegments(index, key, activeKey, selectedKey = null) {
     if (key !== activeKey) return [];
     const row = index.get(key);
     const parent = row?.ancestors.at(-1);
     if (!parent) return [];
+    const selected = index.get(selectedKey);
+    const onSelectedPath = selected && (row === selected || selected.ancestors.includes(row));
+    const earlierInBranch = selected && row.end < selected.start &&
+        row.ancestors[0] && row.ancestors[0] === selected.ancestors[0];
     const hasVisibleChildren = row.end > row.start;
-    return [{ key: parent.key, depth: parent.depth, shape: hasVisibleChildren || row.last ? 'l' : 'i', first: row.start === parent.start + 1 }];
+    const shape = onSelectedPath ? 'l' : earlierInBranch ? 'i' : hasVisibleChildren || row.last ? 'l' : 'i';
+    return [{ key: parent.key, depth: parent.depth, shape, first: row.start === parent.start + 1 }];
 }
 
 export function sourceTreeFileIcon(name) {
