@@ -151,6 +151,29 @@ test('tree labels share dropdown option geometry and selection on desktop and to
     assert.equal(await page.locator('.agentic-tree-guide').count(), 2, 'reopening restores sibling guide controls')
     await page.locator('.agentic-tree-row').last().hover()
     assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').count(), 2, 'reopened tree restores the hovered path')
+    await page.evaluate(async () => {
+      const { mountSourceExplorer } = await import('/source-explorer.js')
+      const host = document.createElement('div')
+      host.id = 'nested-tree'
+      document.body.append(host)
+      mountSourceExplorer(host, { items: [
+        { id: 'first', name: 'Log/First/entry.md' },
+        { id: 'current', name: 'Log/Second/current.md' },
+      ], selectedId: 'current', onOpen() {} })
+    })
+    const nested = page.locator('#nested-tree')
+    await nested.getByRole('button', { name: 'Expand folder First' }).click()
+    await page.locator('#option').focus()
+    await page.mouse.move(0, 0)
+    for (const [key, shape] of [['folder:Log/First', 'i'], ['file:first', 'i'], ['folder:Log/Second', 'l']]) {
+      const guide = nested.locator(`[data-tree-key="${key}"] .agentic-tree-guide:not([hidden])`)
+      assert.equal(await guide.getAttribute('data-shape'), shape, `selected path at ${key}`)
+      const hit = await guide.evaluate(el => {
+        const r = el.getBoundingClientRect()
+        return r.width > 0 && r.height > 0 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el
+      })
+      assert.ok(hit, `guide is visible and hit-testable at ${key}`)
+    }
   } finally { await browser.close() }
 })
 test('keeps stable IDs, input order and folder visibility while selecting a nested source', () => {

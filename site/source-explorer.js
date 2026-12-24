@@ -119,6 +119,9 @@ export function mountSourceExplorer(host, { items, label = 'Source files', selec
     search.oninput = filter;
     let focusKey = active ? 'file:' + active.id : null;
     function render(moveFocus = false) {
+        // Replacing rows also removes the elements that owned hover and focus.
+        hoveredKey = null;
+        focusedKey = null;
         explorerState.set(host, { expandedPaths, query: search.value });
         const nodes = flattenVisibleSourceFileTree({ root, expandedPaths });
         const visibleKeys = new Set(nodes.map(node => node.key));
