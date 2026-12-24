@@ -114,6 +114,7 @@ test('tree labels share dropdown option geometry and selection on desktop and to
     assert.equal(guideShape.verticalBorder, '1px')
     assert.equal(guideShape.horizontalBorder, '1px')
     assert.ok(guideShape.horizontalWidth > 0, 'guide bends toward its row')
+    await page.locator('.agentic-tree-row').nth(1).hover()
     const continuing = await page.locator('.agentic-tree-guide[data-shape="i"]').evaluate(guide => ({
       height: parseFloat(getComputedStyle(guide, '::before').height), rowHeight: guide.getBoundingClientRect().height,
       horizontal: getComputedStyle(guide, '::after').content,
