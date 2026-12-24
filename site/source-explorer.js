@@ -248,13 +248,14 @@ export function indexTreeRows(rows) {
     return index;
 }
 
-/** Draw the active row's guide using its immediate siblings. */
+/** Draw the active row's connection to its immediate parent. */
 export function treeGuideSegments(index, key, activeKey) {
     if (key !== activeKey) return [];
     const row = index.get(key);
     const parent = row?.ancestors.at(-1);
     if (!parent) return [];
-    return [{ key: parent.key, depth: parent.depth, shape: row.last ? 'l' : 'i', first: row.start === parent.start + 1 }];
+    const hasVisibleChildren = row.end > row.start;
+    return [{ key: parent.key, depth: parent.depth, shape: hasVisibleChildren || row.last ? 'l' : 'i', first: row.start === parent.start + 1 }];
 }
 
 export function sourceTreeFileIcon(name) {

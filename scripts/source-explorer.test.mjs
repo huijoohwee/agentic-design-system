@@ -201,6 +201,20 @@ test('hover and selection show continuing and terminal branches for folders and 
   assert.deepEqual(guide('file-c', 'file-b'), [])
 })
 
+test('expanded branches turn toward the folder and nested leaves omit distant guides', () => {
+  const index = indexTreeRows([
+    { key: 'root', depth: 0 }, { key: 'log', depth: 0 }, { key: 'first', depth: 1 },
+    { key: 'first/file', depth: 2 }, { key: 'next', depth: 1 }, { key: 'next/file', depth: 2 },
+    { key: 'tail', depth: 0 },
+  ])
+  const guide = key => treeGuideSegments(index, key, key).map(({ key, shape }) => [key, shape])
+  assert.deepEqual(guide('first'), [['log', 'l']], 'an expanded branch turns toward its row')
+  assert.deepEqual(guide('first/file'), [['first', 'l']], 'a sole child has no distant continuation')
+  assert.deepEqual(guide('next'), [['log', 'l']])
+  assert.deepEqual(guide('next/file'), [['next', 'l']])
+  assert.deepEqual(treeGuideSegments(index, 'first', 'first/file'), [], 'only the active row has a guide')
+})
+
 test('section, toolbar and dropdown use the shared control states and spacing', async () => {
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {})
   try {
