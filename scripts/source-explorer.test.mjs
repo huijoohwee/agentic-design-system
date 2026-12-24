@@ -97,6 +97,7 @@ test('tree labels share dropdown option geometry and selection on desktop and to
       await page.locator('.agentic-tree-disclosure').hover()
       assert.notEqual(await page.locator('.agentic-tree-disclosure .agentic-disclosure-control').evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)')
     }
+    await page.mouse.move(0, 0)
     assert.equal(await page.locator('.agentic-tree-guide').count(), 2, 'each sibling retains its guide control')
     assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').count(), 1, 'selection shows guides for one row')
     assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').getAttribute('data-shape'), 'i', 'selected first sibling continues its guide')
