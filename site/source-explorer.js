@@ -255,7 +255,7 @@ export function treeGuideSegments(index, key, activeKey, selectedKey = null) {
     const parent = row?.ancestors.at(-1);
     if (!parent) return [];
     const selected = index.get(selectedKey);
-    const onSelectedPath = selected && (row === selected || selected.ancestors.includes(row));
+    const onSelectedPath = selected && selected.ancestors.includes(row);
     const earlierInBranch = selected && row.end < selected.start &&
         row.ancestors[0] && row.ancestors[0] === selected.ancestors[0];
     const hasVisibleChildren = row.end > row.start;
