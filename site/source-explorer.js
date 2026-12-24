@@ -248,19 +248,20 @@ export function indexTreeRows(rows) {
     return index;
 }
 
-/** Draw the active row's connection relative to the selected branch. */
+/** Connect the active row to its ancestors through intervening visible rows. */
 export function treeGuideSegments(index, key, activeKey, selectedKey = null) {
-    if (key !== activeKey) return [];
     const row = index.get(key);
-    const parent = row?.ancestors.at(-1);
-    if (!parent) return [];
-    const selected = index.get(selectedKey);
-    const onSelectedPath = selected && selected.ancestors.includes(row);
-    const earlierInBranch = selected && row.end < selected.start &&
-        row.ancestors[0] && row.ancestors[0] === selected.ancestors[0];
-    const hasVisibleChildren = row.end > row.start;
-    const shape = onSelectedPath ? 'l' : earlierInBranch ? 'i' : hasVisibleChildren || row.last ? 'l' : 'i';
-    return [{ key: parent.key, depth: parent.depth, shape, first: row.start === parent.start + 1 }];
+    const target = index.get(activeKey) || index.get(selectedKey);
+    if (!row || !target) return [];
+    const path = [...target.ancestors, target];
+    for (let i = 0; i < path.length - 1; i++) {
+        const parent = path[i], child = path[i + 1];
+        if (row.ancestors.includes(parent) && row.start <= child.start) {
+            return [{ key: parent.key, depth: parent.depth, shape: row === child ? 'l' : 'i',
+                first: row.start === parent.start + 1 }];
+        }
+    }
+    return [];
 }
 
 export function sourceTreeFileIcon(name) {
