@@ -92,11 +92,19 @@ export function mountSourceExplorer(host, { items, label = 'Source files', selec
     let hoveredKey = null;
     let focusedKey = null;
     let wrappers = [];
+    let indexByKey = new Map();
     function updateGuideVisibility() {
         const activeKey = hoveredKey || focusedKey || (selectedId ? 'file:' + selectedId : null);
         for (const wrapper of wrappers) {
-            const active = wrapper.dataset.treeKey === activeKey;
-            for (const guide of wrapper.querySelectorAll('.agentic-tree-guide')) guide.hidden = !active;
+            const segments = new Map(treeGuideSegments(indexByKey, wrapper.dataset.treeKey, activeKey).map(segment => [segment.key, segment]));
+            for (const guide of wrapper.querySelectorAll('.agentic-tree-guide')) {
+                const segment = segments.get(guide.dataset.ancestor);
+                guide.hidden = !segment;
+                if (!segment) continue;
+                guide.dataset.shape = segment.shape;
+                if (segment.first) guide.dataset.first = 'true';
+                else delete guide.dataset.first;
+            }
         }
     }
     function filter() {
@@ -117,7 +125,7 @@ export function mountSourceExplorer(host, { items, label = 'Source files', selec
         if (!visibleKeys.has(hoveredKey)) hoveredKey = null;
         if (!visibleKeys.has(focusedKey)) focusedKey = null;
         if (!nodes.some(node => node.key === focusKey)) focusKey = nodes[0]?.key || null;
-        const indexByKey = indexTreeRows(nodes);
+        indexByKey = indexTreeRows(nodes);
         wrappers = [];
         const rows = nodes.map((node, index) => {
             const folder = node.kind === 'folder', open = expandedPaths.has(node.path);
@@ -166,12 +174,11 @@ export function mountSourceExplorer(host, { items, label = 'Source files', selec
                 render(true);
             };
             if (folder) slot.onclick = () => { focusKey = node.key; toggle(); };
-            for (const ancestor of treeGuideSegments(indexByKey, node.key)) {
+            for (const ancestor of indexByKey.get(node.key).ancestors) {
                 const guide = document.createElement('button');
                 guide.type = 'button'; guide.tabIndex = -1; guide.className = 'agentic-tree-guide';
                 guide.dataset.ancestor = ancestor.key;
-                guide.dataset.shape = ancestor.shape;
-                if (ancestor.first) guide.dataset.first = 'true';
+                guide.hidden = true;
                 guide.style.setProperty('--agentic-tree-guide-depth', String(ancestor.depth - 1));
                 guide.setAttribute('aria-label', 'Select ancestor ' + ancestor.key + ' from hierarchy guide');
                 guide.onclick = () => focusAt(nodes.findIndex(item => item.key === ancestor.key));
@@ -241,18 +248,19 @@ export function indexTreeRows(rows) {
     return index;
 }
 
-/** Connect siblings and retain only ancestor lines with following siblings. */
-export function treeGuideSegments(index, key) {
-  const row = index.get(key);
-  const parent = row?.ancestors.at(-1);
-  if (!parent) return [];
-  const segments = [];
-  for (const ancestor of row.ancestors) {
-    const owner = ancestor.ancestors.at(-1);
-    if (owner && !ancestor.last) segments.push({ key: owner.key, depth: owner.depth, shape: 'i', first: false });
-  }
-  segments.push({ key: parent.key, depth: parent.depth, shape: row.last ? 'l' : 'i', first: row.start === parent.start + 1 });
-  return segments;
+/** Draw the path to the active row, ending each branch at its target. */
+export function treeGuideSegments(index, key, activeKey) {
+    const row = index.get(key);
+    const target = index.get(activeKey);
+    if (!row || !target) return [];
+    const segments = [];
+    const path = [...target.ancestors, target];
+    for (let i = 0; i < path.length - 1; i++) {
+        const parent = path[i], child = path[i + 1];
+        if (row.start <= parent.start || row.start > child.start) continue;
+        segments.push({ key: parent.key, depth: parent.depth, shape: row.start === child.start ? 'l' : 'i', first: row.start === parent.start + 1 });
+    }
+    return segments;
 }
 
 export function sourceTreeFileIcon(name) {

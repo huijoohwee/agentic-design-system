@@ -44,9 +44,9 @@ export function TreeRow({ rowKey, label, onSelectAncestor, children, ...events }
         setFocusedKey(current => current === rowKey ? null : current)
     }}
     style={{ '--agentic-tree-depth': row.depth } as React.CSSProperties}>
-    {treeGuideSegments(index, rowKey).map(ancestor => <button key={ancestor.key} type="button"
+    {treeGuideSegments(index, rowKey, activeKey).map(ancestor => <button key={ancestor.key} type="button"
       className="agentic-tree-guide" data-shape={ancestor.shape} data-first={ancestor.first || undefined}
-      hidden={activeKey !== rowKey} tabIndex={-1} aria-label={`Select ancestor ${ancestor.key} from hierarchy guide`}
+      tabIndex={-1} aria-label={`Select ancestor ${ancestor.key} from hierarchy guide`}
       style={{ '--agentic-tree-guide-depth': ancestor.depth } as React.CSSProperties} onClick={() => onSelectAncestor?.(ancestor.key)}>
       <span role="img" aria-label={`Hierarchy guide for ${ancestor.key}`} />
     </button>)}
