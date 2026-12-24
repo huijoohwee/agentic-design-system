@@ -44,6 +44,28 @@ export function createMapRouteCallout(doc: Document, options?: {
   setText: (text: string | null | undefined) => string
   clear: () => void
 }
+/** Journeys from one selected place. The host supplies computed values and wording and draws the selected line. */
+export function createMapRouteList(doc: Document, options: {
+  label: string
+  /** Shown while there are no journeys, for example when no street network covers the place. */
+  emptyText: string
+  /** Receives the selected route id, or null when the selected row is pressed again. */
+  onSelect: (id: string | null) => void
+}): {
+  element: HTMLElement
+  /** Keeps the selection when its id is still present. Does not call onSelect. */
+  setRoutes: (routes: readonly {
+    id: string
+    label: string
+    detail: string
+    /** Visible basis, for example "Street route" or "Straight-line estimate". */
+    basisLabel: string
+    estimated: boolean
+    selectionTarget?: string
+  }[]) => void
+  setSelected: (id: string | null) => void
+  readonly selected: string | null
+}
 export function setMapMarkerPreview(target: Element | null | undefined, preview: boolean): void
 export function createMapGroupMarker(doc: Document, options: {
   /** Accessible name of the group toggle; the host supplies the wording. */
