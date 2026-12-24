@@ -97,8 +97,8 @@ test('tree labels share dropdown option geometry and selection on desktop and to
       await page.locator('.agentic-tree-disclosure').hover()
       assert.notEqual(await page.locator('.agentic-tree-disclosure .agentic-disclosure-control').evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)')
     }
-    assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').count(), 1, 'selected file shows its ancestor guide')
-    const guideShape = await page.locator('.agentic-tree-guide:not([hidden])').evaluate(guide => {
+    assert.equal(await page.locator('.agentic-tree-guide').count(), 2, 'both siblings show their connection')
+    const guideShape = await page.locator('.agentic-tree-guide[data-shape="l"]').evaluate(guide => {
       const vertical = getComputedStyle(guide, '::before'), horizontal = getComputedStyle(guide, '::after')
       return { height: parseFloat(vertical.height), rowHeight: guide.getBoundingClientRect().height,
         verticalBorder: vertical.borderInlineStartWidth, horizontalBorder: horizontal.borderBlockStartWidth,
@@ -108,6 +108,12 @@ test('tree labels share dropdown option geometry and selection on desktop and to
     assert.equal(guideShape.verticalBorder, '1px')
     assert.equal(guideShape.horizontalBorder, '1px')
     assert.ok(guideShape.horizontalWidth > 0, 'guide bends toward its row')
+    const continuing = await page.locator('.agentic-tree-guide[data-shape="i"]').evaluate(guide => ({
+      height: parseFloat(getComputedStyle(guide, '::before').height), rowHeight: guide.getBoundingClientRect().height,
+      horizontal: getComputedStyle(guide, '::after').content,
+    }))
+    assert.ok(continuing.height >= continuing.rowHeight, 'I continues through the row')
+    assert.equal(continuing.horizontal, 'none', 'I has no horizontal arm')
     const submenuGap = await page.evaluate(() => {
       const section = document.createElement('div')
       section.innerHTML = '<button>Section</button><menu class="agentic-menu-items agentic-menu-section-children"><li>Choice</li></menu>'
@@ -122,7 +128,7 @@ test('tree labels share dropdown option geometry and selection on desktop and to
     await page.locator('.agentic-tree-disclosure').click()
     assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').count(), 0, 'collapsed descendants have no guides')
     await page.locator('.agentic-tree-disclosure').click()
-    assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').count(), 1, 'reopening restores the selected guide')
+    assert.equal(await page.locator('.agentic-tree-guide').count(), 2, 'reopening restores sibling guides')
   } finally { await browser.close() }
 })
 test('keeps stable IDs, input order and folder visibility while selecting a nested source', () => {
@@ -135,20 +141,21 @@ test('keeps stable IDs, input order and folder visibility while selecting a nest
 })
 
 import { indexTreeRows, treeGuideSegments, sourceTreeFileIcon } from '../site/source-explorer.js'
-test('guides connect visible ancestors to selection and hover in both tree surfaces', () => {
+test('guides connect siblings and continue only ancestors with following siblings', () => {
   const index = indexTreeRows([
     { key: 'docs', depth: 0 }, { key: 'a', depth: 1 }, { key: 'a/one', depth: 2 },
     { key: 'seeds', depth: 1 }, { key: 'first', depth: 2 }, { key: 'selected', depth: 2 },
     { key: 'after', depth: 2 }, { key: 'outside', depth: 0 },
   ])
-  const segments = (key, targets = ['selected']) => treeGuideSegments(index, key, targets).map(row => row.key)
-  assert.deepEqual(segments('seeds'), ['docs'])
-  assert.deepEqual(segments('a/one'), [])
-  assert.deepEqual(segments('first'), [])
-  assert.deepEqual(segments('selected'), ['seeds'])
-  assert.deepEqual(segments('after'), [])
-  assert.deepEqual(segments('after', ['selected', 'after']), ['seeds'])
-  assert.deepEqual(segments('first', ['missing']), [])
+  const segments = key => treeGuideSegments(index, key).map(({ key, shape, first }) => ({ key, shape, first }))
+  assert.deepEqual(segments('docs'), [])
+  assert.deepEqual(segments('a'), [{ key: 'docs', shape: 'i', first: true }])
+  assert.deepEqual(segments('a/one'), [{ key: 'docs', shape: 'i', first: false }, { key: 'a', shape: 'l', first: true }])
+  assert.deepEqual(segments('seeds'), [{ key: 'docs', shape: 'l', first: false }])
+  assert.deepEqual(segments('first'), [{ key: 'seeds', shape: 'i', first: true }])
+  assert.deepEqual(segments('selected'), [{ key: 'seeds', shape: 'i', first: false }])
+  assert.deepEqual(segments('after'), [{ key: 'seeds', shape: 'l', first: false }])
+  assert.deepEqual(segments('missing'), [])
   assert.equal(sourceTreeFileIcon('example.py'), 'FileCode2')
 })
 
