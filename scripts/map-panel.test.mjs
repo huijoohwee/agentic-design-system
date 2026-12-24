@@ -7,6 +7,7 @@ import {
   createMapMarker,
   createMapPanel,
   createMapRouteCallout,
+  createMapRouteList,
   setMapMarkerBadge,
   setMapMarkerPreview,
 } from '../site/map-panel.js'
@@ -364,4 +365,43 @@ test('createComparisonTray manages bounded comparison items, expanded state, and
   const css = readFileSync(new URL('../site/collection-layout.css', import.meta.url), 'utf8')
   assert.match(css, /\.agentic-comparison-tray,\s*\.agentic-inspector-drawer/u)
   assert.match(css, /var\(--agentic-control-height-touch\)/u)
+})
+
+test('route list states the basis of every journey and toggles one selection', () => {
+  const picked = []
+  const list = createMapRouteList(doc, { label: 'Journeys from Cafe A', emptyText: 'No street data here.', onSelect: id => picked.push(id) })
+  const [empty, rows] = list.element.children
+  assert.equal(empty.hidden, false)
+  assert.equal(rows.hidden, true)
+  const routes = [
+    { id: 'a', label: 'North Station', detail: '9 min · 720 m', basisLabel: 'Street route', estimated: false, selectionTarget: 'map.route.a' },
+    { id: 'b', label: 'Market', detail: '~4 min · 300 m', basisLabel: 'Straight-line estimate', estimated: true },
+  ]
+  list.setRoutes(routes)
+  const buttons = rows.children.map(item => item.children[0])
+  assert.equal(empty.hidden, true)
+  assert.deepEqual(buttons.map(button => button.children[2].textContent), ['Street route', 'Straight-line estimate'])
+  assert.deepEqual(buttons.map(button => button.getAttribute('data-agentic-route-basis')), ['network', 'estimate'])
+  assert.equal(buttons[0].getAttribute('data-selection-target'), 'map.route.a')
+  buttons[1].click()
+  assert.deepEqual(buttons.map(button => button.getAttribute('aria-pressed')), ['false', 'true'])
+  list.setRoutes([routes[1]])
+  assert.equal(list.selected, 'b')
+  list.setRoutes([routes[0]])
+  assert.equal(list.selected, null)
+  rows.children[0].children[0].click()
+  rows.children[0].children[0].click()
+  assert.deepEqual(picked, ['b', 'a', null])
+})
+
+test('route list rejects unnamed, duplicate and unlabelled journeys without changing the list', () => {
+  const list = createMapRouteList(doc, { label: 'Journeys', emptyText: 'None', onSelect() {} })
+  const route = { id: 'a', label: 'A', detail: '1 min', basisLabel: 'Street route', estimated: false }
+  list.setRoutes([route])
+  for (const bad of [null, [route, route], [{ ...route, basisLabel: '' }], [{ ...route, estimated: undefined }], [{ ...route, label: ' ' }]]) {
+    assert.throws(() => list.setRoutes(bad), TypeError)
+  }
+  assert.equal(list.element.children[1].children.length, 1)
+  assert.throws(() => list.setSelected('missing'), TypeError)
+  assert.throws(() => createMapRouteList(doc, { label: 'Journeys', emptyText: 'None' }), TypeError)
 })

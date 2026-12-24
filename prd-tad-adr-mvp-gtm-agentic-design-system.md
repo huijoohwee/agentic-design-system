@@ -1,19 +1,19 @@
 ---
 title: "Agentic Design System — Shared Ownership and Singleton Tokens"
 doc_type: "PRD-TAD-ADR-MVP-GTM"
-version: "0.9.32"
-revision: "0.9.32"
+version: "0.9.33"
+revision: "0.9.33"
 date: "2026-10-29"
-updated_date: "2026-11-17"
+updated_date: "2026-12-24"
 lang: "en-US"
 frontmatter_contract: "required"
 owner: "Design-system product function"
 continuity_id: "DESIGN-TOKEN-ADOPTION-001"
-prd_revision: "0.9.32"
-tad_revision: "0.9.32"
-adr_revision: "0.9.32"
-mvp_revision: "0.9.32"
-gtm_revision: "0.9.32"
+prd_revision: "0.9.33"
+tad_revision: "0.9.33"
+adr_revision: "0.9.33"
+mvp_revision: "0.9.33"
+gtm_revision: "0.9.33"
 local_rung: "dev-proven"
 delivered_rung: "undocumented"
 lane: "authoring"
@@ -370,3 +370,13 @@ Owner checks and consumer observations establish only their stated scope. Local 
 **TAD/ADR:** Design System owns semantic command/syntax records, selection transforms, engine configuration, native controls and thin React bindings. Hosts inject their existing parser/plugins and retain product document state, command execution, sanitization and overlay geometry. React mounts the same native toolbar/palette. Exact pins and immutable projections replace generic consumer implementations. No reverse product dependency, provider effect or runtime network.
 
 **MVP/GTM:** Transform, parser and color contracts have named owner tests in `scripts/markdown.test.mjs`; public-release and registry checks remain required. Consumer cutover and live desktop/mobile evidence must be recorded after integration; this source alone does not prove them. Four authored runtime modules, 150 KB authored cap, 45-minute implementation bound; CI waits are separate. Consumers roll back by reverting exact pins. Development evidence remains separate from production delivery.
+
+## Map route list — 0.9.33
+
+**PRD:** A person comparing nearby places needs each journey's time and distance, and needs to know whether it follows streets or is a straight-line estimate. The existing callout summarises only the active route.
+
+**TAD/ADR:** `createMapRouteList` in `site/map-panel.js` renders host-supplied journeys as a keyboard-operable list with one optional selection. Each row requires visible basis text and an `estimated` flag. The host owns routing, wording, order, the drawn line and any show or hide control. It reuses map-panel tokens and the 48px touch target. No map engine, data source or dependency is added.
+
+**MVP/VCC:** ROUTE-01 every row states its basis; ROUTE-02 selection toggles and survives an update only while its ID remains; ROUTE-03 invalid rows are refused without changing the list; ROUTE-04 the empty state is visible text. Owner tests are in `scripts/map-panel.test.mjs`. A 360px render in light and dark was checked locally. Consumer adoption and live acceptance are open.
+
+**GTM:** Existing map users only. No new offer or demand claim. Rollback removes the export before any consumer pins it.
