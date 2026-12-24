@@ -76,6 +76,43 @@ try {
       device + ' FloatingPanel outside browser viewport ' + JSON.stringify(bounds));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, device + ' horizontal overflow');
     assert.deepEqual(pageErrors, []);
+    const svgPage = await context.newPage();
+    await svgPage.goto(origin, { waitUntil: 'domcontentloaded' });
+    await svgPage.evaluate(() => {
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('width', '60');
+      svg.setAttribute('height', '60');
+      svg.style.cssText = 'position:fixed;top:0;left:0;z-index:99999;background:white';
+      const marker = document.createElementNS(ns, 'g');
+      marker.setAttribute('role', 'button');
+      marker.setAttribute('tabindex', '0');
+      marker.setAttribute('aria-label', 'Map marker');
+      marker.setAttribute('data-selection-target', 'fixture.map-marker');
+      const rect = document.createElementNS(ns, 'rect');
+      rect.setAttribute('width', '44');
+      rect.setAttribute('height', '44');
+      rect.setAttribute('fill', 'transparent');
+      marker.append(rect);
+      svg.append(marker);
+      document.body.append(svg);
+      const activate = () => { marker.dataset.activations = String(Number(marker.dataset.activations ?? 0) + 1); };
+      marker.addEventListener('click', activate);
+      marker.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(); }
+      });
+    });
+    const marker = svgPage.locator('[data-selection-target="fixture.map-marker"]');
+    const svgAudit = await marker.evaluate(async element => {
+      const { assertAnnotationTargets } = await import('./annotation-targets.js');
+      return assertAnnotationTargets(element, { requiredTargets: ['fixture.map-marker'] });
+    });
+    assert.equal(svgAudit.targets[0].ok, true);
+    if (profile.hasTouch) await marker.tap();
+    else await marker.click();
+    await marker.press('Enter');
+    assert.equal(await marker.getAttribute('data-activations'), '2');
+    await svgPage.close();
     await assert.rejects(page.evaluate(async () => {
       const { assertAnnotationTargets } = await import('./annotation-targets.js');
       return assertAnnotationTargets({ requiredTargets: ['missing-product-surface'] });
