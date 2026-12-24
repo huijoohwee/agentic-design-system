@@ -135,16 +135,23 @@ test('tree labels share dropdown option geometry and selection on desktop and to
     assert.equal(submenuGap[0], submenuGap[1], 'expanded choices use the shared menu gap')
     const menuGuide = await page.evaluate(() => {
       const fixture = document.createElement('section')
-      fixture.innerHTML = `<button class="agentic-form-control"><svg class="agentic-icon" width="16" height="16"></svg>Section</button>
+      fixture.innerHTML = `<button class="agentic-form-control agentic-menu-option"><svg class="agentic-icon" width="16" height="16"></svg><span>Section</span></button>
         <menu class="agentic-menu-items agentic-menu-section-children"><li><section class="agentic-tree-row" style="--agentic-tree-depth:1">
-        <button class="agentic-tree-guide" data-shape="l" data-first="true" style="--agentic-tree-guide-depth:0"></button></section></li></menu>`
+        <button class="agentic-tree-guide" data-shape="l" data-first="true" style="--agentic-tree-guide-depth:0"></button>
+        <button class="agentic-tree-label agentic-form-control agentic-menu-option"><svg class="agentic-icon" width="16" height="16"></svg><span>Child</span></button></section></li></menu>`
       document.body.append(fixture)
       const icon = fixture.querySelector('svg').getBoundingClientRect()
-      const guide = fixture.querySelector('.agentic-tree-guide').getBoundingClientRect()
+      const guideElement = fixture.querySelector('.agentic-tree-guide')
+      const guide = guideElement.getBoundingClientRect()
+      const label = fixture.querySelector('button > span').getBoundingClientRect()
+      const child = fixture.querySelector('.agentic-tree-label svg').getBoundingClientRect()
+      const arm = parseFloat(getComputedStyle(guideElement, '::after').width)
       fixture.remove()
-      return [icon.left + icon.width / 2, guide.left + guide.width / 2]
+      return [icon.left + icon.width / 2, guide.left + guide.width / 2, label.left, child.left, guide.left + guide.width / 2 + arm]
     })
     assert.equal(menuGuide[0], menuGuide[1], 'menu guide aligns below the section icon center')
+    assert.equal(menuGuide[2], menuGuide[3], 'child icon aligns with the section label')
+    assert.equal(menuGuide[3], menuGuide[4], 'guide arm ends at the child icon')
     await page.locator('.agentic-tree-disclosure').click()
     assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').count(), 0, 'collapsed descendants have no guides')
     await page.locator('.agentic-tree-disclosure').click()
