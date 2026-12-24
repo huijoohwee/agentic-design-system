@@ -248,19 +248,14 @@ export function indexTreeRows(rows) {
     return index;
 }
 
-/** Draw the active path using the visible siblings at each level. */
+/** Draw the active row's connection to its immediate parent. */
 export function treeGuideSegments(index, key, activeKey) {
     if (key !== activeKey) return [];
     const row = index.get(key);
     const parent = row?.ancestors.at(-1);
     if (!parent) return [];
-    const segments = [];
-    for (const ancestor of row.ancestors) {
-        const owner = ancestor.ancestors.at(-1);
-        if (owner && !ancestor.last) segments.push({ key: owner.key, depth: owner.depth, shape: 'i', first: false });
-    }
-    segments.push({ key: parent.key, depth: parent.depth, shape: row.last ? 'l' : 'i', first: row.start === parent.start + 1 });
-    return segments;
+    const hasVisibleChildren = row.end > row.start;
+    return [{ key: parent.key, depth: parent.depth, shape: hasVisibleChildren || row.last ? 'l' : 'i', first: row.start === parent.start + 1 }];
 }
 
 export function sourceTreeFileIcon(name) {
