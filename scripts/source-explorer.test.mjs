@@ -179,7 +179,7 @@ test('guides follow the active path and preserve visible sibling branches', () =
   assert.deepEqual(segments('after'), [])
   assert.deepEqual(segments('missing'), [])
   assert.deepEqual(treeGuideSegments(index, 'a/one', 'a/one').map(({ key, shape, first }) => ({ key, shape, first })), [
-    { key: 'docs', shape: 'i', first: false }, { key: 'a', shape: 'l', first: true },
+    { key: 'a', shape: 'l', first: true },
   ])
   assert.equal(sourceTreeFileIcon('example.py'), 'FileCode2')
 })
