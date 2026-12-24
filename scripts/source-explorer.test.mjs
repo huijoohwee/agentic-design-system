@@ -101,22 +101,27 @@ test('tree labels share dropdown option geometry and selection on desktop and to
     assert.equal(await page.locator('.agentic-tree-guide').count(), 2, 'each sibling retains its guide control')
     assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').count(), 2, 'selection connects through the first sibling')
     assert.equal(await page.locator('.agentic-tree-guide:not([hidden])[data-shape="i"]').count(), 1, 'first sibling continues the guide')
-    const continuing = await page.locator('.agentic-tree-guide:not([hidden])[data-shape="i"]').evaluate(guide => ({
+    const continuing = await page.locator('.agentic-tree-guide-line[data-state="selected"][data-shape="i"]').evaluate(guide => ({
       height: parseFloat(getComputedStyle(guide, '::before').height), rowHeight: guide.getBoundingClientRect().height,
       horizontal: getComputedStyle(guide, '::after').content,
+      border: getComputedStyle(guide, '::before').borderInlineStartStyle,
     }))
     assert.ok(continuing.height >= continuing.rowHeight, 'I continues through the row')
     assert.equal(continuing.horizontal, 'none', 'I has no horizontal arm')
-    await page.locator('.agentic-tree-row').last().hover()
-    assert.equal(await page.locator('.agentic-tree-guide:not([hidden])').count(), 2, 'hover continues through preceding siblings')
-    assert.equal(await page.locator('.agentic-tree-guide:not([hidden])[data-shape="l"]').count(), 1, 'hovered sibling ends its guide')
-    const guideShape = await page.locator('.agentic-tree-guide:not([hidden])[data-shape="l"]').evaluate(guide => {
+    assert.equal(continuing.border, 'solid', 'selected guide is solid')
+    await page.locator('.agentic-tree-row').nth(1).hover()
+    assert.equal(await page.locator('.agentic-tree-guide-line[data-state="selected"]:not([hidden])').count(), 2, 'selection remains visible during hover')
+    assert.equal(await page.locator('.agentic-tree-guide-line[data-state="hover"]:not([hidden])').count(), 1, 'hover adds its own path')
+    const guideShape = await page.locator('.agentic-tree-guide-line[data-state="hover"][data-shape="l"]').evaluate(guide => {
       const vertical = getComputedStyle(guide, '::before'), horizontal = getComputedStyle(guide, '::after')
       return { height: parseFloat(vertical.height), rowHeight: guide.getBoundingClientRect().height,
         verticalBorder: vertical.borderInlineStartWidth, horizontalBorder: horizontal.borderBlockStartWidth,
-        horizontalWidth: parseFloat(horizontal.width) }
+        horizontalWidth: parseFloat(horizontal.width), verticalStyle: vertical.borderInlineStartStyle,
+        horizontalStyle: horizontal.borderBlockStartStyle }
     })
     assert.ok(guideShape.height < guideShape.rowHeight, 'guide ends at the row center')
+    assert.equal(guideShape.verticalStyle, 'dotted', 'hover vertical guide is dotted')
+    assert.equal(guideShape.horizontalStyle, 'dotted', 'hover horizontal guide is dotted')
     assert.equal(guideShape.verticalBorder, '1px')
     assert.equal(guideShape.horizontalBorder, '1px')
     assert.ok(guideShape.horizontalWidth > 0, 'guide bends toward its row')
@@ -137,7 +142,7 @@ test('tree labels share dropdown option geometry and selection on desktop and to
       const fixture = document.createElement('section')
       fixture.innerHTML = `<button class="agentic-form-control agentic-menu-option"><svg class="agentic-icon" width="16" height="16"></svg><span>Section</span></button>
         <menu class="agentic-menu-items agentic-menu-section-children"><li><section class="agentic-tree-row" style="--agentic-tree-depth:1">
-        <button class="agentic-tree-guide" data-shape="l" data-first="true" style="--agentic-tree-guide-depth:0"></button>
+        <button class="agentic-tree-guide" data-shape="l" data-first="true" style="--agentic-tree-guide-depth:0"><span class="agentic-tree-guide-line" data-state="selected" data-shape="l"></span></button>
         <button class="agentic-tree-label agentic-form-control agentic-menu-option"><svg class="agentic-icon" width="16" height="16"></svg><span>Child</span></button></section></li></menu>`
       document.body.append(fixture)
       const icon = fixture.querySelector('svg').getBoundingClientRect()
@@ -145,7 +150,7 @@ test('tree labels share dropdown option geometry and selection on desktop and to
       const guide = guideElement.getBoundingClientRect()
       const label = fixture.querySelector('button > span').getBoundingClientRect()
       const child = fixture.querySelector('.agentic-tree-label svg').getBoundingClientRect()
-      const arm = parseFloat(getComputedStyle(guideElement, '::after').width)
+      const arm = parseFloat(getComputedStyle(guideElement.querySelector('.agentic-tree-guide-line'), '::after').width)
       fixture.remove()
       return [icon.left + icon.width / 2, guide.left + guide.width / 2, label.left, child.left, guide.left + guide.width / 2 + arm]
     })
@@ -208,7 +213,14 @@ test('guides continue through preceding folders and files to the active branch',
   assert.deepEqual(guide('later'), [])
   assert.deepEqual(guide('outside'), [])
   assert.deepEqual(guide('first', 'first/file'), [['root', 'l', true]], 'hover changes the path')
-  assert.deepEqual(treeGuideSegments(index, 'first', null, 'selected-file'), [{ key: 'root', depth: 0, shape: 'i', first: true }])
+  assert.deepEqual(treeGuideSegments(index, 'first', null, 'selected-file'), [{ key: 'root', depth: 0, shape: 'i', first: true, selectedShape: 'i' }])
+  assert.deepEqual(treeGuideSegments(index, 'first', 'first/file', 'selected-file'), [
+    { key: 'root', depth: 0, shape: 'i', first: true, hoverShape: 'l', selectedShape: 'i' },
+  ], 'overlapping paths retain both shapes')
+  assert.deepEqual(treeGuideSegments(index, 'selected-file', 'first/file', 'selected-file').map(({ key, selectedShape }) => [key, selectedShape]),
+    [['selected-folder', 'l']], 'selected branch remains visible while hovering another branch')
+  assert.deepEqual(treeGuideSegments(index, 'first', 'selected-file', 'selected-file').map(({ hoverShape }) => hoverShape),
+    [undefined], 'the selected row does not also draw a hover path')
   assert.deepEqual(treeGuideSegments(index, 'missing', 'selected-file'), [])
   assert.equal(sourceTreeFileIcon('example.py'), 'FileCode2')
 })

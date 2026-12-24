@@ -26,7 +26,7 @@ export function TreeScope({ rows, selectedKey, children }: { rows: readonly Tree
   const [focusedKey, setFocusedKey] = React.useState<string | null>(null)
   const activeKey = (hoveredKey && index.has(hoveredKey) ? hoveredKey : null)
     ?? (focusedKey && index.has(focusedKey) ? focusedKey : null)
-    ?? (selectedKey && index.has(selectedKey) ? selectedKey : null)
+
   const value = React.useMemo(() => ({ index, activeKey, selectedKey: selectedKey ?? null, setHoveredKey, setFocusedKey }), [index, activeKey, selectedKey])
   return <TreeContext.Provider value={value}>{children}</TreeContext.Provider>
 }
@@ -50,7 +50,11 @@ export function TreeRow({ rowKey, label, onSelectAncestor, children, ...events }
       className="agentic-tree-guide" data-shape={ancestor.shape} data-first={ancestor.first || undefined}
       tabIndex={-1} aria-label={`Select ancestor ${ancestor.key} from hierarchy guide`}
       style={{ '--agentic-tree-guide-depth': ancestor.depth } as React.CSSProperties} onClick={() => onSelectAncestor?.(ancestor.key)}>
-      <span role="img" aria-label={`Hierarchy guide for ${ancestor.key}`} />
+      {(['hover', 'selected'] as const).map(state => {
+        const shape = state === 'selected' ? ancestor.selectedShape : ancestor.hoverShape
+        return <span key={state} className="agentic-tree-guide-line" data-state={state}
+          data-shape={shape} hidden={!shape} aria-hidden="true" />
+      })}
     </button>)}
     {children}
   </section>
