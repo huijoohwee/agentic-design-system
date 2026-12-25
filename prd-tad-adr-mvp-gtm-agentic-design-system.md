@@ -1,19 +1,19 @@
 ---
 title: "Agentic Design System — Shared Ownership and Singleton Tokens"
 doc_type: "PRD-TAD-ADR-MVP-GTM"
-version: "0.9.33"
-revision: "0.9.33"
+version: "0.9.34"
+revision: "0.9.34"
 date: "2026-10-29"
-updated_date: "2026-12-24"
+updated_date: "2026-12-25"
 lang: "en-US"
 frontmatter_contract: "required"
 owner: "Design-system product function"
 continuity_id: "DESIGN-TOKEN-ADOPTION-001"
-prd_revision: "0.9.33"
-tad_revision: "0.9.33"
-adr_revision: "0.9.33"
-mvp_revision: "0.9.33"
-gtm_revision: "0.9.33"
+prd_revision: "0.9.34"
+tad_revision: "0.9.34"
+adr_revision: "0.9.34"
+mvp_revision: "0.9.34"
+gtm_revision: "0.9.34"
 local_rung: "dev-proven"
 delivered_rung: "undocumented"
 lane: "authoring"
@@ -37,7 +37,7 @@ runtime_readiness_policy: "fail-closed"
 
 # Agentic Design System — Shared Ownership and Singleton Tokens
 
-**Join:** `DESIGN-TOKEN-ADOPTION-001@0.9.31` supersedes `0.9.30` in this existing joined artifact. This increment composes one existing KTV row per independent value, including separate minimum and maximum rows, while preserving the central hover owner and exact consumer pins. Earlier source and delivery observations below remain historical evidence, not activation authority.
+**Join:** `DESIGN-TOKEN-ADOPTION-001@0.9.34` supersedes `0.9.33` in this existing joined artifact. This increment rebuilds the registry page as one searchable catalog and records its first verified Production release since 2026-11-09. See [Registry catalog and Production delivery](#registry-catalog-and-production-delivery--0934). Earlier source and delivery observations below remain historical evidence, not activation authority.
 
 ## Shared FloatingPanel radius
 
@@ -195,6 +195,8 @@ On 2026-10-30, after the user's explicit authorization, repository branch protec
 
 ### Implementation completion audit · 2026-10-30
 
+Historical audit. Release 0.9.34 below supersedes its statements about hosting ownership and missing deployment evidence.
+
 Audit surface: active authoring lane agent/device-0232231d4a19/design-system-pr-policy-active; source commit 1688c1e8249acc5eebc627775552abc8938ec2f1 was based on prior protected head 178990d7ac70dd5569287a54dc95195c48d9741e; current protected origin/main is bc1921bbcf56e1abb11fef2593917e5459d58df1; selected-source transplant candidate 1e9323a54c9b6bf9df86772adaa080b77c8ad63a is parented directly on current protected main. The candidate changes exactly four paths from protected main: package.json, package-lock.json, this plan, and site/index.html. The first squash-equivalent alignment attempt refused because the cached predecessor pointed to ancestor 1cb8b0ca97cef16bcea0b4ed8bb6404e7b0d704d rather than exact handoff ref 178990d7ac70dd5569287a54dc95195c48d9741e. After AOS PR #649 merged cache-ancestry recovery at 2bf74425791761c3253e8112a181ed496c1cdf91, native readmit accepted the verified ancestor relation and preserved lane bytes. Native selected-source transplant applied only the four paths to current protected base, producing 1e9323a; its receipt reports providerAuthority:false and cleanupAuthority:false. The lane is still unpublished and has no PR binding. PR #647 merged the recovery plan at 77b4a99; PR #649 merged after test and budgets passed on source head 6709c626f2eed0a160cb21b8d870acc045180e5e. The dev-only AOS dependency pins the #649 merge commit. Checks below ran on the exact transplanted candidate before this plan-only revision. Local checks do not establish consumer adoption or delivery.
 
 | VCC | Status | Evidence Reference | Remaining limit |
@@ -232,6 +234,8 @@ Fresh live UI evidence: the candidate worktree served at `http://127.0.0.1:4173/
 **Next bounded action:** integrate the owner plan successors, then use owner-scoped code lanes to remove Commerce’s duplicate Graph declaration sets and Base border override, and resolve Graph’s root conflicts after PR #1239 has an explicit disposition. Add fail-closed consumer checks, then migrate only rights-cleared keys with predecessor pins and rollback receipts. **Owner:** each consumer repository owner. **Prerequisites:** a fresh START-bound plan/mission and scoped adoption receipt per consumer; Graph values are centrally permitted only for the four exact source artifacts. **Estimate:** no ETA until those owner decisions and lane receipts exist. **Caps per lane:** ≤25 paths, ≤100 kB shipped delta, ≤1 new runtime module, <600 lines/module, $0 spend, 0 model tokens. **Completion check:** each consumer independently rejects duplicate/override fixtures and proves generated output, predecessor rollback, and protected integration. **Recheck trigger:** consumer owner grants a scoped lane; native WebMCP test reopens when the browser exposes `document.modelContext`.
 
 ### ADLC boundary
+
+Historical as of 2026-10-30. The hosting owner is now identified: `agentic-commerce-os` releases this route. See release 0.9.34 below.
 
 This is an authoring-lane implementation audit, not an Integration Receipt or deployment receipt. PR #6 integrated the central registry and protected-pull-request capability on main at bc1921bbcf56e1abb11fef2593917e5459d58df1; its Integration Gate passed on head 178990d7ac70dd5569287a54dc95195c48d9741e. GitHub protection readback confirms required pull requests, strict Integration Gate, admin enforcement, and zero required approvals. PR #5 remains open at old head a1c56f8ba3c3b8892897fcdbf6d61ed09784b6b7 and conflicts with current protected main; its registry content is already represented by merged PR #6. The active AOS-pinned audit candidate is 1e9323a, based directly on protected main and limited to the four exact selected paths; native transplant completed after PR #649 repaired predecessor-cache ancestry. It remains unpublished and has no PR binding. AOS workflow root sequence 32 binds the exact lane member as the production release target, but deployment/runtime evidence and an owner-bound delivery disposition are absent. GitHub repository metadata identifies a live homepage and the route returned HTTP 200; GitHub Pages is disabled, with no GitHub deployment record/environment and no identified external-host deploy owner. Candidate paths include package and HTML changes, so the docs-only no-deploy exemption does not apply. Do not treat source publication as deployment or END ADLC closeout. PR #647 merged the recovery plan at 77b4a99a8bce0d88e8bafc384d676bc593117518; source PR #649 merged at 2bf74425791761c3253e8112a181ed496c1cdf91 after test and budgets passed at 6709c626f2eed0a160cb21b8d870acc045180e5e; the central dev-only AOS dependency pins that merge. No consumer migration, public release, or deployment is claimed. PR #5 remains open pending separate disposition. Deployment, runtime readback, rollback, and cleanup receipts remain separate.
 
@@ -380,3 +384,55 @@ Owner checks and consumer observations establish only their stated scope. Local 
 **MVP/VCC:** ROUTE-01 every row states its basis; ROUTE-02 selection toggles and survives an update only while its ID remains; ROUTE-03 invalid rows are refused without changing the list; ROUTE-04 the empty state is visible text. Owner tests are in `scripts/map-panel.test.mjs`. A 360px render in light and dark was checked locally. Consumer adoption and live acceptance are open.
 
 **GTM:** Existing map users only. No new offer or demand claim. Rollback removes the export before any consumer pins it.
+
+## Registry catalog and Production delivery — 0.9.34
+
+**PRD:** A contributor needs to find a token, component or icon, see its light, dark and black values, and learn where it is used without opening the source. The earlier page listed owners and profiles but did not show token values by purpose.
+
+**TAD:** The page is one searchable catalog with a section list beside one sheet each for colors, typography, spacing, corner radius, shadows, sizing, layout, layering, motion, borders, components, assets and token owners.
+
+- `site/registry-query.js` owns the section routes. `site/token-catalog.js` sorts pinned tokens and stores no values. `site/registry-previews.js` mounts each native component once and names its React bindings.
+- Usage notes and named text styles are read from the loaded stylesheets, so the page keeps no written copy of where a token is used.
+- `CORE_FILES` in `site/sw.js` is the only list of page files.
+- The layout follows the [Agentic Design System artifact](https://claude.ai/artifact/NHGJxNs7BFVW7Q22gJbHWb). All 236 tokens present in both had identical values when compared on 2026-12-25. The page keeps the system font stacks, the blue selection role, and its own Borders and Token owners sections.
+
+**ADR-02 — Production route owner.** `agentic-commerce-os` owns the build, deployment, verification and rollback of `airvio.co/agentic-design-system`. It uses a dedicated Pages project and edge Worker. The `huijoohwee` mirror does not serve this route, so do not add a `content/agentic-design-system` copy there. Rejected alternative: mirror the page as `agentic-graph` does. The Worker already owns the route, so a mirror would be an unused duplicate.
+
+**Update order:** design system `main` → `agentic-os` owner catalog → `agentic-graph` pin → `agentic-commerce-os` pin, projections and Graph artifact → Design System Route Release. Commerce rejects a panel stylesheet that differs from Graph's. The final step needs a person to approve the `production` environment.
+
+**MVP/VCC**
+
+| VCC | Acceptance | Evidence · 2026-12-25 |
+|---|---|---|
+| CAT-01 | Every pinned token appears once in one section. | `scripts/single-owner.test.mjs`; 278 tokens. |
+| CAT-02 | Every section, group, token, text style, preview and icon has a unique annotation target. | Browser check on desktop and phone; 440 targets. |
+| CAT-03 | Each listed React name is a real export and appears once. | `scripts/single-owner.test.mjs`. |
+| CAT-04 | A release contains every file the page loads. | Commerce release tool and `test/domain/design-system-release.test.mjs`; 62 files. |
+| CAT-05 | A repeat visit gets an unchanged file without an error. | Commerce edge test, and release readback on Dev and Production. |
+
+**Delivery receipt**
+
+| Item | Value |
+|---|---|
+| Source | `b14ff0bf1b84e6cfbe8c483b18a4f4f785a91ef5` (#234, #235) |
+| Release candidate | `agentic-commerce-os` `80b1c98156c1f58d53e3f336ec652a8092b1d35d` (#411, #412, #413) |
+| Payload | 62 files, 530,140 bytes, SHA-256 `6c61c5b05cd1cffdeb1044b99e0b147be1e54a397125a78b3d721a2aa79092c8` |
+| Release run | [51766942447](https://github.com/huijoohwee/agentic-commerce-os/actions/runs/51766942447), approved by the owner; Dev and Production readbacks passed |
+| Deployment receipt | SHA-256 `58c1c8608088f29f0c5acfcee91a2d5ec2f9f4aaade2719967d0baf866b02822` |
+| Production Worker version | `f28a4262-f757-4981-904c-211e73be3726`, active 2026-12-25T10:03:04Z |
+| Live check | Three page loads: 278 tokens, 24 components, 76 icons, 440 targets, no failed requests |
+
+The registry page is `production-verified` for this source and payload. The plan's `delivered_rung` stays `undocumented` because consumer migrations and the wider product outcomes above are not delivered.
+
+**Incident:** the first release, [run 51758912535](https://github.com/huijoohwee/agentic-commerce-os/actions/runs/51758912535), passed its checks but left the live page unreliable from about 09:09 to 10:03 UTC. The edge route answered 502 when a browser rechecked a file it already held, because it treated a 304 as a redirect. The rule predates this release, and the rebuilt page exposed it by requesting some files twice in one load. #412 fixed the route and added a repeat-visit readback. #413 made that readback wait for a deploy to reach every server.
+
+**Rollback:** the predecessor on this route is Worker version `7b6f451e-1c93-4ac6-9a66-7d14419107b3`, which has the 502 fault. Recover forward with a corrected release instead of restoring it.
+
+**Open gaps**
+
+- In windows about 1,050px wide, see-through color values wrap mid-code.
+- `agentic-sheets` cannot adopt this revision yet. Its build rejects the changed `floating-panel.css`, and it stays on its earlier pin.
+- Offline use is checked in local Chrome only, not on the live site.
+- DS-07 accessibility evidence, the five-task pilot and consumer rollback receipts remain open.
+
+**GTM:** No new offer, price or demand claim. The live catalog is available for the five-task lookup pilot, which has not been run.
