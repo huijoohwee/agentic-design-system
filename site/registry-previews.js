@@ -245,42 +245,42 @@ function dataTable() {
 const webAppToolbar = () => el("div", { className: "agentic-toolbar", role: "toolbar", ariaLabel: "Web app actions" },
   ...Object.keys(webAppActions).map(action => createWebAppActionButton(action)));
 
-/** `entry` is the package export a consumer imports. A mount returns nodes, or appends to its host. */
+/** `entry` is the package export a consumer imports, and `react` names its React bindings. A mount returns nodes, or appends to its host. */
 export const COMPONENT_GROUPS = Object.freeze([
   { label: "Panels and dialogs", components: [
-    { name: "FloatingPanel", entry: "floating-panel", note: "Tabs, controls and focus in one shell.", mount: openPanel },
-    { name: "Tabs", entry: "floating-panel", note: "One selected tab, with arrow keys.", mount: tabs },
-    { name: "Panel controls", entry: "toolbar.css", note: "Reset, minimize, restore and close.", mount: panelControls },
+    { name: "FloatingPanel", entry: "floating-panel", note: "Tabs, controls and focus in one shell.", react: ["FloatingPanelShell", "FloatingPanelCloseButton"], mount: openPanel },
+    { name: "Tabs", entry: "floating-panel", note: "One selected tab, with arrow keys.", react: ["FloatingPanelTabs"], mount: tabs },
+    { name: "Panel controls", entry: "toolbar.css", note: "Reset, minimize, restore and close.", react: ["PanelControlGroup", "PanelControlButton"], mount: panelControls },
     { name: "Editor workspace", entry: "panels.css", note: "MainPanel and BottomPanel around one stage.", mount: editorWorkspace },
-    { name: "Panel sections", entry: "sections", note: "Sticky, collapsible groups that keep their inputs.", mount: panelSections },
-    { name: "Dialog", entry: "react/panels", note: "Modal confirmation with icon and text actions.", mount: dialog },
-    { name: "Toolbar", entry: "toolbar.css", note: "Compact actions with accessible names.", mount: toolbar },
+    { name: "Panel sections", entry: "sections", note: "Sticky, collapsible groups that keep their inputs.", react: ["PanelTabHeader", "HeadingActions", "SettingsSectionHeader", "CollapsibleSection", "PanelDisclosure", "PanelScrollRegion", "ExpandCollapseAllButton"], mount: panelSections },
+    { name: "Dialog", entry: "react/panels", note: "Modal confirmation with icon and text actions.", react: ["DialogShell", "DialogActionButton"], mount: dialog },
+    { name: "Toolbar", entry: "toolbar.css", note: "Compact actions with accessible names.", react: ["CanvasToolIcon", "DesignIcon"], mount: toolbar },
   ] },
   { label: "Forms and menus", components: [
-    { name: "Key, type, value rows", entry: "ktv", note: "One row for each value that can be edited alone.",
+    { name: "Key, type, value rows", entry: "ktv", note: "One row for each value that can be edited alone.", react: ["KeyTypeValueRow", "KeyTypeValueRows"],
       mount: () => createKeyTypeValueRows({ rows: [numberRow("ktv-preview-minimum", "Capacity minimum"), numberRow("ktv-preview-maximum", "Capacity maximum")] }) },
-    { name: "Dropdown", entry: "dropdown/native", note: "A native select with the shared menu.", mount: dropdown },
-    { name: "Hover help", entry: "hover", note: "The same help on hover and focus.", mount: hoverHelp },
+    { name: "Dropdown", entry: "dropdown/native", note: "A native select with the shared menu.", react: ["SemanticSelect", "DropdownMenuSurface", "PanelMenuItem"], mount: dropdown },
+    { name: "Hover help", entry: "hover", note: "The same help on hover and focus.", react: ["NativeTitleTooltip"], mount: hoverHelp },
     { name: "Inline editor", entry: "inline-editor", note: "One draft field; the host decides what to save.", mount: inlineEditor },
     { name: "Calendar", entry: "calendar", note: "Date choice within a limit.", mount: calendar },
     { name: "Transit control", entry: "transit-control", note: "Starting stop and time budget.", mount: transit },
-    { name: "Color palette", entry: "color", note: "Swatches and channels for one hex value.", mount: colorPalette },
-    { name: "Markdown editor", entry: "markdown", note: "Formatting commands on a plain text field.", mount: markdown },
+    { name: "Color palette", entry: "color", note: "Swatches and channels for one hex value.", react: ["ColorPalette", "ColorPicker"], mount: colorPalette },
+    { name: "Markdown editor", entry: "markdown", note: "Formatting commands on a plain text field.", react: ["MarkdownEditor", "MarkdownToolbar"], mount: markdown },
   ] },
   { label: "Dashboard", components: [
-    { name: "Card grid", entry: "dashboard", note: "Accent, title, copy and columns.", mount: () => dashboard().DashboardCardGrid({ ariaLabel: "Example cards", columns: 3, headingLevel: 4, cards: [
+    { name: "Card grid", entry: "dashboard", note: "Accent, title, copy and columns.", react: ["DashboardCanvasLayout", "DashboardCardGrid"], mount: () => dashboard().DashboardCardGrid({ ariaLabel: "Example cards", columns: 3, headingLevel: 4, cards: [
       { id: "one", accent: "primary", eyebrow: "Primary", title: "Coverage", description: "Four pinned profiles." },
       { id: "two", accent: "secondary", eyebrow: "Secondary", title: "Consumers", description: "Read-only projections." },
       { id: "three", accent: "success", eyebrow: "Success", title: "Checks", description: "One owner for each key." }] }) },
-    { name: "Primitives", entry: "dashboard", note: "Heading, text, divider, container and disclosure.", mount: dashboardPrimitives },
+    { name: "Primitives", entry: "dashboard", note: "Heading, text, divider, container and disclosure.", react: ["DashboardPrimitive"], mount: dashboardPrimitives },
     { name: "Range", entry: "dashboard/range", note: "Open, high, low and close on one scale.", mount: range },
   ] },
   { label: "Content and navigation", components: [
-    { name: "Tree", entry: "source-explorer", note: "Folders and files with ancestor guides.", mount: tree },
-    { name: "Collection", entry: "collection-layout", note: "List, card and grid from one item.", mount: collection },
-    { name: "Data table", entry: "collection-layout.css", note: "Headers and cells that fill or scroll their frame.", mount: dataTable },
-    { name: "Web app actions", entry: "toolbar.css", note: "Share, export and open file.", mount: webAppToolbar },
-    { name: "Viewer", entry: "viewer", note: "Read and edit on the same surface.", mount: viewer },
+    { name: "Tree", entry: "source-explorer", note: "Folders and files with ancestor guides.", react: ["TreeScope", "TreeSectionHeader"], mount: tree },
+    { name: "Collection", entry: "collection-layout", note: "List, card and grid from one item.", react: ["CollectionCardPreview"], mount: collection },
+    { name: "Data table", entry: "collection-layout.css", note: "Headers and cells that fill or scroll their frame.", react: ["TableToolbar"], mount: dataTable },
+    { name: "Web app actions", entry: "toolbar.css", note: "Share, export and open file.", react: ["WebAppActionIcon"], mount: webAppToolbar },
+    { name: "Viewer", entry: "viewer", note: "Read and edit on the same surface.", react: ["ViewerSurface", "CodeBlock"], mount: viewer },
     { name: "Skills and commands", entry: "skills-commands", note: "A searchable command reference.", mount: skills },
   ] },
 ]);

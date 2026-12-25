@@ -72,6 +72,31 @@ function themeBindings() {
   return new Map([...adapter].filter(name => name.startsWith("--")).map(name => [name, adapter.getPropertyValue(name).trim()]));
 }
 
+/** Read which shared classes use each variable from the loaded stylesheets, so usage notes cannot go stale. */
+function tokenUses() {
+  const uses = new Map();
+  const visit = rules => {
+    for (const rule of rules) {
+      if (rule.styleSheet) visit(rule.styleSheet.cssRules);
+      if (rule.cssRules) visit(rule.cssRules);
+      const classes = rule.selectorText?.match(/\.agentic-[\w-]+/gu);
+      if (!classes) continue;
+      for (const [, variable] of rule.style.cssText.matchAll(/var\((--[\w-]+)/gu)) {
+        if (!uses.has(variable)) uses.set(variable, new Set());
+        for (const name of classes) uses.get(variable).add(name);
+      }
+    }
+  };
+  for (const sheet of document.styleSheets) visit(sheet.cssRules);
+  return uses;
+}
+
+function usage(token, uses) {
+  const names = [...uses.get(token.cssVar) ?? []], shown = names.slice(0, 4).join(", ");
+  if (!names.length) return "No shared class on this page reads it directly.";
+  return `Used by ${shown}${names.length > 4 ? ` and ${names.length - 4} more` : ""}.`;
+}
+
 /* Token views */
 const profileOrder = ["shared-ui", "graph", "base", "commerce"];
 const isLightOnly = profileId => profileId === "commerce";
@@ -101,9 +126,12 @@ function hex(value) {
 }
 
 function swatch(value, theme) {
-  const node = el("span", { className: "agentic-icon-badge registry-swatch", ariaHidden: "true" }, el("span"));
+  const node = el("span", { className: "agentic-color-swatch registry-swatch", ariaHidden: "true" }, el("span"));
   node.style.colorScheme = theme === "light" ? "light" : "dark";
-  node.firstChild.style.backgroundColor = value;
+  // A see-through color shows its solid hue on the left and its real opacity on the right.
+  const [solid, opacity] = hex(value);
+  if (opacity) node.firstChild.style.backgroundImage = `linear-gradient(90deg, ${solid} 50%, ${value} 50%)`;
+  else node.firstChild.style.backgroundColor = value;
   return node;
 }
 
@@ -181,14 +209,42 @@ function lineFor(token, tokens) {
   return tokens.find(item => names.includes(item.cssVar));
 }
 
-function note(token, profileName) {
-  const text = `${token.cssVar}\n${profileName}, ${token.key}\nType: ${token.type}`;
+function note(token, profileName, uses) {
+  const text = `${token.cssVar}\n${profileName}, ${token.key}\nType: ${token.type}\n${usage(token, uses)}`;
   const button = el("button", { type: "button", className: "agentic-toolbar-item", ariaLabel: `Usage notes: ${token.cssVar.slice(2)}`, title: text }, createDesignIcon("FileText"));
   button.dataset.iconOnly = "";
   return button;
 }
 
-function renderTokenSection(section, catalog, names) {
+/* Named styles come from the shared rules themselves: the page renders each one and reports what it computes to. */
+const TEXT_STYLES = Object.freeze([
+  { name: "body", use: 'data-dashboard-primitive="text"', note: "Default copy, rows, controls and menus.", apply: node => { node.dataset.dashboardPrimitive = "text"; } },
+  { name: "section-title", use: "agentic-panel-title", note: "Panel and section titles.", apply: node => { node.className = "agentic-panel-title"; } },
+  { name: "page-heading", use: 'data-dashboard-primitive="heading"', note: "Dashboard heading.", apply: node => { node.dataset.dashboardPrimitive = "heading"; } },
+  { name: "mono-detail", use: "agentic-mono-detail", note: "Values, code, keys and timestamps.", apply: node => { node.className = "agentic-mono-detail"; } },
+]);
+
+function renderTextStyles() {
+  const rows = TEXT_STYLES.map(({ name, use, note: text, apply }) => {
+    const specimen = el("div", {}, "The quick brown fox jumps over the lazy dog");
+    apply(specimen);
+    const icon = el("button", { type: "button", className: "agentic-toolbar-item", ariaLabel: `Usage notes: ${name}`, title: `${text}\nApply ${use}` }, createDesignIcon("FileText"));
+    icon.dataset.iconOnly = "";
+    const node = row([target(copyButton(name, use), "text-style", name)], [[el("div", { className: "registry-specimen" }, specimen)], icon], `${name} ${use} ${text}`);
+    node.specimen = specimen;
+    return node;
+  });
+  const part = group("typography", "Text styles", table("Text styles", ["Name", "Preview", "Notes"], rows));
+  $("#typography > .registry-sheet-header").after(part);
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  for (const { specimen } of rows) {
+    const { fontFamily, fontSize, lineHeight, fontWeight } = getComputedStyle(specimen);
+    const rem = value => `${parseFloat(value) / root}rem`;
+    specimen.parentElement.after(chip([`${fontFamily.split(",")[0]} · ${rem(fontSize)} · ${rem(lineHeight)}`, fontWeight]));
+  }
+}
+
+function renderTokenSection(section, catalog, names, uses) {
   const view = tokenViews[section.id] ?? plainView;
   const label = SECTION_ROUTES.find(route => route.id === section.id).label;
   const groups = [...section.groups].sort((a, b) => profileOrder.indexOf(a.profileId) - profileOrder.indexOf(b.profileId));
@@ -201,7 +257,7 @@ function renderTokenSection(section, catalog, names) {
         const line = lines.get(token);
         const copies = [token, line].filter(Boolean).map(item =>
           target(copyButton(item.cssVar.slice(2), `var(${item.cssVar})`), "token", item.cssVar));
-        const node = row(copies, [...view.cells(token, profileId, catalog, line), note(token, names.get(profileId))]);
+        const node = row(copies, [...view.cells(token, profileId, catalog, line), note(token, names.get(profileId), uses)]);
         node.dataset.record = [token, line].filter(Boolean).map(item => item.id).join(" ");
         return node;
       });
@@ -217,8 +273,9 @@ function renderComponents() {
   for (const { label, components } of COMPONENT_GROUPS) {
     const rows = components.map(component => {
       const preview = target(el("section", { className: "registry-preview", ariaLabel: `${component.name} preview` }), "component", component.name);
-      const node = row([component.name, el("p", {}, component.note), el("code", {}, component.entry)], [preview],
-        `${component.name} ${component.note} ${component.entry}`);
+      const node = row([component.name, el("p", {}, component.note), el("code", {}, component.entry),
+        ...component.react ? [el("p", {}, `React: ${component.react.join(", ")}`)] : []], [preview],
+        `${component.name} ${component.note} ${component.entry} ${component.react?.join(" ") ?? ""}`);
       node.preview = [preview, component];
       return node;
     });
@@ -387,7 +444,9 @@ async function loadRegistry() {
   const tokens = buildTokenCatalog(profiles, themeBindings());
   const names = new Map(manifests.map(manifest => [manifest.id, manifest.name]));
   const host = $("#token-sections");
-  host.append(...tokens.sections.map(section => renderTokenSection(section, tokens, names)));
+  const uses = tokenUses();
+  host.append(...tokens.sections.map(section => renderTokenSection(section, tokens, names, uses)));
+  renderTextStyles();
   host.removeAttribute("aria-busy");
   renderAssets(library);
   renderOwners(catalog.registry, context.profiles);

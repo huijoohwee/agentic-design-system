@@ -1,4 +1,4 @@
-const CACHE_NAME = "agentic-design-system-registry-r58";
+const CACHE_NAME = "agentic-design-system-registry-r59";
 // Every file the page loads, once. scripts/single-owner.test.mjs compares this list with the page's real imports.
 const CORE_FILES = [
   "./", "./favicon.svg", "./THIRD-PARTY-NOTICES.txt",

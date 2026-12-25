@@ -110,6 +110,13 @@ test('each component preview has one entry backed by a public export', () => {
   assert.ok(names.length > 0)
   assert.deepEqual(duplicates(names.map(([, name]) => name)), [])
   for (const [, name, entry] of names) assert.ok(exports['./' + entry], `${name} names a missing export`)
+  // Each React binding is listed once, beside the one preview that shows it.
+  const sources = readdirSync(new URL('../packages/', import.meta.url), { recursive: true }).filter(path => /\.tsx?$/u.test(path) && !/node_modules/u.test(path))
+    .map(path => readFileSync(new URL('../packages/' + path, import.meta.url), 'utf8')).join('\n')
+  const bindings = [...previews.matchAll(/ react: \[([^\]]+)\]/gu)].flatMap(([, list]) => JSON.parse(`[${list}]`))
+  assert.ok(bindings.length > 0)
+  assert.deepEqual(duplicates(bindings), [])
+  for (const name of bindings) assert.match(sources, new RegExp(`export (?:(?:const|function) (?:\\{[^}]*)?|\\{[^}]*)\\b${name}\\b`, 'u'), `${name} is not a React export`)
 })
 
 test('the local server serves every page file and keeps no copy of the list', async t => {
