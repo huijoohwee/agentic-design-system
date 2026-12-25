@@ -1,19 +1,19 @@
 ---
 title: "Agentic Design System — Shared Ownership and Singleton Tokens"
 doc_type: "PRD-TAD-ADR-MVP-GTM"
-version: "0.9.34"
-revision: "0.9.34"
+version: "0.9.35"
+revision: "0.9.35"
 date: "2026-10-29"
 updated_date: "2026-12-25"
 lang: "en-US"
 frontmatter_contract: "required"
 owner: "Design-system product function"
 continuity_id: "DESIGN-TOKEN-ADOPTION-001"
-prd_revision: "0.9.34"
-tad_revision: "0.9.34"
-adr_revision: "0.9.34"
-mvp_revision: "0.9.34"
-gtm_revision: "0.9.34"
+prd_revision: "0.9.35"
+tad_revision: "0.9.35"
+adr_revision: "0.9.35"
+mvp_revision: "0.9.35"
+gtm_revision: "0.9.35"
 local_rung: "dev-proven"
 delivered_rung: "undocumented"
 lane: "authoring"
@@ -37,7 +37,7 @@ runtime_readiness_policy: "fail-closed"
 
 # Agentic Design System — Shared Ownership and Singleton Tokens
 
-**Join:** `DESIGN-TOKEN-ADOPTION-001@0.9.34` supersedes `0.9.33` in this existing joined artifact. This increment rebuilds the registry page as one searchable catalog and records its first verified Production release since 2026-11-09. See [Registry catalog and Production delivery](#registry-catalog-and-production-delivery--0934). Earlier source and delivery observations below remain historical evidence, not activation authority.
+**Join:** `DESIGN-TOKEN-ADOPTION-001@0.9.35` supersedes `0.9.34` in this existing joined artifact. This increment records how a design system change now reaches its consumers, and which consumer pages have not been released yet. See [Consumer pin promotion](#consumer-pin-promotion--0935). Earlier source and delivery observations below remain historical evidence, not activation authority.
 
 ## Shared FloatingPanel radius
 
@@ -437,3 +437,34 @@ The registry page is `production-verified` for this source and payload. The plan
 - DS-07 accessibility evidence, the five-task pilot and consumer rollback receipts remain open.
 
 **GTM:** No new offer, price or demand claim. The live catalog is available for the five-task lookup pilot, which has not been run.
+
+## Consumer pin promotion — 0.9.35
+
+**PRD:** A maintainer changing a shared style needs every consumer to receive it without editing each repository by hand. Until 2026-12-25 promotion stopped whenever the design system pin moved in `agentic-commerce-os` or a vendored design file changed in `agentic-sheets`.
+
+**TAD:** `agentic-os` owns promotion. Its pin workflow reads the owner catalog and opens one pull request per consumer, which merges itself once that repository's rules are met.
+
+- Commerce writes its own shared UI receipt in `sync-source`. Promotion leaves that receipt alone, then checks it against the static release ([agentic-os#1058](https://github.com/huijoohwee/agentic-os/pull/1058)).
+- Sheets lists a digest for each vendored file. Promotion advances each one after matching the old and new bytes to their owner ([#1060](https://github.com/huijoohwee/agentic-os/pull/1060)).
+- The design consumer matrix registers each delivered stylesheet copy. An altered copy is still refused ([#1057](https://github.com/huijoohwee/agentic-os/pull/1057), [#1063](https://github.com/huijoohwee/agentic-os/pull/1063)).
+
+**MVP/VCC**
+
+| VCC | Acceptance | Evidence · 2026-12-25 |
+|---|---|---|
+| PROMO-01 | A design pin advance prepares a Sheets update with matching digests. | [agentic-sheets#99](https://github.com/huijoohwee/agentic-sheets/pull/99) merged by the workflow; 15 vendored files match their owner. |
+| PROMO-02 | A design pin advance prepares a Commerce update. | Replay on Commerce data from before the manual update. A live design pin advance has not run yet. |
+| PROMO-03 | A file whose bytes cannot be proven stops the update. | `scripts/sheets-design-receipts.test.mjs` in `agentic-os`. |
+| PROMO-04 | Registered consumers finish one promotion run without an error. | [Run 51784244031](https://github.com/huijoohwee/agentic-os/actions/runs/51784244031). |
+
+**Adoption state · 2026-12-25:** `agentic-graph`, `agentic-commerce-os`, `agentic-sheets` and `agentic-base` pin `b14ff0b` on `main`. Source adoption is not a release of those products.
+
+**Still manual in Commerce:** refresh the Graph artifact when a shared panel style changes, and add files that are new to the registry page to the release list.
+
+**Open gaps**
+
+- The Commerce app at `airvio.co/agentic-commerce-os` was last released on 2026-11-29. Five stylesheets merged in [agentic-commerce-os#411](https://github.com/huijoohwee/agentic-commerce-os/pull/411) are therefore not live there: `floating-panel.css`, `graph-data-view.css`, `panel-section.css`, `planning-explorer.css` and `skills-commands.css`. The registry page itself is live.
+- The Commerce delivery ledger has no row yet for the 0.9.34 registry release (#412, #413).
+- The gaps listed under 0.9.34 remain open.
+
+**GTM:** No new offer, price or demand claim. Rollback of a consumer update is a revert of its promotion pull request. The next promotion run proposes the current pins again, so correct the source first.
