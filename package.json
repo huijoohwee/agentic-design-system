@@ -166,11 +166,12 @@
     "sync:canonical": "agentic-os canonical-sync",
     "dev": "node scripts/dev.mjs",
     "check:design-system": "node scripts/check-public-release.mjs && node scripts/check-annotation-targets-browser.mjs",
-    "mcp": "node scripts/design-registry.mjs mcp"
+    "mcp": "node scripts/design-registry.mjs mcp",
+    "predev": "node node_modules/agentic-os/bin/installed-dependencies.mjs"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",
-    "agentic-os": "https://codeload.github.com/huijoohwee/agentic-os/tar.gz/e0b11902bd463a7b70598e78d3d49cce15d8e3a6",
+    "agentic-os": "https://codeload.github.com/huijoohwee/agentic-os/tar.gz/02ba4c85d07ff95b30596e78322a7fef5851f216",
     "playwright": "1.62.1"
   }
 }
