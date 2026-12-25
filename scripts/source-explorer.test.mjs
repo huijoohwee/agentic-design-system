@@ -51,19 +51,19 @@ test('tree labels share dropdown option geometry and selection on desktop and to
         const rect = node => { const r = node.getBoundingClientRect(); return [r.width, r.height] }
         const slot = disclosure.getBoundingClientRect(), label = disclosure.parentElement.querySelector('.agentic-tree-label').getBoundingClientRect()
         const probe = document.createElement('span')
-        probe.style.paddingBlock = 'var(--agentic-control-padding-block)'
+        probe.style.blockSize = 'var(--agentic-control-height)'
         option.parentElement.append(probe)
-        const tokenPadding = getComputedStyle(probe).paddingBlockStart
+        const tokenHeight = getComputedStyle(probe).blockSize
         probe.remove()
         const style = getComputedStyle(option)
         return { disclosure: rect(disclosure), optionHeight: rect(option)[1], glyph: rect(glyph),
           centered: slot.top + slot.height / 2 === label.top + label.height / 2,
-          padding: [style.paddingBlockStart, style.paddingBlockEnd], tokenPadding }
+          padding: [style.paddingBlockStart, style.paddingBlockEnd], tokenHeight }
       })
       assert.equal(controls.disclosure[0], controls.disclosure[1], `square disclosure at ${width}px`)
       assert.ok(controls.disclosure[1] <= controls.optionHeight && controls.centered, `centered disclosure at ${width}px`)
-      assert.deepEqual(controls.padding, [controls.tokenPadding, controls.tokenPadding], `shared block padding at ${width}px`)
-      assert.ok(parseFloat(controls.tokenPadding) > 0)
+      assert.deepEqual(controls.padding, ['0px', '0px'], `shared block padding at ${width}px`)
+      assert.equal(controls.optionHeight, parseFloat(controls.tokenHeight), `shared control height at ${width}px`)
       const rowGaps = await page.evaluate(() => {
         const rows = [...document.querySelectorAll('.agentic-tree-row')]
         const options = [...document.querySelector('.agentic-menu-items').children]
