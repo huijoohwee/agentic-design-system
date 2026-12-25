@@ -66,6 +66,20 @@ contains static public assets, not consumer records. For cache-content changes, 
 a run-owned context and measure cold install and warm reuse separately. Do not clear the browser
 profile or unrelated origin storage to claim a storage saving.
 
+## One owner for each part of the page
+
+The registry page has a searchable section list beside one sheet for each kind of token, the live components, the assets and the token owners. Each part has one source:
+
+- [Section routes](site/registry-query.js) name and order the sections for the page, search and the agent tools.
+- [The token catalog](site/token-catalog.js) sorts every pinned token into one section and reads its light, dark and black values. It stores no values.
+- [The preview list](site/registry-previews.js) mounts each live component from its native runtime. Add a component there once.
+- [The theme script](site/theme.js) applies light, dark or black before first paint and remembers the choice.
+- `CORE_FILES` in [the service worker](site/sw.js) is the only list of page files. The local server reads it for each request, so a new file needs no restart.
+
+Every section, group, token, preview and icon carries a unique `data-selection-target`, such as `section.colors`, `token.kg-accent` or `component.tree`. An annotation tool can use it to name the exact part a person picked. The browser check scrolls to each one on desktop and phone and fails if it is unnamed, duplicated, covered or hidden.
+
+`scripts/single-owner.test.mjs` fails when a shared selector, stylesheet, package entry, page section, preview or cached file has a second copy, when a versioned `?v=` address returns, when a token is missing from the page, or when a test sits where the release check does not run it.
+
 ## Verify
 
 The GitHub Actions **Integration Gate** checks JavaScript syntax, the catalog and owner-registry
@@ -104,7 +118,7 @@ Icon presentation uses the same shared profile: stroke width, control padding, p
 
 A dashboard card uses `.agentic-panel-card` for the shared panel border, radius, background, and padding. The selected card or row adds `.agentic-selection-outline`, which draws the shared 1px perimeter and reinforces the leading edge, and `data-agentic-selected="true"`. Its direct child `.agentic-selection-toolbar` is shown only while that surface is selected. A dashboard disclosure puts one `data-selection-target` on the `details` element, so a hit on the summary or the body selects that same disclosure.
 
-MainPanel, FloatingPanel, BottomPanel, and Editor Workspace layout share one owner: [the panel stylesheet](site/floating-panel.css), [the shared UI profile](site/tokens/shared-ui-profile.json), [the panel-control runtime](site/toolbar-icons.js), and the candidate React API at `agentic-design-system/react/panels`. The profile owns panel dimensions, gap, surface colors, border, radius, and shadow. The runtime owns control roles, order, glyph and accessible-label rendering, action binding, and minimized visibility. The React adapter owns shared markup, keyboard behavior, and the panel shell contract; consumers provide content, view state, placement callbacks, and product actions. Consumers pin exact source revisions; competing panel variants and local visual or behavior overrides are forbidden. Base's current React shell location is migration residue, not a second owner; the clean cutover removes it and consumers import this API directly. Canvas OS consumes Graph's UI. See **Components → Shared Editor Workspace** in the registry for desktop and mobile previews.
+MainPanel, FloatingPanel, BottomPanel, and Editor Workspace layout share one owner: [the panel stylesheet](site/floating-panel.css), [the shared UI profile](site/tokens/shared-ui-profile.json), [the panel-control runtime](site/toolbar-icons.js), and the candidate React API at `agentic-design-system/react/panels`. The profile owns panel dimensions, gap, surface colors, border, radius, and shadow. The runtime owns control roles, order, glyph and accessible-label rendering, action binding, and minimized visibility. The React adapter owns shared markup, keyboard behavior, and the panel shell contract; consumers provide content, view state, placement callbacks, and product actions. Consumers pin exact source revisions; competing panel variants and local visual or behavior overrides are forbidden. Base's current React shell location is migration residue, not a second owner; the clean cutover removes it and consumers import this API directly. Canvas OS consumes Graph's UI. See **Components → Editor workspace** in the registry for desktop and mobile previews.
 
 The Agent Mission dashboard renderer owns the shell, overview cards and optional evidence sections. React hosts import `DashboardCanvasLayout`, `DashboardCardGrid` and `DashboardPrimitive` from `agentic-design-system/react/dashboard`. Native hosts call `createNativeDashboard(document)` from `agentic-design-system/dashboard` to obtain the same three renderers and pass text or DOM nodes as slots. Both use the shared profile and collection stylesheet.
 

@@ -15,7 +15,7 @@ const expectedFiles = [
   "site/annotation-targets.js", "site/annotation-targets.d.ts",
   "site/dashboard-range.mjs", "site/dashboard-range.css", "site/dashboard-range.d.mts",
   "site/dashboard.mjs", "site/dashboard.d.mts", "packages/react-dashboard/src/index.ts", "scripts/dashboard-renderer.test.mjs",
-  "site/transit-control.mjs", "site/transit-control.d.mts", "site/transit-control.css", "test/transit-control.test.mjs",
+  "site/transit-control.mjs", "site/transit-control.d.mts", "site/transit-control.css", "scripts/transit-control.test.mjs",
   "site/calendar.mjs", "site/calendar.d.mts", "site/calendar.css", "site/popover-surface.css", "scripts/calendar.test.mjs",
   "site/dropdown-menu.js", "site/dropdown-menu.d.ts", "site/native-select.js", "site/native-select.d.ts",
   "packages/react-dropdown/src/index.tsx", "scripts/dropdown.test.mjs",
@@ -65,7 +65,7 @@ const expectedFiles = [
   "scripts/key-type-value.test.mjs",
   "scripts/hover.test.mjs",
   "site/THIRD-PARTY-NOTICES.txt",
-  "site/app.js",
+  "site/app.js", "site/theme.js", "site/token-catalog.js", "site/registry-previews.js", "scripts/single-owner.test.mjs",
   "site/catalog.json",
   "site/catalog.schema.json",
   "site/favicon.svg",
@@ -154,10 +154,10 @@ function verifyContentSecurityPolicy(indexHtml) {
 async function assertFloatingPanelOwnerContract(indexHtml) {
   const triggerIdCount = [...indexHtml.matchAll(/\bid="floating-panel-preview-trigger"/gu)].length;
   const panelIdCount = [...indexHtml.matchAll(/\bid="panel-preview"/gu)].length;
-  const triggerUsesSharedDock = /<button\b(?=[^>]*\bid="floating-panel-preview-trigger")(?=[^>]*\bdata-icon-only)(?=[^>]*\bdata-dock-edge="end")(?=[^>]*\baria-label="FloatingPanel")[^>]*>\s*<svg\b[^>]*data-agentic-design-icon="SlidersHorizontal"[^>]*><\/svg>\s*<\/button>/u.test(indexHtml);
+  const triggerUsesSharedIcon = /<button\b(?=[^>]*\bid="floating-panel-preview-trigger")(?=[^>]*\bdata-icon-only)(?=[^>]*\baria-label="FloatingPanel")[^>]*>\s*<svg\b[^>]*data-agentic-design-icon="SlidersHorizontal"[^>]*><\/svg>\s*<\/button>/u.test(indexHtml);
   const tabKeys = [...indexHtml.matchAll(/data-panel-tab="([^"]+)"/gu)].map(([, key]) => key);
   const panelRuntime = await readFile(resolve(root, 'site/floating-panel.js'), 'utf8');
-  if (triggerIdCount !== 1 || panelIdCount !== 1 || !triggerUsesSharedDock
+  if (triggerIdCount !== 1 || panelIdCount !== 1 || !triggerUsesSharedIcon
     || tabKeys.join(',') !== 'agent-tools,console,setup-guide' || /role="tablist"/u.test(indexHtml)
     || !panelRuntime.includes('updatePanelControlGroup(controls, { actions: { close } })')) {
     fail("FloatingPanel preview must supply its three tab contents to the shared native shell and controls");

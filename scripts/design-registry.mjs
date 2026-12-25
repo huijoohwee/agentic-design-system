@@ -12,6 +12,7 @@ import {
   invokeRegistryTool,
   REGISTRY_TOOL_DEFINITIONS,
   registerWebMcpTools,
+  SECTION_ROUTES,
   searchRegistry,
   validateRegistryContext,
 } from "../site/registry-query.js";
@@ -23,6 +24,7 @@ const keyPattern = /^[a-z0-9][a-z0-9.-]*(?::[a-z0-9][a-z0-9.-]*)*$/u;
 const variablePattern = /^--[a-z][a-z0-9-]*$/u;
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
 const fail = message => { throw new Error(`Design registry invalid: ${message}`); };
+const packageVersion = JSON.parse(await readFile(resolve(root, "package.json"), "utf8")).version;
 const MCP_PROTOCOL_VERSION = "2025-11-25";
 const MAX_MCP_MESSAGE_BYTES = 65_536;
 
@@ -122,7 +124,7 @@ export function handleMcpMessage(message, context, state = { initialized: false 
       result: {
         protocolVersion: MCP_PROTOCOL_VERSION,
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "agentic-design-system-registry", version: "0.5.0" },
+        serverInfo: { name: "agentic-design-system-registry", version: packageVersion },
         instructions: "Read-only local design ownership registry. Search and get return checked-in data only.",
       },
     };
@@ -152,7 +154,7 @@ export function handleMcpMessage(message, context, state = { initialized: false 
 function assertMachineInvocation(catalog, profiles) {
   const context = { catalog, profiles };
   const sectionsOnly = searchRegistry(catalog, profiles, "/").results;
-  if (sectionsOnly.length !== 7 || sectionsOnly.some(row => row.kind !== "section")) fail("/ must resolve only to local sections");
+  if (sectionsOnly.length !== SECTION_ROUTES.length || sectionsOnly.some(row => row.kind !== "section")) fail("/ must resolve only to local sections");
   const byOwner = searchRegistry(catalog, profiles, "@agentic-graph");
   if (!byOwner.results.some(row => row.kind === "owner" && row.ownerId === "agentic-graph")
     || !byOwner.results.some(row => row.kind === "profile" && row.id === "profile:graph")) fail("@owner search missed Graph's exact granted profile");

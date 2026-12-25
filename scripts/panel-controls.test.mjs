@@ -449,7 +449,7 @@ test('window-controls-overlay geometry, app-region guards, convertible input-mod
     assert.doesNotMatch(css, /--agentic-(?:row|control)-height\s*:/u)
   }
 
-  assert.match(swSource, /const CACHE_NAME = "agentic-design-system-rich-text-v0\.5\.0-draft-registry-r56";/u)
+  assert.match(swSource, /const CACHE_NAME = "agentic-design-system-registry-r58";/u)
 })
 
 test('inline text chips use one shared presentation for links and labels', () => {

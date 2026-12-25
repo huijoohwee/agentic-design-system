@@ -29,6 +29,27 @@ try {
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
+    // Every part of the page must be nameable: sections, groups, tokens, previews and assets.
+    await page.waitForFunction(() => document.querySelector('#assets [data-selection-target="icon.search"]'));
+    const pageReport = await page.evaluate(async () => {
+      const { assertAnnotationTargets } = await import('./annotation-targets.js');
+      const { SECTION_ROUTES } = await import('./registry-query.js');
+      const { COMPONENT_GROUPS } = await import('./registry-previews.js');
+      const failed = [...document.querySelectorAll('[data-preview-error]')].map(node => node.textContent);
+      if (failed.length) throw new Error(failed.join('; '));
+      const report = assertAnnotationTargets(document, { minTargets: 400, scrollIntoView: true, checkOverlayStylesheet: true });
+      const names = new Set(report.targets.map(target => target.name));
+      const missing = SECTION_ROUTES.map(route => 'section.' + route.id).filter(name => !names.has(name));
+      const previews = report.targets.filter(target => target.name.startsWith('component.')).length;
+      const expected = COMPONENT_GROUPS.reduce((total, group) => total + group.components.length, 0);
+      const copies = report.targets.filter(target => target.name.startsWith('token.')).length;
+      scrollTo(0, 0);
+      return { count: report.targetCount, missing, previews, expected, copies };
+    });
+    assert.deepEqual(pageReport.missing, [], device + ' sections without an annotation target');
+    assert.equal(pageReport.previews, pageReport.expected, device + ' component annotation targets');
+    assert.equal(pageReport.copies, 278, device + ' token annotation targets');
+    process.stdout.write(`${device} whole-page annotation targets passed: ${pageReport.count}\n`);
     const trigger = page.locator('[data-selection-target="floating-panel-preview-trigger"]');
     await trigger.waitFor({ state: 'visible' });
     await page.locator('#dashboard-primitives').waitFor({ state: 'visible' });

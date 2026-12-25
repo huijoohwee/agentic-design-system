@@ -23,19 +23,22 @@ if (!/^(?:0|[1-9][0-9]{0,4})$/u.test(portText) || Number(portText) > 65535) {
   throw new Error("PORT must be an integer from 0 to 65535");
 }
 
-const files = new Set([
-  "viewer-surface.js", "viewer-surface.css", "markdown.js", "markdown-parser.js", "color.js", "rich-text.css", "panel-section.js", "panel-section.css", "panels.css",
-  "collection-layout.js", "collection-layout.css",
-  "key-type-value.js", "hover.js", "hover-text.js", "hover.css", "icons.json", "index.html", "skills-commands.js", "skills-commands.css", "floating-panel.js", "floating-panel.css", "toolbar.css", "toolbar-icons.js", "dashboard-columns.js", "registry.css", "app.js", "registry-query.js", "sw.js", "favicon.svg", "catalog.json", "catalog.schema.json", "THIRD-PARTY-NOTICES.txt",
-  "tokens/commerce-profile.json", "tokens/base-profile.json", "tokens/graph-profile.json", "tokens/shared-ui-profile.json",
-  "ui-intent-palette.json", "vendor/commerce-theme.css", "vendor/base-profile.css", "vendor/graph-profile.css", "vendor/shared-ui-profile.css",
-]);
-// Serve browser entry points straight from the package's public export map.
-const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
-for (const entry of Object.values(pkg.exports)) {
-  const target = typeof entry === 'string' ? entry : entry.import ?? entry.default;
-  if (target?.startsWith('./site/') && /\.(?:m?js|css|json)$/.test(target)) files.add(target.slice(7));
+// The offline list names what the page loads; the export map names what consumers load. Serve those and nothing else.
+// Read both for each request, so a running server never refuses a file that was added after it started.
+async function publicFiles() {
+  const [worker, manifest] = await Promise.all([
+    readFile(resolve(site, "sw.js"), "utf8"), readFile(new URL("../package.json", import.meta.url), "utf8")]);
+  const coreFiles = /const CORE_FILES = (\[[\s\S]*?\]);/u.exec(worker)?.[1];
+  if (!coreFiles) throw new Error("site/sw.js must declare CORE_FILES");
+  const files = new Set(["index.html", "sw.js", "catalog.schema.json",
+    ...[...coreFiles.matchAll(/"\.\/([^"]+)"/gu)].map(([, path]) => path)]);
+  for (const entry of Object.values(JSON.parse(manifest).exports)) {
+    const target = typeof entry === 'string' ? entry : entry.import ?? entry.default;
+    if (target?.startsWith('./site/') && /\.(?:m?js|css|json)$/.test(target)) files.add(target.slice(7));
+  }
+  return files;
 }
+await publicFiles();
 const types = new Map([
   [".mjs", "text/javascript; charset=utf-8"],
   [".css", "text/css; charset=utf-8"], [".html", "text/html; charset=utf-8"],
@@ -43,7 +46,7 @@ const types = new Map([
   [".txt", "text/plain; charset=utf-8"], [".svg", "image/svg+xml"],
 ]);
 async function readPublicFile(relativePath) {
-  if (!files.has(relativePath)) return null;
+  if (!(await publicFiles()).has(relativePath)) return null;
   const path = resolve(site, relativePath);
   if (!path.startsWith(`${site}${sep}`)) return null;
   const handle = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
