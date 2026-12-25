@@ -72,7 +72,8 @@ The registry page has a searchable section list beside one sheet for each kind o
 
 - [Section routes](site/registry-query.js) name and order the sections for the page, search and the agent tools.
 - [The token catalog](site/token-catalog.js) sorts every pinned token into one section and reads its light, dark and black values. It stores no values.
-- [The preview list](site/registry-previews.js) mounts each live component from its native runtime. Add a component there once.
+- [The preview list](site/registry-previews.js) mounts each live component from its native runtime and names its React bindings, so search finds either name. Add a component there once.
+- Usage notes and named text styles are read from the loaded stylesheets. The page keeps no written copy of where a token is used.
 - [The theme script](site/theme.js) applies light, dark or black before first paint and remembers the choice.
 - `CORE_FILES` in [the service worker](site/sw.js) is the only list of page files. The local server reads it for each request, so a new file needs no restart.
 
