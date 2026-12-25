@@ -428,10 +428,11 @@ The registry page is `production-verified` for this source and payload. The plan
 
 **Rollback:** the predecessor on this route is Worker version `7b6f451e-1c93-4ac6-9a66-7d14419107b3`, which has the 502 fault. Recover forward with a corrected release instead of restoring it.
 
+**Consumer adoption:** `agentic-sheets` pins this source since 2026-12-25 ([agentic-sheets#99](https://github.com/huijoohwee/agentic-sheets/pull/99)). Its first attempts failed because pin promotion left the per-file digests in its receipt unchanged; [agentic-os#1060](https://github.com/huijoohwee/agentic-os/pull/1060) and [#1063](https://github.com/huijoohwee/agentic-os/pull/1063) fixed that. This is source adoption, not evidence of a Sheets deployment.
+
 **Open gaps**
 
 - In windows about 1,050px wide, see-through color values wrap mid-code.
-- `agentic-sheets` cannot adopt this revision yet. Its build rejects the changed `floating-panel.css`, and it stays on its earlier pin.
 - Offline use is checked in local Chrome only, not on the live site.
 - DS-07 accessibility evidence, the five-task pilot and consumer rollback receipts remain open.
 
