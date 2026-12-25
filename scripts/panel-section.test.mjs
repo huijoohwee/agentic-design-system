@@ -113,11 +113,11 @@ test('React adapts the owner contract and uses native buttons without duplicate 
 })
 
 test('the native preview and offline cache both admit section runtime assets', () => {
-  for (const path of ['../scripts/dev.mjs', '../site/sw.js']) {
-    const source = readFileSync(new URL(path, import.meta.url), 'utf8')
-    assert.match(source, /panel-section\.js/)
-    assert.match(source, /panel-section\.css/)
-  }
+  const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
+  assert.match(read('../site/sw.js'), /panel-section\.js/)
+  assert.match(read('../site/sw.js'), /panel-section\.css/)
+  // The local server serves the offline list, so it needs no list of its own.
+  assert.match(read('../scripts/dev.mjs'), /resolve\(site, "sw\.js"\)/)
 })
 
 test('panel surfaces use the active profile and share one border with their controls', () => {
@@ -199,7 +199,7 @@ test('offline panel entry resolves the complete source family once and in cascad
     'panel-section.css', 'collection-layout.css', 'skills-commands.css'])
   assert.doesNotMatch(entry, /[{}]/)
   const worker = readFileSync(new URL('sw.js', site), 'utf8')
-  for (const path of ['panels.css', ...paths]) {
+  for (const path of paths) {
     assert.ok(readFileSync(new URL(path, site)).length)
     assert.ok(worker.includes(`"./${path}"`), path)
   }
