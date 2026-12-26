@@ -31,6 +31,18 @@ try {
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
     // Every part of the page must be nameable: sections, groups, tokens, previews and assets.
     await page.waitForFunction(() => document.querySelector('#assets [data-selection-target="icon.search"]'));
+    const spacing = await page.locator('#catalog-navigation').evaluate(nav => {
+      const [first, second] = [...nav.children].map(link => link.getBoundingClientRect());
+      const horizontal = getComputedStyle(nav).flexDirection === 'row';
+      const reference = document.createElement('menu');
+      reference.className = 'agentic-menu';
+      nav.after(reference);
+      const expected = parseFloat(getComputedStyle(reference).gap);
+      reference.remove();
+      return { expected, actual: horizontal ? second.left - first.right : second.top - first.bottom };
+    });
+    assert.ok(spacing.expected > 0);
+    assert.equal(spacing.actual, spacing.expected, device + ' catalog menu spacing');
     const pageReport = await page.evaluate(async () => {
       const { assertAnnotationTargets } = await import('./annotation-targets.js');
       const { SECTION_ROUTES } = await import('./registry-query.js');
