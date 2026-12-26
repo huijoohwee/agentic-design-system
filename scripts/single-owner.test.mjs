@@ -46,6 +46,20 @@ function pageFiles() {
   return found
 }
 
+test('the shared profile alone owns menu spacing', () => {
+  assert.match(read('index.html'), /<nav id="catalog-navigation" class="agentic-menu-items"/u)
+  for (const file of pageFiles()) {
+    if (!file.endsWith('.css') || file === 'vendor/shared-ui-profile.css') continue
+    const css = withoutComments(read(file))
+    assert.doesNotMatch(css, /--agentic-menu-gap\s*:/u, file)
+    for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/gu)) {
+      if (selector.split(',').some(part => /(?:#catalog-navigation|\.agentic-menu(?:-items)?)(?::not\(\[hidden\]\))?\s*$/u.test(part))) {
+        assert.doesNotMatch(body, /(?:^|;)\s*(?:(?:row-|column-)?gap|grid-gap)\s*:/u, file + selector)
+      }
+    }
+  }
+})
+
 test('each shared selector has one rule across the hand-written stylesheets', () => {
   // graph-theme.css is the one adapter allowed to extend a rule: it maps product inputs onto the hover panel.
   const files = readdirSync(site).filter(name => name.endsWith('.css') && name !== 'graph-theme.css')
