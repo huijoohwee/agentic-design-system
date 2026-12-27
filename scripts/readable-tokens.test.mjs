@@ -146,3 +146,10 @@ test('plain table rows reach the shared height without fixing it, so dense host 
   assert.match(rule, /padding-block: calc\(\(var\(--agentic-row-height\) - var\(--agentic-line-height-body\) - var\(--agentic-control-border-width\)\) \/ 2\)/u)
   assert.doesNotMatch(rule, /(?:block-size|height)\s*:/u)
 })
+
+test('the shared profile keeps one token per line, inside the 600-line limit of the repositories that copy it', () => {
+  const lines = read('tokens/shared-ui-profile.json').trimEnd().split('\n')
+  const { tokens } = JSON.parse(lines.join('\n'))
+  assert.equal(lines.filter(line => line.startsWith('    {"key": ')).length, tokens.length)
+  assert.ok(lines.length <= 600)
+})
