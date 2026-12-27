@@ -4,6 +4,15 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./usage-notes": {
+      "types": "./site/usage-notes.d.ts",
+      "import": "./site/usage-notes.js"
+    },
+    "./usage-notes.css": "./site/usage-notes.css",
+    "./react/usage-notes": {
+      "types": "./packages/react-usage-notes/src/index.tsx",
+      "import": "./packages/react-usage-notes/src/index.tsx"
+    },
     "./inline-chip.css": "./site/inline-chip.css",
     "./toolbar.css": "./site/toolbar.css",
     "./panels.css": "./site/panels.css",

@@ -11,6 +11,8 @@ import { contentSecurityPolicyHeaderName, validateContentSecurityPolicy } from '
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 execFileSync(process.execPath, ['--test', 'scripts/*.test.mjs'], { cwd: root, stdio: 'inherit' });
 const expectedFiles = [
+  "site/usage-notes.js", "site/usage-notes.css", "site/usage-notes.d.ts",
+  "packages/react-usage-notes/src/index.tsx", "scripts/usage-notes.test.mjs",
   "site/source-explorer.js", "site/source-explorer.d.ts", "site/source-explorer.css", "scripts/source-explorer.test.mjs",
   "site/annotation-targets.js", "site/annotation-targets.d.ts",
   "site/dashboard-range.mjs", "site/dashboard-range.css", "site/dashboard-range.d.mts",
