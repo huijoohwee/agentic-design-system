@@ -116,8 +116,10 @@ test('Escape on a closed group passes through to the enclosing panel', () => {
 test('group and sheet CSS keep 48px touch targets and the three sheet positions', () => {
   const mapCss = readFileSync(new URL('../site/map-panel.css', import.meta.url), 'utf8')
   const floatingCss = readFileSync(new URL('../site/floating-panel.css', import.meta.url), 'utf8')
-  assert.match(mapCss, /\.agentic-map-marker--group \{ min-inline-size: 48px; min-block-size: 48px; \}/u)
-  assert.match(mapCss, /\.agentic-map-group-list button \{[^}]*min-block-size: 48px;/u)
+  assert.match(mapCss, /\.agentic-map-marker--group \{ min-inline-size: var\(--agentic-control-height-touch\); min-block-size: var\(--agentic-control-height-touch\); \}/u)
+  assert.match(mapCss, /\.agentic-map-group-list button \{[^}]*min-block-size: var\(--agentic-control-height-touch\);/u)
+  const shared = JSON.parse(readFileSync(new URL('../site/tokens/shared-ui-profile.json', import.meta.url), 'utf8'))
+  assert.equal(shared.tokens.find(token => token.cssVar === '--agentic-control-height-touch').value, '48px')
   assert.match(floatingCss, /@media \(max-width: 768px\) \{[\s\S]*data-agentic-sheet-position="collapsed"\]/u)
   for (const position of ['collapsed', 'half', 'full']) {
     assert.match(floatingCss, new RegExp(`\\.agentic-panel-bottom-dock\\[data-agentic-sheet-position="${position}"\\]`, 'u'))

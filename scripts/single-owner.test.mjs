@@ -153,3 +153,86 @@ test('every test file sits where the release check runs it', () => {
     && !/^(?:node_modules|\.git)[\\/]/u.test(path) && !/^scripts[\\/][^\\/]+$/u.test(path))
   assert.deepEqual(stray, [])
 })
+
+/* Variant guards. Each check returns the problems it finds, so a fixture can prove that it rejects a bad stylesheet. */
+const sharedTokens = new Map(profiles[0].tokens.map(token => [token.cssVar, token]))
+const catalog = buildTokenCatalog(profiles, new Map([...read('graph-theme.css').split('}')[0].matchAll(/(--[\w-]+):\s*([^;]+);/gu)].map(([, name, value]) => [name, value]))).reader
+const stylesheets = [...readdirSync(site).filter(name => name.endsWith('.css')), 'vendor/shared-ui-profile.css']
+// The host may set these. Nothing here gives them a value, so each read needs a fallback.
+const HOST_INPUTS = new Set(['--agentic-table-frame-max-block-size', '--agentic-table-content-size', '--agentic-inspector-max-block-size',
+  '--agentic-floating-panel-bottom-offset', '--kg-source-feature-color', '--agentic-section-offset', '--agentic-dashboard-top-inset', '--agentic-base-dashboard-column-width'])
+// Color data and the dimmed backdrop are not theme roles.
+const LITERAL_COLORS = { 'rich-text.css': /^\.agentic-color-spectrum/u, 'dialog-shell.css': /::backdrop$|^\.agentic-dialog-shell$/u }
+const compact = value => value.toLowerCase().replace(/\s+/gu, '').replace(/(^|[(,/])0(?=\.)/gu, '$1')
+
+function variableReads(css) {
+  return [...css.matchAll(/var\((--[\w-]+)/gu)].map(match => {
+    let depth = 0, end = match.index + 3
+    do { depth += (css[end] === '(') - (css[end] === ')'); end += 1 } while (depth)
+    const rest = css.slice(match.index + match[0].length, end - 1).trim()
+    return { name: match[1], fallback: rest.startsWith(',') ? rest.slice(1).trim() : null }
+  })
+}
+const typography = withoutComments(read('vendor/typography.css'))
+const handWritten = name => name === 'vendor/shared-ui-profile.css' ? withoutComments(read(name)).replace(typography, '') : withoutComments(read(name))
+const rulesOf = css => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/gu)].map(([, selector, body]) => [selector.trim(), body])
+
+function fallbackProblems(css) {
+  return variableReads(css).flatMap(({ name, fallback }) => {
+    if (fallback === null) return []
+    if (sharedTokens.has(name)) return [`${name} already has one value; remove its fallback ${fallback}`]
+    const token = catalog.get(name)
+    const keyword = /^(?:var\(|[a-z]+$)/iu.test(fallback)
+    return token && !keyword && compact(fallback) !== compact(catalog.resolve(token, 'light')) ? [`${name} falls back to a second value ${fallback}`] : []
+  })
+}
+function unsetProblems(css, set) {
+  return variableReads(css).filter(({ name }) => !set.has(name) && !HOST_INPUTS.has(name)).map(({ name }) => `${name} is read but never set`)
+}
+function colorProblems(css, allowed = /(?!)/u) {
+  return rulesOf(css).filter(([selector, body]) => !allowed.test(selector) && /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/iu.test(body))
+    .map(([selector]) => `${selector} writes a color instead of a token`)
+}
+function focusProblems(css) {
+  const ring = /outline(?:-color)?:\s*[^;]*?(?:var\(--agentic-control-focus\)|var\(--agentic-control-active-border-color\)|\bMark\b|\bnone\b)/u
+  return rulesOf(css).filter(([selector, body]) => /:focus-visible/u.test(selector) && !/\[aria-(?:current|selected)/u.test(selector) && /outline(?:-color)?:/u.test(body) && !ring.test(body))
+    .map(([selector]) => `${selector} draws its own focus ring`)
+}
+
+test('no stylesheet restates, replaces or bypasses a registered value', () => {
+  const source = [...stylesheets, 'vendor/graph-profile.css', 'vendor/commerce-theme.css', 'vendor/base-profile.css'].map(name => withoutComments(read(name))).join('\n')
+  const scripts = readdirSync(site).filter(name => /\.m?js$/u.test(name)).map(read).join('\n')
+  const set = new Set([...source.matchAll(/(--[\w-]+)\s*:/gu), ...scripts.matchAll(/["'`](--[\w-]+)/gu)].map(([, name]) => name))
+  for (const name of stylesheets) {
+    const css = handWritten(name)
+    assert.deepEqual(fallbackProblems(css), [], name)
+    assert.deepEqual(unsetProblems(css, set), [], name)
+    assert.deepEqual(focusProblems(css), [], name)
+    // The generated profile holds token values, and its validator checks them.
+    if (name !== 'vendor/shared-ui-profile.css') assert.deepEqual(colorProblems(css, LITERAL_COLORS[name]), [], name)
+  }
+  assert.equal(fallbackProblems('a { border-radius: var(--agentic-control-radius, .25rem); }').length, 1)
+  assert.equal(fallbackProblems('a { font-size: var(--kg-text-xs, 13px); }').length, 1)
+  assert.equal(fallbackProblems('a { font-size: var(--kg-text-xs, .75rem); color: var(--kg-text-primary, CanvasText); }').length, 0)
+  assert.equal(unsetProblems('a { color: var(--agentic-theme-dangr, red); }', set).length, 1)
+  assert.equal(colorProblems('a { color: #b91c1c; }').length, 1)
+  assert.equal(focusProblems('a:focus-visible { outline: 2px solid Highlight; }').length, 1)
+})
+
+test('Base data views and shared surfaces cannot drift apart', () => {
+  const pairs = { border: 'kg-border', 'text-primary': 'kg-text-primary', 'text-secondary': 'kg-text-secondary', 'text-tertiary': 'kg-text-tertiary',
+    surface: 'kg-panel-bg', 'table-header-bg': 'kg-table-header-bg', selected: 'kg-table-row-selected-bg', accent: 'kg-accent', 'row-hover': 'agentic-control-hover-background' }
+  for (const [base, shared] of Object.entries(pairs)) for (const theme of ['light', 'dark', 'black']) {
+    const value = name => compact(catalog.resolve(catalog.get('--' + name), theme))
+    assert.equal(value('agentic-base-' + base), value(shared), `${base} in ${theme}`)
+  }
+})
+
+test('each component has one guide, and only here', async () => {
+  const previews = read('registry-previews.js')
+  const names = [...previews.matchAll(/\{ name: "([^"]+)", entry: /gu)].map(([, name]) => name)
+  const guides = [...previews.matchAll(/guide: \{ provide: "([^"]+)",\s+prefer: "([^"]+)", avoid: "([^"]+)" \}/gu)]
+  assert.equal(guides.length, names.length)
+  for (const guide of guides) for (const text of guide.slice(1)) assert.match(text, /^[A-Z].*\.$/u)
+  assert.deepEqual(duplicates(guides.flatMap(guide => guide.slice(1))), [])
+})

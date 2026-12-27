@@ -353,8 +353,7 @@ for (const asset of ["graph-profile", "commerce-theme", "shared-ui-profile"]) {
   if (!registryHtml.includes(`<link rel="stylesheet" href="./vendor/${asset}.css">`)) fail(`Registry must load its pinned ${asset} stylesheet`);
 }
 // Theme adapters may forward a product token to its matching shared input.
-const registryLayout = registryCss.replace(/^  --agentic-theme-([a-z0-9-]+): var\(--(kg|commerce)-\1\);$/gmu,
-  (line, role, profile) => (role === "control-border" ? profile === "commerce" : profile === "kg") ? "" : line);
+const registryLayout = registryCss.replace(/^  --agentic-theme-([a-z0-9-]+): var\(--kg-\1\);$/gmu, "");
 if (/<style\b|\sstyle\s*=/iu.test(registryHtml) || /(?:^|[;{])\s*(?:--[\w-]+|grid-template-columns|border-radius)\s*:|\.agentic-(?:toolbar|base-floating-panel|floating-panel|dashboard|control|toggle|icon|form|panel|ktv)\b|#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/iu.test(registryLayout)) {
   fail("Registry styling must consume the generated palette and dashboard classes without overrides");
 }

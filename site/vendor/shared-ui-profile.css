@@ -176,7 +176,7 @@
   content: ""; position: absolute; inset: var(--agentic-control-focus-width); pointer-events: none;
   border: var(--agentic-control-focus-width) var(--agentic-reference-line) var(--agentic-reference-color);
 }
-.agentic-toggle-group > button:focus-visible { outline: var(--agentic-control-focus-width) solid var(--agentic-control-focus, Highlight); outline-offset: calc(-1 * var(--agentic-control-focus-width)); }
+.agentic-toggle-group > button:focus-visible { outline: var(--agentic-control-focus-width) solid var(--agentic-control-focus); outline-offset: calc(-1 * var(--agentic-control-focus-width)); }
 .agentic-toggle-group > button:disabled { opacity: .5; cursor: not-allowed; }
 @media (forced-colors: active) {
   :root, :host { --agentic-control-active-border-color: Highlight; }
@@ -256,7 +256,7 @@
   font: inherit; text-align: start;
 }
 [data-agentic-inline-editing] > input.agentic-inline-editor:focus {
-  outline: var(--agentic-control-focus-width) solid var(--agentic-control-focus, Highlight);
+  outline: var(--agentic-control-focus-width) solid var(--agentic-control-focus);
   outline-offset: calc(-1 * var(--agentic-control-focus-width));
 }
 textarea.agentic-form-control, .agentic-form-controls :where(textarea) {
@@ -266,19 +266,19 @@ textarea.agentic-form-control, .agentic-form-controls :where(textarea) {
   opacity: .5; cursor: not-allowed;
 }
 select:not([multiple]):not([size]:not([size="1"])) {
-  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground, var(--agentic-theme-text-primary, CanvasText)));
-  background-color: var(--agentic-base-surface, var(--agentic-panel-background, var(--agentic-theme-panel-bg, Canvas)));
+  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground));
+  background-color: var(--agentic-base-surface, var(--agentic-panel-background));
   color-scheme: inherit;
 }
 select:not([multiple]):not([size]:not([size="1"])) option {
-  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground, var(--agentic-theme-text-primary, CanvasText)));
-  background-color: var(--agentic-base-surface, var(--agentic-panel-background, var(--agentic-theme-panel-bg, Canvas)));
+  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground));
+  background-color: var(--agentic-base-surface, var(--agentic-panel-background));
 }
 .agentic-menu {
   box-sizing: border-box; margin: 0; padding: var(--agentic-menu-padding); list-style: none;
   display: flex; flex-direction: column; gap: var(--agentic-menu-gap); min-inline-size: 0;
-  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground, var(--agentic-theme-text-primary, CanvasText)));
-  background: var(--agentic-base-surface, var(--agentic-theme-panel-bg, Canvas));
+  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground));
+  background: var(--agentic-base-surface, var(--agentic-panel-background));
   border: var(--agentic-panel-control-border, var(--agentic-control-border));
   border-radius: var(--agentic-control-radius); box-shadow: var(--agentic-base-shadow-overlay, var(--agentic-theme-shadow-overlay, 0 8px 24px rgb(0 0 0 / .12)));
   font: var(--agentic-font-size-body)/var(--agentic-line-height-body) var(--agentic-font-sans);
@@ -321,7 +321,7 @@ select:not([multiple]):not([size]:not([size="1"])) option {
 }
 .agentic-menu-mark { inline-size: var(--agentic-icon-size-default); flex: 0 0 auto; text-align: center; }
 .agentic-select-source { display: none !important; }
-.agentic-select-trigger { background: var(--agentic-base-surface, var(--agentic-theme-panel-bg, Canvas)); color: var(--agentic-base-text-primary, var(--agentic-panel-foreground, var(--agentic-theme-text-primary, CanvasText))); color-scheme: inherit; display: inline-flex; align-items: center; gap: var(--agentic-control-padding-inline); inline-size: 100%; text-align: start; }
+.agentic-select-trigger { background: var(--agentic-base-surface, var(--agentic-panel-background)); color: var(--agentic-base-text-primary, var(--agentic-panel-foreground)); color-scheme: inherit; display: inline-flex; align-items: center; gap: var(--agentic-control-padding-inline); inline-size: 100%; text-align: start; }
 .agentic-menu-popup { position: fixed; z-index: var(--agentic-menu-layer); }
 
 :where(.agentic-dashboard-layout, .agentic-dashboard-board, [data-dashboard-primitive]) {

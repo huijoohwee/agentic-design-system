@@ -72,7 +72,7 @@ The registry page has a searchable section list beside one sheet for each kind o
 
 - [Section routes](site/registry-query.js) name and order the sections for the page, search and the agent tools.
 - [The token catalog](site/token-catalog.js) sorts every pinned token into one section and reads its light, dark and black values. It stores no values.
-- [The preview list](site/registry-previews.js) mounts each live component from its native runtime and names its React bindings, so search finds either name. Add a component there once.
+- [The preview list](site/registry-previews.js) mounts each live component from its native runtime, names its React bindings and holds its usage guidance, so search finds all three. Add a component there once.
 - Usage notes and named text styles are read from the loaded stylesheets. The page keeps no written copy of where a token is used.
 - [The theme script](site/theme.js) applies light, dark or black before first paint and remembers the choice.
 - `CORE_FILES` in [the service worker](site/sw.js) is the only list of page files. The local server reads it for each request, so a new file needs no restart.
@@ -110,6 +110,12 @@ To pair a named reference with grid cells, set the same `data-agentic-reference`
 For in-place text editing, import `mountInlineEditor` from `agentic-design-system/inline-editor` and load the shared UI profile. Pass a host, the initial value, an accessible label and callbacks for input, commit and cancel. Focus the returned native input when editing starts. Enter requests a commit, Escape requests cancellation, and composition retains native keyboard handling. Call `destroy()` after accepting or cancelling. The host controls persistence and can keep the draft open when validation fails.
 
 For text that must stay readable, use `--agentic-text-subtle` for captions, placeholders and column headings, and `--agentic-theme-danger` for destructive actions. A labelled primary button pairs `--agentic-action-solid` with `--agentic-on-action-solid`. Control outlines use `--agentic-theme-control-border`, and focus rings use `--agentic-control-focus`. `scripts/readable-tokens.test.mjs` checks these pairs in light, dark and black.
+
+### One variant for each role
+
+This repository and the page it serves are the only editable source. `scripts/single-owner.test.mjs` fails the release check when a stylesheet gives a token a second value, including in a `var()` fallback; writes a color instead of a token; draws a focus ring in another color; reads a shared variable that nothing sets; or when Base data-view colors differ from the shared surfaces. A fallback is allowed only for a Graph, Base or Commerce token that a host may not load, and it must equal the token. Values a host may supply are listed in `HOST_INPUTS` in that test.
+
+Component guidance lives in `guide` beside each entry in `site/registry-previews.js`. Do not repeat it in another document. A published copy of this system, such as a Claude artifact, is a read-only projection: change this repository, then regenerate the copy.
 
 Apply `agentic-status` with `data-intent` (`neutral`, `primary`, `info`, `success`, `warning`, `danger` or `example`) for a short status. Include the word; an icon is optional. Color alone does not carry the state.
 

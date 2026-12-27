@@ -7,8 +7,8 @@
   max-block-size: calc(100dvh - 2rem);
   overflow: auto;
   padding: 1rem;
-  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground, CanvasText));
-  background: var(--agentic-base-surface, var(--agentic-panel-background, Canvas));
+  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground));
+  background: var(--agentic-base-surface, var(--agentic-panel-background));
   border: var(--agentic-panel-border);
   border-radius: var(--agentic-panel-radius);
   box-shadow: var(--agentic-base-shadow-overlay, var(--agentic-theme-shadow-overlay, 0 8px 24px rgb(0 0 0 / .12)));
@@ -30,14 +30,14 @@
   gap: var(--agentic-control-padding-inline);
   min-block-size: var(--agentic-control-height-touch);
   padding: 0 calc(var(--agentic-control-padding-inline) * 1.5);
-  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground, CanvasText));
-  background: var(--agentic-base-surface, var(--agentic-panel-background, Canvas));
+  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground));
+  background: var(--agentic-base-surface, var(--agentic-panel-background));
   border: var(--agentic-control-border);
   border-radius: var(--agentic-control-radius);
   font: inherit;
   cursor: pointer;
 }
 .agentic-dialog-action:hover { background: var(--agentic-control-hover-background); }
-.agentic-dialog-action:focus-visible { outline: var(--agentic-control-focus-width) solid var(--agentic-control-active-border-color); }
+.agentic-dialog-action:focus-visible { outline: var(--agentic-control-focus-width) solid var(--agentic-control-focus); }
 .agentic-dialog-action:disabled { opacity: .5; cursor: not-allowed; }
-.agentic-dialog-action[data-tone="destructive"] { color: var(--agentic-theme-danger, #b91c1c); }
+.agentic-dialog-action[data-tone="destructive"] { color: var(--agentic-theme-danger); }

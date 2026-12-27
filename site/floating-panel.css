@@ -74,7 +74,7 @@
 .agentic-base-floating-panel-expanded { width: 100%; height: 100%; }
 .agentic-base-floating-panel-draggable { cursor: move; }
 .agentic-base-floating-panel-root[data-agentic-floating-panel-placement="viewport-overlay"] {
-  position: fixed; z-index: var(--agentic-floating-panel-layer, 4); inset: 0; pointer-events: none;
+  position: fixed; z-index: var(--agentic-floating-panel-layer); inset: 0; pointer-events: none;
 }
 .agentic-base-floating-panel-root[data-agentic-floating-panel-placement="viewport-overlay"] > .agentic-base-floating-panel {
   pointer-events: auto;
@@ -103,7 +103,7 @@
   block-size: min(var(--agentic-panel-bottom-height), 100%);
 }
 .agentic-panel-main-dock {
-  position: fixed; z-index: var(--agentic-floating-panel-layer, 4);
+  position: fixed; z-index: var(--agentic-floating-panel-layer);
   inset-block: max(var(--agentic-menu-edge-gap), env(safe-area-inset-top)) max(var(--agentic-menu-edge-gap), env(safe-area-inset-bottom));
   inset-inline-end: max(var(--agentic-menu-edge-gap), env(safe-area-inset-right));
   inline-size: min(var(--agentic-panel-width), calc(100vw - 2 * var(--agentic-menu-edge-gap)));
@@ -111,7 +111,7 @@
 }
 .agentic-sheet-handle { display: none; }
 .agentic-panel-bottom-dock {
-  position: fixed; z-index: var(--agentic-floating-panel-layer, 4);
+  position: fixed; z-index: var(--agentic-floating-panel-layer);
   inset-inline: max(var(--agentic-menu-edge-gap), env(safe-area-inset-left)) max(var(--agentic-menu-edge-gap), env(safe-area-inset-right));
   inset-block-end: max(var(--agentic-menu-edge-gap), env(safe-area-inset-bottom));
   inline-size: auto; block-size: min(var(--agentic-panel-bottom-height), calc(100dvh - 2 * var(--agentic-menu-edge-gap)));
@@ -201,7 +201,7 @@
 .agentic-floating-panel-tabs > .agentic-floating-panel-tab:focus-visible,
 .agentic-base-floating-panel .agentic-floating-panel-tab:focus-visible,
 .agentic-base-floating-panel .agentic-base-floating-panel-close:focus-visible {
-  outline: var(--agentic-control-focus-width) solid var(--agentic-control-selected-foreground);
+  outline: var(--agentic-control-focus-width) solid var(--agentic-control-focus);
   outline-offset: var(--agentic-control-focus-offset);
 }
 .agentic-base-floating-panel .agentic-base-floating-panel-close {
@@ -219,7 +219,7 @@
 /* Optional fixed placement. A host may reserve space below it for persistent controls. */
 .agentic-floating-panel-dock,
 .agentic-base-floating-panel-root[data-agentic-floating-panel-placement="dock"] {
-  position: fixed; z-index: var(--agentic-floating-panel-layer, 4); inset: auto;
+  position: fixed; z-index: var(--agentic-floating-panel-layer); inset: auto;
   inset-block-start: max(var(--agentic-menu-edge-gap), env(safe-area-inset-top));
   inset-inline-end: max(var(--agentic-menu-edge-gap), env(safe-area-inset-right));
   inset-block-end: calc(var(--agentic-floating-panel-bottom-offset, 0px) + max(var(--agentic-menu-edge-gap), env(safe-area-inset-bottom)));
@@ -260,7 +260,7 @@
   .agentic-panel-bottom-dock {
     max-block-size: min(var(--agentic-panel-bottom-height), 45dvh);
     scroll-margin-block-start: var(--agentic-floating-panel-block-start-offset, max(var(--agentic-menu-edge-gap), env(safe-area-inset-top)));
-    transition: block-size var(--kg-motion-duration-enter, 180ms) var(--kg-motion-ease-standard, ease), max-block-size var(--kg-motion-duration-enter, 180ms) var(--kg-motion-ease-standard, ease);
+    transition: block-size var(--kg-motion-duration-enter, 180ms) var(--kg-motion-ease-standard, cubic-bezier(0.2, 0, 0, 1)), max-block-size var(--kg-motion-duration-enter, 180ms) var(--kg-motion-ease-standard, cubic-bezier(0.2, 0, 0, 1));
   }
   /* Phone sheet positions; the host sets data-agentic-sheet-position. half matches the 45dvh cap above. */
   .agentic-panel-bottom-dock[data-agentic-sheet-position="collapsed"] { block-size: var(--agentic-control-height-touch); max-block-size: var(--agentic-control-height-touch); }
@@ -273,7 +273,7 @@
   .agentic-sheet-handle::before {
     content: ""; inline-size: 2.5rem; block-size: 0.25rem; border-radius: 0.125rem; background: currentColor; opacity: 0.5;
   }
-  .agentic-sheet-handle:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+  .agentic-sheet-handle:focus-visible { outline: var(--agentic-control-focus-width) solid var(--agentic-control-focus); outline-offset: calc(-1 * var(--agentic-control-focus-width)); }
   .agentic-panel-bottom-dock[data-agentic-sheet-position="half"] { block-size: 45dvh; max-block-size: 45dvh; }
   .agentic-panel-bottom-dock[data-agentic-sheet-position="full"] {
     --agentic-sheet-full-block-size: calc(100dvh - var(--agentic-floating-panel-block-start-offset, max(var(--agentic-menu-edge-gap), env(safe-area-inset-top))) - max(var(--agentic-menu-edge-gap), env(safe-area-inset-bottom)));
