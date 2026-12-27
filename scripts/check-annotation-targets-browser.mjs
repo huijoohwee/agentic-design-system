@@ -62,6 +62,55 @@ try {
     assert.equal(pageReport.previews, pageReport.expected, device + ' component annotation targets');
     assert.equal(pageReport.copies, 319, device + ' token annotation targets');
     process.stdout.write(`${device} whole-page annotation targets passed: ${pageReport.count}\n`);
+    const name = 'Usage notes: agentic-panel-background';
+    const notes = page.getByRole('button', { name, exact: true });
+    const noteDialog = page.getByRole('dialog', { name, exact: true });
+    if (profile.hasTouch) await notes.tap();
+    else await notes.click();
+    await noteDialog.waitFor({ state: 'visible', timeout: 3000 });
+    assert.match(await noteDialog.innerText(), /panels, cards, toolbars and dialogs[\s\S]*kg-panel-bg/);
+    assert.equal(await notes.locator('.agentic-usage-notes-icon').evaluate(icon => icon.getBoundingClientRect().width), 16);
+    assert.equal(await noteDialog.locator('header .agentic-usage-notes-icon').count(), 1);
+    assert.equal(await noteDialog.locator('code').innerText(), 'kg-panel-bg');
+    assert.equal(await noteDialog.evaluate(node => node.offsetWidth), 320);
+    assert.equal(await noteDialog.locator('p').evaluate(node => getComputedStyle(node).fontSize), '13px');
+    assert.ok(await noteDialog.evaluate(node => {
+      const rect = node.getBoundingClientRect();
+      return rect.left >= 0 && rect.top >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight;
+    }), device + ' notes clipped');
+    await page.keyboard.press('Escape');
+    assert.equal(await noteDialog.count(), 0);
+    assert.ok(await notes.evaluate(node => node === document.activeElement));
+    await notes.press('Enter');
+    await noteDialog.getByRole('button', { name: 'Close' }).click();
+    assert.equal(await notes.getAttribute('aria-expanded'), 'false');
+    await notes.click();
+    await notes.click();
+    assert.equal(await noteDialog.count(), 0);
+    // Native consumers can supply text, never executable markup or a second panel.
+    const detached = await page.evaluate(async () => {
+      const { createUsageNotes } = await import('./usage-notes.js');
+      const open = text => {
+        const button = createUsageNotes({ name: text, content: [text, { code: '<img>' }] });
+        document.body.append(button);
+        button.click();
+        return button;
+      };
+      const first = open('First');
+      const second = open('Second');
+      const panel = second.popoverTargetElement;
+      const report = {
+        open: document.querySelectorAll('.agentic-usage-notes:popover-open').length,
+        previous: first.getAttribute('aria-expanded'),
+        text: panel.querySelector('code').textContent,
+        images: panel.querySelectorAll('img').length,
+      };
+      first.remove();
+      second.remove();
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      return { ...report, detached: !panel.isConnected };
+    });
+    assert.deepEqual(detached, { open: 1, previous: 'false', text: '<img>', images: 0, detached: true });
     const trigger = page.locator('[data-selection-target="floating-panel-preview-trigger"]');
     await trigger.waitFor({ state: 'visible' });
     await page.locator('#dashboard-primitives').waitFor({ state: 'visible' });

@@ -167,3 +167,18 @@ Use `agentic-table-head` on the original column header group. A bounded host can
 For a bounded collection with a toolbar, use `agentic-collection-scrollport` with an `agentic-sticky-header agentic-collection-toolbar-header` and a sibling marked `data-agentic-collection-content`. For a collection embedded in an outer scrolling pane, mark its `agentic-sticky-header` with `data-agentic-collection-toolbar` and bind it through `bindStickyCollectionToolbar`. Table adapters use `createStickyTableHeader` with the table frame followed by its ancestor scroll candidates. The owner keeps the original rows aligned, samples one browser scroll timeline for eligible embedded stacks, releases at the table end, and shows one top border as the toolbar leaves the frame edge. Dispose both bindings when replacing the collection.
 
 Standalone chrome can use `agentic-sticky-block-start` for the shared inset. Use `agentic-sticky-header` when the chrome also needs an opaque themed surface. Use `--agentic-panel-border` for adjoining surface edges.
+
+### Usage notes
+
+Use the shared trigger for short guidance. Supply a descriptive name and either plain text or a list of text and inline code. The component controls the icon, panel, focus and dismissal. Removing the trigger closes the panel.
+
+```js
+import 'agentic-design-system/profile.css'
+import 'agentic-design-system/toolbar.css'
+import 'agentic-design-system/usage-notes.css'
+import { createUsageNotes } from 'agentic-design-system/usage-notes'
+
+cell.append(createUsageNotes({ name: 'Panel fill', content: ['Uses ', { code: 'panel-bg' }, '.'] }))
+```
+
+React consumers import `UsageNotes` from `agentic-design-system/react/usage-notes` with the same props. The adapter loads the styles. The native entry also exports `createUsageNotesIcon()` for a decorative legend. Use an exact release pin that includes these exports.
