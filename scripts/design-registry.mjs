@@ -322,7 +322,7 @@ function assertRegistry(registry) {
     || base.licenseEvidence.length !== 2 || base.consumerPins.length !== 0
     || base.projection?.path !== "./vendor/base-profile.css") fail("Base scoped profile binding");
   if (graph.id !== "graph" || graph.owner !== registry.owner || graph.repository !== registry.owner
-    || graph.revision !== "bf7bbb0671af4fc80df13ee9dc8dc5b7e6de4d0e" || graph.source !== "./tokens/graph-profile.json"
+    || graph.revision !== "da697a9377649e7b35f98fb2136daf5a1f139ee2" || graph.source !== "./tokens/graph-profile.json"
     || graph.rights !== "cleared-scoped" || graph.scope.join(",") !== "graph-ui,application-typography"
     || graph.permissionEvidence !== "User instructions 2026-11-07: centralize design token values and generated projections from the eight listed Graph token sources in Agentic Design System, with attribution; no broader Graph source grant. User instruction 2026-11-21: refresh attribution to Graph revision 746dd7042a23c4b64492026d41a4c2819f477cb9 and expand the inventory to eleven paths, adding kgTokenContract.ts, design-runtime-profile.json and graph-profile.pin.json as contract adapters and checked projections of the central profile; token values unchanged."
     || graph.licenseEvidence.length !== 1 || graph.consumerPins.length !== 0

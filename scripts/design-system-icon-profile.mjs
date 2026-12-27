@@ -13,8 +13,9 @@ const TOKEN_KEY = /^[a-z][a-z0-9.-]{0,95}$/u;
 const CSS_VAR = /^--agentic-[a-z0-9-]{1,64}$/u;
 const DIMENSION = /^(?:0|[0-9]+(?:\.[0-9]+)?)(?:px|rem|em)$/u;
 const RESPONSIVE_DIMENSION = /^(?:0|[0-9]+(?:\.[0-9]+)?)(?:px|rem|em|vw|vh|dvh|%)$/u;
-const BORDER = /^(?:var\(--agentic-control-border-width\) solid var\(--agentic-base-border, var\(--agentic-theme-control-border, var\(--agentic-theme-border, ButtonBorder\)\)\)|var\(--agentic-control-border-width\) solid var\(--agentic-panel-border-color\))$/u;
+const BORDER = /^(?:var\(--agentic-control-border-width\) solid var\(--agentic-theme-control-border\)|var\(--agentic-control-border-width\) solid var\(--agentic-panel-border-color\))$/u;
 const TOOLBAR_SHADOW = /^0 1px 2px rgb\(0 0 0 \/ \.04\)$/u;
+const REFERENCE = /^var\((--agentic-[a-z0-9-]{1,64})\)$/u;
 // Closed inventory: CSS values are validated before projection.
 const channel = String.raw`(?:0|[1-9][0-9]{0,2})(?:\.[0-9]+)?`;
 const oklch = String.raw`oklch\(${channel}% ${channel} ${channel}(?: / 0\.[0-9]+)?\)`;
@@ -236,7 +237,45 @@ const EXPECTED = Object.freeze([
   ["hover.typography.line-height", "--agentic-hover-line-height", "dimension"],
   ["hover.key.max-width", "--agentic-hover-key-max-width", "dimension"],
   ["hover.expanded.max-height", "--agentic-hover-expanded-max-height", "dimension"],
-  ["hover.layer", "--agentic-hover-layer", "layer"]
+  ["hover.layer", "--agentic-hover-layer", "layer"],
+  ["text.subtle", "--agentic-text-subtle", "themed-color"],
+  ["theme.danger", "--agentic-theme-danger", "themed-color"],
+  ["theme.control-border", "--agentic-theme-control-border", "themed-color"],
+  ["control.focus", "--agentic-control-focus", "reference"],
+  ["action.solid.background", "--agentic-action-solid", "themed-color"],
+  ["action.solid.foreground", "--agentic-on-action-solid", "themed-color"],
+  ["intent.primary.text", "--agentic-intent-primary-text", "themed-color"],
+  ["intent.primary.bg", "--agentic-intent-primary-bg", "themed-color"],
+  ["intent.primary.border", "--agentic-intent-primary-border", "themed-color"],
+  ["intent.success.text", "--agentic-intent-success-text", "themed-color"],
+  ["intent.success.bg", "--agentic-intent-success-bg", "themed-color"],
+  ["intent.success.border", "--agentic-intent-success-border", "themed-color"],
+  ["intent.info.text", "--agentic-intent-info-text", "themed-color"],
+  ["intent.info.bg", "--agentic-intent-info-bg", "themed-color"],
+  ["intent.info.border", "--agentic-intent-info-border", "themed-color"],
+  ["intent.example.text", "--agentic-intent-example-text", "themed-color"],
+  ["intent.example.bg", "--agentic-intent-example-bg", "themed-color"],
+  ["intent.example.border", "--agentic-intent-example-border", "themed-color"],
+  ["intent.neutral.text", "--agentic-intent-neutral-text", "themed-color"],
+  ["intent.neutral.bg", "--agentic-intent-neutral-bg", "themed-color"],
+  ["intent.neutral.border", "--agentic-intent-neutral-border", "themed-color"],
+  ["intent.warning.text", "--agentic-intent-warning-text", "themed-color"],
+  ["intent.warning.bg", "--agentic-intent-warning-bg", "themed-color"],
+  ["intent.warning.border", "--agentic-intent-warning-border", "themed-color"],
+  ["intent.danger.text", "--agentic-intent-danger-text", "themed-color"],
+  ["intent.danger.bg", "--agentic-intent-danger-bg", "themed-color"],
+  ["intent.danger.border", "--agentic-intent-danger-border", "themed-color"],
+  ["status.lilac.text", "--agentic-status-lilac-text", "themed-color"],
+  ["status.lilac.bg", "--agentic-status-lilac-bg", "themed-color"],
+  ["status.lilac.border", "--agentic-status-lilac-border", "themed-color"],
+  ["status.pink.text", "--agentic-status-pink-text", "themed-color"],
+  ["status.pink.bg", "--agentic-status-pink-bg", "themed-color"],
+  ["status.pink.border", "--agentic-status-pink-border", "themed-color"],
+  ["status.orange.text", "--agentic-status-orange-text", "themed-color"],
+  ["status.orange.bg", "--agentic-status-orange-bg", "themed-color"],
+  ["status.orange.border", "--agentic-status-orange-border", "themed-color"],
+  ["layout.floating-panel.layer", "--agentic-floating-panel-layer", "layer"],
+  ["menu.layer", "--agentic-menu-layer", "layer"]
 ]);
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 const fail = message => { throw new Error(`Invalid shared UI profile: ${message}`); };
@@ -250,7 +289,7 @@ export function validateSharedUiProfile(source) {
   const profile = JSON.parse(source);
   exactKeys(profile, ["schema", "id", "version", "status", "scope", "tokens"], "root");
   if (profile.schema !== "agentic-design-system/shared-ui-profile/v1" || profile.id !== "shared-ui"
-    || profile.version !== "0.16.0" || profile.status !== "candidate") fail("identity");
+    || profile.version !== "0.17.0" || profile.status !== "candidate") fail("identity");
   exactKeys(profile.scope, ["repository", "surfaces"], "scope");
   if (profile.scope.repository !== "github.com/huijoohwee/agentic-design-system"
     || JSON.stringify(profile.scope.surfaces) !== JSON.stringify(["shared-interface"])) fail("scope");
@@ -269,6 +308,7 @@ export function validateSharedUiProfile(source) {
         || token.type === "border" && !BORDER.test(token.value)
         || token.type === "shadow" && !TOOLBAR_SHADOW.test(token.value)
         || token.type === "themed-color" && !validThemedColor(token.key, token.value)
+        || token.type === "reference" && !variables.has(REFERENCE.exec(token.value)?.[1])
         || token.type === "font-family" && !/^[A-Za-z0-9 ,._-]+$/u.test(token.value)
         || token.type === "grid-template" && (!/^[A-Za-z0-9()., %-]+$/u.test(token.value) || /url|expression|\b(?:auto|none)\b/iu.test(token.value))) || keys.has(token.key) || variables.has(token.cssVar)) fail(`invalid token ${token.key ?? ""}`);
     keys.add(token.key);
@@ -366,7 +406,7 @@ ${annotationTarget} {
   content: ""; position: absolute; inset: var(--agentic-control-focus-width); pointer-events: none;
   border: var(--agentic-control-focus-width) var(--agentic-reference-line) var(--agentic-reference-color);
 }
-.agentic-toggle-group > button:focus-visible { outline: var(--agentic-control-focus-width) solid var(--agentic-control-focus, Highlight); outline-offset: calc(-1 * var(--agentic-control-focus-width)); }
+.agentic-toggle-group > button:focus-visible { outline: var(--agentic-control-focus-width) solid var(--agentic-control-focus); outline-offset: calc(-1 * var(--agentic-control-focus-width)); }
 .agentic-toggle-group > button:disabled { opacity: .5; cursor: not-allowed; }
 @media (forced-colors: active) {
   :root, :host { --agentic-control-active-border-color: Highlight; }
@@ -415,6 +455,10 @@ ${annotationTarget} {
 .agentic-icon-padding { padding: var(--agentic-control-padding-block); }
 .agentic-icon-pill, .agentic-icon-badge { display: inline-flex; align-items: center; justify-content: center; gap: var(--agentic-control-padding-block); min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box; min-block-size: var(--agentic-control-height); padding: 0 var(--agentic-control-padding-inline); border: var(--agentic-panel-control-border, var(--agentic-control-border)); border-radius: var(--agentic-control-radius); white-space: nowrap; }
 .agentic-icon-text, .agentic-icon-pill, .agentic-icon-badge { font: var(--agentic-font-size-body)/var(--agentic-line-height-body) var(--agentic-font-sans); }
+/* One status, named in words. Color supports the word and never replaces it. */
+.agentic-status { box-sizing: border-box; display: inline-flex; align-items: center; gap: var(--agentic-control-padding-block); min-block-size: 24px; padding-inline: var(--agentic-control-padding-inline); border: var(--agentic-control-border-width) solid var(--agentic-intent-neutral-border); border-radius: var(--agentic-control-radius); color: var(--agentic-intent-neutral-text); background: var(--agentic-intent-neutral-bg); font: 500 var(--agentic-theme-text-xs, .75rem)/var(--agentic-theme-text-xs-line, 1rem) var(--agentic-font-sans); white-space: nowrap; }
+.agentic-status > .agentic-icon { inline-size: var(--agentic-icon-size-compact); block-size: var(--agentic-icon-size-compact); }
+${["primary", "success", "info", "example", "warning", "danger"].map(id => `.agentic-status[data-intent="${id}"] { color: var(--agentic-intent-${id}-text); background: var(--agentic-intent-${id}-bg); border-color: var(--agentic-intent-${id}-border); }`).join("\n")}
 @container agentic-ktv (width < ${profile.tokens.find(token => token.key === "layout.ktv.stack-breakpoint").value}) {
   .agentic-ktv-row { grid-template-columns: var(--agentic-ktv-columns-narrow); }
   .agentic-ktv-row > :last-child { grid-column: 1 / -1; }
@@ -425,6 +469,9 @@ ${field} {
   padding-block: 0; padding-inline: var(--agentic-control-padding-inline); border: var(--agentic-panel-control-border, var(--agentic-control-border)); border-radius: var(--agentic-control-radius);
   font-family: var(--agentic-font-sans); font-size: var(--agentic-font-size-body); line-height: var(--agentic-line-height-body);
 }
+/* Defaults for hosts without a reset. No specificity, so any host rule wins. */
+:where(${field}) { color: var(--agentic-panel-foreground); background-color: var(--agentic-panel-background); }
+:where(input, textarea)::placeholder { color: var(--agentic-text-subtle); opacity: 1; }
 [data-agentic-inline-editing] { position: relative; }
 [data-agentic-inline-editing] > input.agentic-inline-editor {
   box-sizing: border-box; position: absolute; inset: var(--agentic-control-focus-width);
@@ -434,7 +481,7 @@ ${field} {
   font: inherit; text-align: start;
 }
 [data-agentic-inline-editing] > input.agentic-inline-editor:focus {
-  outline: var(--agentic-control-focus-width) solid var(--agentic-control-focus, Highlight);
+  outline: var(--agentic-control-focus-width) solid var(--agentic-control-focus);
   outline-offset: calc(-1 * var(--agentic-control-focus-width));
 }
 textarea.agentic-form-control, .agentic-form-controls :where(textarea) {
@@ -444,19 +491,19 @@ textarea.agentic-form-control, .agentic-form-controls :where(textarea) {
   opacity: .5; cursor: not-allowed;
 }
 select:not([multiple]):not([size]:not([size="1"])) {
-  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground, var(--agentic-theme-text-primary, CanvasText)));
-  background-color: var(--agentic-base-surface, var(--agentic-panel-background, var(--agentic-theme-panel-bg, Canvas)));
+  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground));
+  background-color: var(--agentic-base-surface, var(--agentic-panel-background));
   color-scheme: inherit;
 }
 select:not([multiple]):not([size]:not([size="1"])) option {
-  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground, var(--agentic-theme-text-primary, CanvasText)));
-  background-color: var(--agentic-base-surface, var(--agentic-panel-background, var(--agentic-theme-panel-bg, Canvas)));
+  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground));
+  background-color: var(--agentic-base-surface, var(--agentic-panel-background));
 }
 .agentic-menu {
   box-sizing: border-box; margin: 0; padding: var(--agentic-menu-padding); list-style: none;
   display: flex; flex-direction: column; gap: var(--agentic-menu-gap); min-inline-size: 0;
-  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground, var(--agentic-theme-text-primary, CanvasText)));
-  background: var(--agentic-base-surface, var(--agentic-theme-panel-bg, Canvas));
+  color: var(--agentic-base-text-primary, var(--agentic-panel-foreground));
+  background: var(--agentic-base-surface, var(--agentic-panel-background));
   border: var(--agentic-panel-control-border, var(--agentic-control-border));
   border-radius: var(--agentic-control-radius); box-shadow: var(--agentic-base-shadow-overlay, var(--agentic-theme-shadow-overlay, 0 8px 24px rgb(0 0 0 / .12)));
   font: var(--agentic-font-size-body)/var(--agentic-line-height-body) var(--agentic-font-sans);
@@ -495,12 +542,12 @@ ${focusedControl} {
   display: inline-flex; align-items: center; flex: none;
   padding-inline: var(--agentic-control-padding-block); border: var(--agentic-panel-control-border, var(--agentic-control-border));
   border-radius: var(--agentic-control-radius); color: var(--agentic-base-text-secondary, GrayText);
-  font-size: var(--agentic-font-size-small, .875em); line-height: var(--agentic-line-height-body);
+  font-size: var(--agentic-theme-text-xs, .75rem); line-height: var(--agentic-line-height-body);
 }
 .agentic-menu-mark { inline-size: var(--agentic-icon-size-default); flex: 0 0 auto; text-align: center; }
 .agentic-select-source { display: none !important; }
-.agentic-select-trigger { background: var(--agentic-base-surface, var(--agentic-theme-panel-bg, Canvas)); color: var(--agentic-base-text-primary, var(--agentic-panel-foreground, var(--agentic-theme-text-primary, CanvasText))); color-scheme: inherit; display: inline-flex; align-items: center; gap: var(--agentic-control-padding-inline); inline-size: 100%; text-align: start; }
-.agentic-menu-popup { position: fixed; z-index: 2147483000; }
+.agentic-select-trigger { background: var(--agentic-base-surface, var(--agentic-panel-background)); color: var(--agentic-base-text-primary, var(--agentic-panel-foreground)); color-scheme: inherit; display: inline-flex; align-items: center; gap: var(--agentic-control-padding-inline); inline-size: 100%; text-align: start; }
+.agentic-menu-popup { position: fixed; z-index: var(--agentic-menu-layer); }
 ${dashboardLayoutCss(profile)}
 @media (pointer: coarse), (max-width: 768px) {
   :root, :host { --agentic-row-height: var(--agentic-row-height-touch); --agentic-control-height: var(--agentic-control-height-touch); }

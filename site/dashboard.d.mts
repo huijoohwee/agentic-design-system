@@ -1,4 +1,4 @@
-export type DashboardCardAccent = 'primary' | 'secondary' | 'success' | 'warning' | 'neutral';
+export type DashboardCardAccent = 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'neutral' | 'orange' | 'pink';
 type DataAttributes = { [attribute: `data-${string}`]: string | undefined };
 export type LayoutProps<T> = DataAttributes & {
   ariaLabel?: string; beforeHeader?: T; title: T; description?: T; hero?: T; observation?: T;

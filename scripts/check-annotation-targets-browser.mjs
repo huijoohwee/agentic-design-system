@@ -60,7 +60,7 @@ try {
     });
     assert.deepEqual(pageReport.missing, [], device + ' sections without an annotation target');
     assert.equal(pageReport.previews, pageReport.expected, device + ' component annotation targets');
-    assert.equal(pageReport.copies, 278, device + ' token annotation targets');
+    assert.equal(pageReport.copies, 319, device + ' token annotation targets');
     process.stdout.write(`${device} whole-page annotation targets passed: ${pageReport.count}\n`);
     const trigger = page.locator('[data-selection-target="floating-panel-preview-trigger"]');
     await trigger.waitFor({ state: 'visible' });

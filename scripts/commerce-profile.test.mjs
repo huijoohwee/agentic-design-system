@@ -16,7 +16,7 @@ const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 test("Commerce profile defines shared x402 challenge, mandate, settlement-pending and receipt tokens", async () => {
   const bytes = await readFile(resolve(root, "site/tokens/commerce-profile.json"));
   const profile = validateCommerceProfile(bytes.toString("utf8"));
-  assert.equal(profile.version, "0.3.0");
+  assert.equal(profile.version, "0.4.0");
   for (const role of REQUIRED_X402_ICON_ROLES) {
     assert.ok(profile.iconRoles.includes(role), `expected icon role ${role}`);
   }
