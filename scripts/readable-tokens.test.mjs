@@ -140,3 +140,9 @@ test('every dashboard accent reaches its card, and shared styles read registered
     for (const file of ['vendor/shared-ui-profile.css', 'rich-text.css', 'popover-surface.css', 'viewer-surface.css']) assert.ok(!read(file).includes(name), `${file} reads ${name}`)
   }
 })
+
+test('plain table rows reach the shared height without fixing it, so dense host tables stay dense', () => {
+  const rule = /:where\(table\[data-agentic-table-fit\] > tbody > tr > :is\(td, th\)[^{]*\{([^}]*)\}/u.exec(read('collection-layout.css'))?.[1] ?? ''
+  assert.match(rule, /padding-block: calc\(\(var\(--agentic-row-height\) - var\(--agentic-line-height-body\) - var\(--agentic-control-border-width\)\) \/ 2\)/u)
+  assert.doesNotMatch(rule, /(?:block-size|height)\s*:/u)
+})
