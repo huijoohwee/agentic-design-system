@@ -22,6 +22,7 @@
 .agentic-floating-panel-title { min-inline-size: 0; margin: 0; font: var(--agentic-heading-weight, 600) var(--agentic-font-size-body)/var(--agentic-line-height-body) var(--agentic-font-sans); }
 .agentic-panel-body,
 .agentic-floating-panel-body { flex: 1 1 auto; min-inline-size: 0; min-block-size: 0; overflow: auto; overscroll-behavior: contain; padding: 0 var(--agentic-control-padding-inline) var(--agentic-control-padding-inline); }
+.agentic-panel-surface > .agentic-panel-body { padding-block-start: var(--agentic-control-padding-inline); }
 .agentic-panel-disclosure > summary.agentic-panel-header { cursor: pointer; list-style: none; justify-content: space-between; }
 .agentic-panel-disclosure > summary.agentic-panel-header > .agentic-panel-title { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .agentic-panel-disclosure > summary.agentic-panel-header > .agentic-heading-actions { margin-inline-start: auto; }
@@ -259,7 +260,7 @@
   .agentic-panel-bottom-dock {
     max-block-size: min(var(--agentic-panel-bottom-height), 45dvh);
     scroll-margin-block-start: var(--agentic-floating-panel-block-start-offset, max(var(--agentic-menu-edge-gap), env(safe-area-inset-top)));
-    transition: block-size 200ms ease, max-block-size 200ms ease;
+    transition: block-size var(--kg-motion-duration-enter, 180ms) var(--kg-motion-ease-standard, ease), max-block-size var(--kg-motion-duration-enter, 180ms) var(--kg-motion-ease-standard, ease);
   }
   /* Phone sheet positions; the host sets data-agentic-sheet-position. half matches the 45dvh cap above. */
   .agentic-panel-bottom-dock[data-agentic-sheet-position="collapsed"] { block-size: var(--agentic-control-height-touch); max-block-size: var(--agentic-control-height-touch); }

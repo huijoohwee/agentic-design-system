@@ -242,6 +242,16 @@ function dataTable() {
   return el("div", { className: "agentic-table-frame", role: "region", tabIndex: 0, ariaLabel: "Example data table" }, grid);
 }
 
+function statusTags() {
+  const tag = (intent, icon, label) => {
+    const node = el("span", { className: "agentic-status" }, createDesignIcon(icon), label);
+    node.dataset.intent = intent;
+    return node;
+  };
+  return el("div", { className: "agentic-dashboard-actions" }, tag("neutral", "FileText", "Draft"), tag("info", "Search", "In review"),
+    tag("success", "Check", "Verified"), tag("warning", "History", "Behind"), tag("danger", "X", "Failed"), tag("example", "Bot", "Example"));
+}
+
 const webAppToolbar = () => el("div", { className: "agentic-toolbar", role: "toolbar", ariaLabel: "Web app actions" },
   ...Object.keys(webAppActions).map(action => createWebAppActionButton(action)));
 
@@ -279,6 +289,7 @@ export const COMPONENT_GROUPS = Object.freeze([
     { name: "Tree", entry: "source-explorer", note: "Folders and files with ancestor guides.", react: ["TreeScope", "TreeSectionHeader"], mount: tree },
     { name: "Collection", entry: "collection-layout", note: "List, card and grid from one item.", react: ["CollectionCardPreview"], mount: collection },
     { name: "Data table", entry: "collection-layout.css", note: "Headers and cells that fill or scroll their frame.", react: ["TableToolbar"], mount: dataTable },
+    { name: "Status tag", entry: "profile.css", note: "One state, named in words with an icon.", mount: statusTags },
     { name: "Web app actions", entry: "toolbar.css", note: "Share, export and open file.", react: ["WebAppActionIcon"], mount: webAppToolbar },
     { name: "Viewer", entry: "viewer", note: "Read and edit on the same surface.", react: ["ViewerSurface", "CodeBlock"], mount: viewer },
     { name: "Skills and commands", entry: "skills-commands", note: "A searchable command reference.", mount: skills },

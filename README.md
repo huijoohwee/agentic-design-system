@@ -109,6 +109,10 @@ To pair a named reference with grid cells, set the same `data-agentic-reference`
 
 For in-place text editing, import `mountInlineEditor` from `agentic-design-system/inline-editor` and load the shared UI profile. Pass a host, the initial value, an accessible label and callbacks for input, commit and cancel. Focus the returned native input when editing starts. Enter requests a commit, Escape requests cancellation, and composition retains native keyboard handling. Call `destroy()` after accepting or cancelling. The host controls persistence and can keep the draft open when validation fails.
 
+For text that must stay readable, use `--agentic-text-subtle` for captions, placeholders and column headings, and `--agentic-theme-danger` for destructive actions. A labelled primary button pairs `--agentic-action-solid` with `--agentic-on-action-solid`. Control outlines use `--agentic-theme-control-border`, and focus rings use `--agentic-control-focus`. `scripts/readable-tokens.test.mjs` checks these pairs in light, dark and black.
+
+Apply `agentic-status` with `data-intent` (`neutral`, `primary`, `info`, `success`, `warning`, `danger` or `example`) for a short status. Include the word; an icon is optional. Color alone does not carry the state.
+
 Dropdowns and textboxes reuse the generated `agentic-form-control` utility; native fields opt in through `agentic-form-controls`. Shared geometry is 28px desktop and 48px on coarse pointers or viewports up to 768px, with 8px inline padding, a 6px radius and body typography. Focus color stays with the local theme; native select behavior, labels, validation and Graph menu behavior stay with their existing owners.
 
 Opened dropdown menus also reuse the generated shared surface, option, hover, selected, focus and touch styles. Base owns the neutral menu behavior and native/React adapters; this registry adds no runtime dependency on Base.

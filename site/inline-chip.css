@@ -6,8 +6,9 @@
   font: inherit; line-height: inherit; vertical-align: baseline; white-space: nowrap;
 }
 .agentic-inline-chip-label {
-  display: inline-block; min-inline-size: 0; max-inline-size: min(15ch, 100%);
+  display: inline-block; min-inline-size: 0; max-inline-size: 15ch;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 a.agentic-inline-chip { text-decoration: none; }
+:where(a.agentic-inline-chip) { color: var(--agentic-control-selected-foreground); }
 a.agentic-inline-chip:is(:hover, :focus-visible) { text-decoration: underline; }

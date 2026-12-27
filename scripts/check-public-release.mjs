@@ -64,6 +64,7 @@ const expectedFiles = [
   "scripts/react-panel-adapter.test.mjs",
   "scripts/key-type-value.test.mjs",
   "scripts/hover.test.mjs",
+  "scripts/readable-tokens.test.mjs",
   "site/THIRD-PARTY-NOTICES.txt",
   "site/app.js", "site/theme.js", "site/token-catalog.js", "site/registry-previews.js", "scripts/single-owner.test.mjs",
   "site/catalog.json",

@@ -88,12 +88,13 @@
           <h2>Using the components</h2>
           <p>Load <code>agentic-design-system/profile.css</code> once, then import from the entry shown beside each component. React hosts use the matching <code>/react/</code> entry.</p>
           <h2>Contrast to watch</h2>
-          <p>Source values stay exact. These pairs fall below 4.5:1.</p>
+          <p>Source values stay exact. These fall short, so use the role beside each one for anything that must be read.</p>
           <ul>
-            <li><code>kg-text-tertiary</code> and <code>agentic-base-text-tertiary</code> on their dark surfaces, about 4.0:1.</li>
-            <li><code>commerce-text-muted</code> on <code>commerce-canvas</code>, 4.4:1.</li>
-            <li><code>kg-accent</code> on the light <code>kg-panel-bg</code>, 3.7:1. Do not use it for small text.</li>
-            <li>Dashboard cards with a neutral, warning or no accent draw the eyebrow in the border color. Do not put essential text there.</li>
+            <li><code>kg-text-tertiary</code> and <code>agentic-base-text-tertiary</code> are about 4.0:1 on dark surfaces. Use <code>agentic-text-subtle</code>.</li>
+            <li><code>kg-accent</code> is 3.7:1 on the light <code>kg-panel-bg</code>. Use <code>agentic-control-selected-foreground</code> for text, and <code>agentic-action-solid</code> with <code>agentic-on-action-solid</code> for a labelled button.</li>
+            <li><code>commerce-text-muted</code> is 4.1 to 4.4:1 off white. Use <code>commerce-text-muted-strong</code>.</li>
+            <li><code>commerce-action</code> is 4.2 to 4.5:1 on blue tints. Use <code>commerce-action-strong</code>.</li>
+            <li><code>kg-canvas-edge-stroke</code> is 2.3 to 2.7:1. Use <code>kg-canvas-edge-stroke-strong</code> when the edge carries meaning.</li>
           </ul>
           <h2>Accessibility</h2>
           <p>Search, navigation, disclosures and every preview work from the keyboard. Keep the focus ring, and give icon-only controls an accessible name.</p>
