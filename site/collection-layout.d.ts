@@ -20,6 +20,23 @@ export function createStickyTableHeader(
   scrollContainers: readonly HTMLElement[],
 ): { update(): number; reset(): void };
 
+export function createFrozenPanes(table: HTMLTableElement): {
+  update(panes?: { rows?: number; columns?: number }): { rows: number; columns: number };
+  destroy(): void;
+};
+
+export function createColumnResizeHandle(doc: Document, options: {
+  label: string;
+  width: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  tabIndex?: number;
+  onPreview: (width: number) => void;
+  onCommit: (width: number) => void;
+  onReset?: () => void;
+}): { element: HTMLButtonElement; setWidth(width: number): number; destroy(): void };
+
 export function createComparisonTray(doc: Document, options?: {
   label?: string;
   compareLabel?: string;

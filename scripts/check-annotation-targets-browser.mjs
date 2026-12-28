@@ -384,6 +384,55 @@ try {
       && Math.abs(sample.toolbarX) <= 1 && Math.abs(sample.alignment) <= 1
       && Math.abs(sample.frozenX) <= 1 && Math.abs(sample.frozenAlignment) <= 1 && !sample.transformed), JSON.stringify(nativeSamples));
     assert.ok(nativeSamples.outerMovement > 0, device + ' stacked rows must leave with the collection');
+    const panes = await table.evaluate(async () => {
+      const { createColumnResizeHandle, createFrozenPanes } = await import('./collection-layout.js');
+      const results = {};
+      for (const direction of ['ltr', 'rtl']) {
+        const frame = document.createElement('div'); frame.className = 'agentic-table-frame'; frame.dir = direction;
+        frame.style.cssText = 'inline-size: 320px; block-size: 240px';
+        const cells = (tag, row) => Array.from({ length: 9 }, (_, column) => `<${column ? tag : 'th'}${column ? '' : ' data-agentic-table-frozen="start"'} style="min-inline-size:60px;block-size:24px;padding:0">${row}.${column}</${column ? tag : 'th'}>`).join('');
+        frame.innerHTML = `<table data-agentic-table-fit><thead class="agentic-table-head"><tr>${cells('th', 'h')}</tr></thead><tbody>${Array.from({ length: 30 }, (_, row) => `<tr>${cells('td', row)}</tr>`).join('')}</tbody></table>`;
+        document.body.append(frame);
+        const grid = frame.firstElementChild, control = createFrozenPanes(grid);
+        const picked = grid.tBodies[0].rows[1].cells[1];
+        picked.className = 'agentic-grid-cell'; picked.tabIndex = 0; picked.setAttribute('role', 'gridcell'); picked.setAttribute('aria-selected', 'true');
+        const marks = () => [...grid.querySelectorAll('th, td')].map(cell => [cell.dataset.agenticTableFrozen, cell.style.getPropertyValue('--agentic-table-frozen-inline'), cell.style.getPropertyValue('--agentic-table-frozen-block')].join());
+        const before = marks().join('|');
+        const place = cell => { const port = frame.getBoundingClientRect(), box = cell.getBoundingClientRect(); return [Math.round(direction === 'rtl' ? port.right - box.right : box.left - port.left), Math.round(box.top - port.top)]; };
+        const probe = () => [grid.tHead.rows[0].cells[1], grid.tBodies[0].rows[0].cells[0], grid.tBodies[0].rows[1].cells[1], grid.tBodies[0].rows[1].cells[3], grid.tBodies[0].rows[5].cells[1]].map(place);
+        const pinned = control.update({ rows: 2, columns: 1 }), still = probe();
+        frame.scrollTop = 200; frame.scrollLeft = direction === 'rtl' ? -150 : 150; const moved = probe();
+        const target = grid.tBodies[0].rows[3].cells[2]; target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        const reach = place(target), edges = [place(grid.tBodies[0].rows[0].cells[1])[0] + 60, place(grid.tBodies[0].rows[1].cells[0])[1] + grid.tBodies[0].rows[1].offsetHeight];
+        const crowded = control.update({ rows: 2, columns: 6 });
+        control.update(); control.destroy(); const restored = marks().join('|') === before && !frame.style.scrollPadding;
+        const seen = [], head = grid.tHead.rows[0].cells[2];
+        const handle = createColumnResizeHandle(document, { label: 'Resize column', width: 100, min: 60, max: 130, onPreview: width => seen.push(['preview', width]), onCommit: width => seen.push(['commit', width]) });
+        head.append(handle.element); handle.element.focus();
+        handle.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+        handle.element.setPointerCapture = () => {};
+        const pointer = (type, clientX) => handle.element.dispatchEvent(new PointerEvent(type, { clientX, button: 0, bubbles: true }));
+        pointer('pointerdown', 100); pointer('pointermove', 90); pointer('pointerup', 90); pointer('pointerdown', 100); pointer('pointermove', 400); pointer('pointercancel', 400);
+        results[direction] = { pinned, still, moved, reach, edges, crowded, restored, seen, now: handle.element.getAttribute('aria-valuenow') };
+        handle.destroy(); frame.remove();
+      }
+      return results;
+    });
+    for (const [direction, { pinned, still, moved, reach, edges, crowded, restored, seen, now }] of Object.entries(panes)) {
+      const label = `${device} ${direction} frozen panes ${JSON.stringify({ still, moved, reach, edges })}`, sign = direction === 'rtl' ? -1 : 1;
+      assert.deepEqual(pinned, { rows: 2, columns: 1 }, label);
+      assert.equal(still[1][0], 0, label); assert.equal(still[2][0], still[0][0], label);
+      assert.deepEqual([moved[0], moved[1], moved[2]], [still[0], still[1], still[2]], label);
+      assert.equal(moved[3][1], still[3][1], label); assert.notEqual(moved[3][0], still[3][0], label);
+      assert.equal(moved[4][0], still[4][0], label); assert.notEqual(moved[4][1], still[4][1], label);
+      assert.ok(reach[0] >= edges[0] - 1 && reach[1] >= edges[1] - 1, `${label} covers a revealed cell`);
+      assert.deepEqual(crowded, { rows: 2, columns: 0 }, `${label} must release columns that fill the frame`);
+      assert.ok(restored, `${label} must restore the table`);
+      const step = 100 + 16 * sign, drag = step - 10 * sign, limit = sign > 0 ? 130 : 60;
+      assert.deepEqual(seen, [['commit', step], ['preview', drag], ['commit', drag], ['preview', limit], ['preview', drag]]);
+      assert.equal(now, String(drag));
+    }
+    process.stdout.write(`${device} frozen panes and column edges follow both text directions\n`);
     const embeddedSamples = await table.evaluate(async () => {
       const { bindStickyCollectionToolbar, createStickyTableHeader } = await import('./collection-layout.js');
       const collection = document.querySelector('.agentic-collection-scrollport').cloneNode(true);
