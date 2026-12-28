@@ -35,7 +35,7 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Enforce shared owner reuse
-        uses: huijoohwee/agentic-os/.github/actions/owner-reuse@7ceba8367d00430ae9742b2617e3985bb04d96d5
+        uses: huijoohwee/agentic-os/.github/actions/owner-reuse@f9f140905ba6a5ed306d513ba5c83c2e74fa914e
         with:
           baseline: efb6c8e3b19898ccfe48b060a9ecc99c24a4000e
       - name: Check JavaScript syntax
