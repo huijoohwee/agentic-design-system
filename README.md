@@ -160,6 +160,12 @@ Viewer surfaces use `agentic-design-system/viewer` or `/react/viewer` with `/vie
 
 Collection surfaces load `agentic-design-system/collection-layout.css` with the shared UI profile. Apply `agentic-collection` to the container and `agentic-collection-item` to entries. Set `data-layout` to `list`, `card`, or `grid`. The stylesheet owns optional leading, preview, title, metadata, and trailing slots. Use `mountCollectionLayoutPicker` from `agentic-design-system/collection-layout` for the shared selector. Hosts supply names, item semantics, content, state, and callbacks. The Skills & Commands catalog loads this same stylesheet for its entries.
 
+For pictures and clips, keep `data-layout="grid"` and add `data-content="media"` to the container and its items. The grid keeps its one track formula, gap and radius; only its inputs change, to upright tiles in up to six columns. Put the picture in `agentic-collection-preview`, the number in `agentic-collection-trailing`, and words for an entry without a picture in `agentic-collection-title`. Set `data-emphasis` to `strong` or `soft`. An opened entry takes a full row with `data-agentic-collection-detail`.
+
+Clips preview by default. Add `<video data-agentic-preview data-src="…">` after the still picture and call `bindCollectionPreviews(collection)`. Clips are muted, load and play only while in view, and start paused when a person prefers less motion. Give people a control that calls `setPlaying`, and call `update` after the entries change. A clip that cannot play leaves its picture.
+
+Do not start another grid in a host stylesheet. A host test can pass its CSS to `collectionStyleConflicts` and expect an empty list.
+
 For tables, apply `agentic-table-frame` to the scroll container and `data-agentic-table-fit="container"` to the table. The grid fills the available width and scrolls within the frame when its columns need more room. Use `content` for a grid that follows its column widths. Hosts with resizable columns can supply their combined width through `--agentic-table-content-size` on the table. Omit it for intrinsic column sizing.
 
 Use `agentic-table-head` on the original column header group. A bounded host can set `--agentic-table-frame-max-block-size`. Mark cells in a frozen leading column with `data-agentic-table-frozen="start"`. The host owns column widths and cell content.

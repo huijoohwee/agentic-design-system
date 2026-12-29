@@ -13,6 +13,18 @@ export function mountCollectionLayoutPicker(host: HTMLElement, options: {
   onChange: (layout: CollectionLayout) => void;
 }): { setLayout(layout: CollectionLayout): void; destroy(): void };
 
+export interface CollectionPreviewState { playing: boolean; count: number }
+export function bindCollectionPreviews(collection: HTMLElement, options?: {
+  onChange?: (state: CollectionPreviewState) => void;
+}): {
+  readonly playing: boolean;
+  readonly count: number;
+  update(): CollectionPreviewState;
+  setPlaying(playing: boolean): void;
+  destroy(): void;
+};
+export function collectionStyleConflicts(css: string): string[];
+
 export function bindStickyCollectionToolbar(header: HTMLElement): () => void;
 
 export function createStickyTableHeader(
