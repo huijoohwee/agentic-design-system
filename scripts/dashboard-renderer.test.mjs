@@ -150,3 +150,31 @@ test('dev serves the published dashboard and browser entry points', {timeout: 10
   }
   assert.equal((await fetch(url + 'package.json')).status, 404);
 });
+
+test('evidence primitives label their data and keep missing values unknown', () => {
+  const primitive = props => tree.DashboardPrimitive(props);
+  const metric = primitive({ kind: 'metric', title: 'Errors', value: 0, unit: 'count' });
+  assert.equal(metric.props['data-unknown'], undefined);
+  assert.equal(metric.children[1].children[0], 0);
+  assert.equal(metric.children[1].children[1].children[0], 'count');
+  for (const value of [null, undefined, NaN]) {
+    const unknown = primitive({ kind: 'metric', title: 'Errors', value, unit: 'count' });
+    assert.equal(unknown.props['data-unknown'], 'true');
+    assert.deepEqual(unknown.children[1].children, ['Unknown']);
+  }
+  const figure = { kind: 'figure', title: 'Latency', axes: { x: 'Time', y: 'Latency (ms)' }, source: 'Probe · 1 h', children: 'chart' };
+  assert.deepEqual(primitive(figure).children.map(node => node.props['data-dashboard-part']), ['title', 'axes', 'body', 'source']);
+  assert.equal(primitive({ ...figure, children: null }), null);
+  assert.throws(() => primitive({ ...figure, axes: { x: 'Time' } }), /axis labels/);
+  assert.throws(() => primitive({ ...figure, source: '' }), /requires a source/);
+  const table = { kind: 'table', title: 'Runs', headers: ['Run', 'Time (s)'], rows: [['a', null]], source: 'Log' };
+  const grid = primitive(table).children[1].children[0].children[0];
+  assert.equal(grid.props['data-agentic-table-fit'], 'container');
+  assert.equal(grid.children[1].children[0].children[1].children[0], 'Unknown');
+  assert.equal(primitive({ ...table, rows: [] }), null);
+  assert.throws(() => primitive({ ...table, rows: [['a']] }), /match the headers/);
+  assert.equal(primitive({ kind: 'note', children: 'Check this', accent: 'warning' }).props.role, 'note');
+  assert.equal(primitive({ kind: 'note', children: [] }), null);
+  assert.throws(() => primitive({ kind: 'note', children: 'x', accent: 'teal' }), /Unknown dashboard accent/);
+  assert.throws(() => primitive({ kind: 'metric', title: 'x', value: 1, className: 'big' }), /consumer visual overrides/);
+});
