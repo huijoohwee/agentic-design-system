@@ -15,6 +15,10 @@ export type CardGridProps<T> = {
 };
 export type PrimitiveProps<T> = { kind: 'heading'; level?: 1 | 2 | 3 | 4; children: T }
   | { kind: 'text'; children: T } | { kind: 'divider' } | { kind: 'container'; columns: 2 | 3 | 4; children: T }
+  | ({ kind: 'metric'; title: T; value?: T | null; unit?: T; detail?: T; ariaLabel?: string } & DataAttributes)
+  | ({ kind: 'figure'; title: T; axes: { x: T; y: T }; source: T; children?: T; ariaLabel?: string } & DataAttributes)
+  | ({ kind: 'table'; title: T; headers: readonly T[]; rows: readonly (readonly (T | null)[])[]; source: T; ariaLabel?: string } & DataAttributes)
+  | ({ kind: 'note'; title?: T; children?: T; accent?: DashboardCardAccent; ariaLabel?: string } & DataAttributes)
   | ({ kind: 'disclosure'; title: T; children?: T; open?: boolean; ariaLabel?: string; headingId?: string; level?: 1 | 2 | 3 | 4 | 5 | 6; onToggle?: (expanded: boolean) => void } & DataAttributes);
 export const DASHBOARD_DISCLOSURE: {
   readonly className: 'agentic-panel-surface agentic-panel-disclosure';
