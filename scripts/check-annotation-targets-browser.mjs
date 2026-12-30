@@ -87,6 +87,36 @@ try {
     await notes.click();
     await notes.click();
     assert.equal(await noteDialog.count(), 0);
+    // An annotation tool can reach every part of an open note, and using the tool never closes it.
+    const component = page.getByRole('button', { name: 'Usage notes: Usage notes', exact: true });
+    const componentDialog = page.getByRole('dialog', { name: 'Usage notes: Usage notes', exact: true });
+    await component.click();
+    assert.match(await componentDialog.innerText(), /You provide:[\s\S]*Do:[\s\S]*Avoid:[\s\S]*react\/usage-notes[\s\S]*Prop\s+Type\s+Notes/u);
+    await page.evaluate(async () => {
+      const { assertAnnotationTargets } = await import('./annotation-targets.js');
+      assertAnnotationTargets(document.querySelector('.agentic-usage-notes'), { requiredTargets: ['usage-notes.usage-notes'] });
+    });
+    const notePoint = await componentDialog.locator('li').first().evaluate(node => {
+      const box = node.getBoundingClientRect();
+      return { x: box.left + 20, y: box.top + 8 };
+    });
+    const overlay = await page.evaluate(({ x, y }) => {
+      const tool = document.createElement('div');
+      tool.id = 'annotation-tool';
+      tool.style.cssText = 'position:fixed;inset:0;z-index:2147483647';
+      tool.attachShadow({ mode: 'open' });
+      document.body.append(tool);
+      return { covers: document.elementFromPoint(x, y) === tool, beneath: document.elementsFromPoint(x, y)[1].closest('[data-selection-target]').dataset.selectionTarget };
+    }, notePoint);
+    assert.deepEqual(overlay, { covers: true, beneath: 'usage-notes.usage-notes' });
+    for (const [x, y] of [[notePoint.x, notePoint.y], [2, 2]]) {
+      await page.mouse.click(x, y);
+      await page.waitForTimeout(50);
+      assert.equal(await componentDialog.count(), 1, device + ' annotation closed the note');
+    }
+    await page.evaluate(() => document.querySelector('#annotation-tool').remove());
+    await page.mouse.click(2, 2);
+    await componentDialog.waitFor({ state: 'detached', timeout: 3000 });
     // Native consumers can supply text, never executable markup or a second panel.
     const detached = await page.evaluate(async () => {
       const { createUsageNotes } = await import('./usage-notes.js');
@@ -98,9 +128,9 @@ try {
       };
       const first = open('First');
       const second = open('Second');
-      const panel = second.popoverTargetElement;
+      const panel = document.getElementById(second.getAttribute('aria-controls'));
       const report = {
-        open: document.querySelectorAll('.agentic-usage-notes:popover-open').length,
+        open: document.querySelectorAll('.agentic-usage-notes').length,
         previous: first.getAttribute('aria-expanded'),
         text: panel.querySelector('code').textContent,
         images: panel.querySelectorAll('img').length,

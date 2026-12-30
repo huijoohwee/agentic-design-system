@@ -72,7 +72,7 @@ The registry page has a searchable section list beside one sheet for each kind o
 
 - [Section routes](site/registry-query.js) name and order the sections for the page, search and the agent tools.
 - [The token catalog](site/token-catalog.js) sorts every pinned token into one section and reads its light, dark and black values. It stores no values.
-- [The preview list](site/registry-previews.js) mounts each live component from its native runtime, names its React bindings and holds its usage guidance, so search finds all three. Add a component there once.
+- [The preview list](site/registry-previews.js) mounts each live component from its native runtime, names its React bindings and holds its usage guidance and props, which the Usage notes beside each preview show. Search finds the guidance too. Add a component there once.
 - Usage notes and named text styles are read from the loaded stylesheets. The page keeps no written copy of where a token is used.
 - [The theme script](site/theme.js) applies light, dark or black before first paint and remembers the choice.
 - `CORE_FILES` in [the service worker](site/sw.js) is the only list of page files. The local server reads it for each request, so a new file needs no restart.
@@ -179,6 +179,10 @@ Standalone chrome can use `agentic-sticky-block-start` for the shared inset. Use
 ### Usage notes
 
 Use the shared trigger for short guidance. Supply a descriptive name and either plain text or a list of text and inline code. The component controls the icon, panel, focus and dismissal. Removing the trigger closes the panel.
+
+To document an API, add `points` as `[term, text]` pairs, `usage` as text with inline code, and `properties` as `[prop, type, notes]` rows. All of them are text, never markup.
+
+An open note carries `data-selection-target="usage-notes.<name>"`. It sits on the shared menu layer, below the browser's top layer, so an annotation overlay can cover it and pick its contents. Clicks that an annotation tool handles leave it open.
 
 ```js
 import 'agentic-design-system/profile.css'
