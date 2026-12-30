@@ -14,7 +14,12 @@ const CSS_VAR = /^--agentic-[a-z0-9-]{1,64}$/u;
 const DIMENSION = /^(?:0|[0-9]+(?:\.[0-9]+)?)(?:px|rem|em)$/u;
 const RESPONSIVE_DIMENSION = /^(?:0|[0-9]+(?:\.[0-9]+)?)(?:px|rem|em|vw|vh|dvh|%)$/u;
 const BORDER = /^(?:var\(--agentic-control-border-width\) solid var\(--agentic-theme-control-border\)|var\(--agentic-control-border-width\) solid var\(--agentic-panel-border-color\))$/u;
-const TOOLBAR_SHADOW = /^0 1px 2px rgb\(0 0 0 \/ \.04\)$/u;
+// Overlays prefer the shadow their host's theme registers, then the shared default.
+const SHADOWS = new Map([
+  ["surface.toolbar.shadow", /^0 1px 2px rgb\(0 0 0 \/ \.04\)$/u],
+  ["surface.overlay.shadow", /^var\(--agentic-base-shadow-overlay, var\(--agentic-theme-shadow-overlay, 0 8px 24px rgb\(0 0 0 \/ \.12\)\)\)$/u],
+]);
+const DURATION = /^[1-9][0-9]{1,4}ms$/u;
 const REFERENCE = /^var\((--agentic-[a-z0-9-]{1,64})\)$/u;
 // Closed inventory: CSS values are validated before projection.
 const channel = String.raw`(?:0|[1-9][0-9]{0,2})(?:\.[0-9]+)?`;
@@ -34,175 +39,51 @@ function validThemedColor(key, value) {
   return value.startsWith(prefix) && value.endsWith(")") && THEMED_COLOR.test(value.slice(prefix.length, -1));
 }
 const EXPECTED = Object.freeze([
-  [
-    "icon.size.compact",
-    "--agentic-icon-size-compact",
-    "dimension"
-  ],
-  [
-    "icon.size.default",
-    "--agentic-icon-size-default",
-    "dimension"
-  ],
+  ["icon.size.compact", "--agentic-icon-size-compact", "dimension"],
+  ["icon.size.default", "--agentic-icon-size-default", "dimension"],
   ["icon.stroke-width", "--agentic-icon-stroke-width", "number"],
-  [
-    "surface.row-height",
-    "--agentic-row-height",
-    "dimension"
-  ],
-  [
-    "surface.row-height-touch",
-    "--agentic-row-height-touch",
-    "dimension"
-  ],
-  [
-    "typography.body.size",
-    "--agentic-font-size-body",
-    "dimension"
-  ],
-  [
-    "typography.body.line-height",
-    "--agentic-line-height-body",
-    "dimension"
-  ],
-  [
-    "typography.family.sans",
-    "--agentic-font-sans",
-    "font-family"
-  ],
-  [
-    "typography.family.mono",
-    "--agentic-font-mono",
-    "font-family"
-  ],
-  [
-    "layout.ktv.columns",
-    "--agentic-ktv-columns",
-    "grid-template"
-  ],
-  [
-    "layout.ktv.columns-narrow",
-    "--agentic-ktv-columns-narrow",
-    "grid-template"
-  ],
-  [
-    "layout.ktv.stack-breakpoint",
-    "--agentic-ktv-stack-breakpoint",
-    "dimension"
-  ],
-  [
-    "layout.panel.width",
-    "--agentic-panel-width",
-    "dimension"
-  ],
+  ["surface.row-height", "--agentic-row-height", "dimension"],
+  ["surface.row-height-touch", "--agentic-row-height-touch", "dimension"],
+  ["typography.body.size", "--agentic-font-size-body", "dimension"],
+  ["typography.body.line-height", "--agentic-line-height-body", "dimension"],
+  ["typography.family.sans", "--agentic-font-sans", "font-family"],
+  ["typography.family.mono", "--agentic-font-mono", "font-family"],
+  ["typography.heading.weight", "--agentic-heading-weight", "number"],
+  ["layout.ktv.columns", "--agentic-ktv-columns", "grid-template"],
+  ["layout.ktv.columns-narrow", "--agentic-ktv-columns-narrow", "grid-template"],
+  ["layout.ktv.stack-breakpoint", "--agentic-ktv-stack-breakpoint", "dimension"],
+  ["layout.panel.width", "--agentic-panel-width", "dimension"],
+  ["layout.ktv.panel-width", "--agentic-ktv-panel-width", "reference"],
   ["layout.panel.main-width", "--agentic-panel-main-width", "responsive-dimension"],
   ["layout.panel.main-width-mobile", "--agentic-panel-main-width-mobile", "responsive-dimension"],
   ["layout.panel.main-max-width", "--agentic-panel-main-max-width", "dimension"],
   ["layout.panel.main-height", "--agentic-panel-main-height", "responsive-dimension"],
   ["layout.panel.main-height-mobile", "--agentic-panel-main-height-mobile", "responsive-dimension"],
   ["layout.panel.main-max-height", "--agentic-panel-main-max-height", "dimension"],
-  [
-    "layout.panel.bottom-height",
-    "--agentic-panel-bottom-height",
-    "dimension"
-  ],
-  [
-    "layout.panel.gap",
-    "--agentic-panel-gap",
-    "dimension"
-  ],
+  ["layout.panel.bottom-height", "--agentic-panel-bottom-height", "dimension"],
+  ["layout.panel.gap", "--agentic-panel-gap", "dimension"],
   ["layout.toolbar.overlay-layer", "--agentic-toolbar-overlay-layer", "number"],
   ["surface.toolbar.shadow", "--agentic-toolbar-shadow", "shadow"],
-  [
-    "surface.panel.background",
-    "--agentic-panel-background",
-    "themed-color"
-  ],
-  [
-    "surface.panel.foreground",
-    "--agentic-panel-foreground",
-    "themed-color"
-  ],
-  [
-    "surface.panel.border-color",
-    "--agentic-panel-border-color",
-    "themed-color"
-  ],
-  [
-    "surface.panel.border",
-    "--agentic-panel-border",
-    "border"
-  ],
-  [
-    "surface.panel.radius",
-    "--agentic-panel-radius",
-    "dimension"
-  ],
-  [
-    "control.height",
-    "--agentic-control-height",
-    "dimension"
-  ],
-  [
-    "control.height-touch",
-    "--agentic-control-height-touch",
-    "dimension"
-  ],
-  [
-    "control.padding-inline",
-    "--agentic-control-padding-inline",
-    "dimension"
-  ],
-  [
-    "control.padding-block",
-    "--agentic-control-padding-block",
-    "dimension"
-  ],
-  [
-    "control.radius",
-    "--agentic-control-radius",
-    "dimension"
-  ],
-  [
-    "control.border-width",
-    "--agentic-control-border-width",
-    "dimension"
-  ],
-  [
-    "control.border",
-    "--agentic-control-border",
-    "border"
-  ],
-  [
-    "control.focus-width",
-    "--agentic-control-focus-width",
-    "dimension"
-  ],
-  [
-    "control.focus-offset",
-    "--agentic-control-focus-offset",
-    "dimension"
-  ],
-  [
-    "menu.min-width",
-    "--agentic-menu-min-width",
-    "dimension"
-  ],
-  [
-    "menu.edge-gap",
-    "--agentic-menu-edge-gap",
-    "dimension"
-  ],
-  [
-    "menu.padding",
-    "--agentic-menu-padding",
-    "dimension"
-  ],
-  [
-    "menu.gap",
-    "--agentic-menu-gap",
-    "dimension"
-  ],
+  ["surface.overlay.shadow", "--agentic-overlay-shadow", "shadow"],
+  ["surface.panel.background", "--agentic-panel-background", "themed-color"],
+  ["surface.panel.foreground", "--agentic-panel-foreground", "themed-color"],
+  ["surface.panel.border-color", "--agentic-panel-border-color", "themed-color"],
+  ["surface.panel.border", "--agentic-panel-border", "border"],
+  ["surface.panel.radius", "--agentic-panel-radius", "dimension"],
+  ["layout.floating-panel.radius", "--agentic-floating-panel-radius", "reference"],
+  ["control.height", "--agentic-control-height", "dimension"],
+  ["control.height-touch", "--agentic-control-height-touch", "dimension"],
+  ["control.padding-inline", "--agentic-control-padding-inline", "dimension"],
+  ["control.padding-block", "--agentic-control-padding-block", "dimension"],
+  ["control.radius", "--agentic-control-radius", "dimension"],
+  ["control.border-width", "--agentic-control-border-width", "dimension"],
+  ["control.border", "--agentic-control-border", "border"],
+  ["control.focus-width", "--agentic-control-focus-width", "dimension"],
+  ["control.focus-offset", "--agentic-control-focus-offset", "dimension"],
+  ["menu.min-width", "--agentic-menu-min-width", "dimension"],
+  ["menu.edge-gap", "--agentic-menu-edge-gap", "dimension"],
+  ["menu.padding", "--agentic-menu-padding", "dimension"],
+  ["menu.gap", "--agentic-menu-gap", "dimension"],
   ["control.active-border-color", "--agentic-control-active-border-color", "themed-color"],
   ["control.selected.foreground", "--agentic-control-selected-foreground", "themed-color"],
   ["control.hover.background", "--agentic-control-hover-background", "themed-color"],
@@ -242,8 +123,11 @@ const EXPECTED = Object.freeze([
   ["theme.danger", "--agentic-theme-danger", "themed-color"],
   ["theme.control-border", "--agentic-theme-control-border", "themed-color"],
   ["control.focus", "--agentic-control-focus", "reference"],
+  ["control.track.background", "--agentic-control-track", "themed-color"],
+  ["control.track.size", "--agentic-control-track-size", "dimension"],
   ["action.solid.background", "--agentic-action-solid", "themed-color"],
   ["action.solid.foreground", "--agentic-on-action-solid", "themed-color"],
+  ["action.solid.hover", "--agentic-action-solid-hover", "themed-color"],
   ["intent.primary.text", "--agentic-intent-primary-text", "themed-color"],
   ["intent.primary.bg", "--agentic-intent-primary-bg", "themed-color"],
   ["intent.primary.border", "--agentic-intent-primary-border", "themed-color"],
@@ -275,8 +159,10 @@ const EXPECTED = Object.freeze([
   ["status.orange.bg", "--agentic-status-orange-bg", "themed-color"],
   ["status.orange.border", "--agentic-status-orange-border", "themed-color"],
   ["layout.floating-panel.layer", "--agentic-floating-panel-layer", "layer"],
-  ["menu.layer", "--agentic-menu-layer", "layer"]
+  ["menu.layer", "--agentic-menu-layer", "layer"],
+  ["motion.busy.duration", "--agentic-motion-busy-duration", "duration"]
 ]);
+const intentInputs = (id, state) => `:is(.agentic-status, .agentic-notice)${state} { --agentic-intent-text: var(--agentic-intent-${id}-text); --agentic-intent-bg: var(--agentic-intent-${id}-bg); --agentic-intent-border: var(--agentic-intent-${id}-border); }`;
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 const fail = message => { throw new Error(`Invalid shared UI profile: ${message}`); };
 
@@ -289,7 +175,7 @@ export function validateSharedUiProfile(source) {
   const profile = JSON.parse(source);
   exactKeys(profile, ["schema", "id", "version", "status", "scope", "tokens"], "root");
   if (profile.schema !== "agentic-design-system/shared-ui-profile/v1" || profile.id !== "shared-ui"
-    || profile.version !== "0.17.0" || profile.status !== "candidate") fail("identity");
+    || profile.version !== "0.18.0" || profile.status !== "candidate") fail("identity");
   exactKeys(profile.scope, ["repository", "surfaces"], "scope");
   if (profile.scope.repository !== "github.com/huijoohwee/agentic-design-system"
     || JSON.stringify(profile.scope.surfaces) !== JSON.stringify(["shared-interface"])) fail("scope");
@@ -306,7 +192,8 @@ export function validateSharedUiProfile(source) {
         || token.type === "layer" && (!/^[0-9]{1,10}$/u.test(token.value) || Number(token.value) > 2147483647)
         || token.type === "number" && (!/^[0-9]+(?:\.[0-9]+)?$/u.test(token.value) || Number(token.value) < 0.5 || Number(token.value) > 10000)
         || token.type === "border" && !BORDER.test(token.value)
-        || token.type === "shadow" && !TOOLBAR_SHADOW.test(token.value)
+        || token.type === "shadow" && !SHADOWS.get(token.key)?.test(token.value)
+        || token.type === "duration" && !DURATION.test(token.value)
         || token.type === "themed-color" && !validThemedColor(token.key, token.value)
         || token.type === "reference" && !variables.has(REFERENCE.exec(token.value)?.[1])
         || token.type === "font-family" && !/^[A-Za-z0-9 ,._-]+$/u.test(token.value)
@@ -349,11 +236,8 @@ export function renderSharedUiCss(profile, sourceRevision, profileDigest) {
   const annotationTarget = '[data-agentic-annotation-target="true"]';
   const declarations = profile.tokens.map(token => `  ${token.cssVar}: ${token.value};`);
   const borderWidth = profile.tokens.find(token => token.key === "control.border-width").value;
-  declarations.push("  --agentic-heading-weight: 600;");
-  declarations.push("  --agentic-ktv-panel-width: var(--agentic-panel-width);");
-  declarations.push("  --agentic-floating-panel-radius: var(--agentic-panel-radius);");
-  const input = 'input:not([type="hidden"], [type="file"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="button"], [type="submit"], [type="reset"], [type="image"], [hidden], .sr-only, .file-input)';
-  const nativeField = `:is(.agentic-form-controls :where(${input}, select, textarea), .agentic-input-controls :where(${input}, select))`;
+  const input = 'input:not([type="hidden"], [type="file"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="button"], [type="submit"], [type="reset"], [type="image"], [hidden], .sr-only, .agentic-visually-hidden, .file-input)';
+  const nativeField = `:is(:is(.agentic-form-controls, .agentic-field) :where(${input}, select, textarea), .agentic-input-controls :where(${input}, select))`;
   const selectedMenuOption = '.agentic-menu-option:is([aria-checked="true"], [aria-selected="true"], [data-selected="true"], .agentic-menu-selected)';
   const field = `.agentic-form-control, ${nativeField}, .agentic-select-trigger`;
   const focusedControl = `:is(${field}, .agentic-control-edge, .agentic-menu :where(button[aria-pressed]), .agentic-menu-option):focus-visible`;
@@ -429,7 +313,7 @@ ${annotationTarget} {
   margin: 0; white-space: nowrap; font: inherit; cursor: pointer;
 }
 .agentic-checkbox-group > label:has(:disabled) { opacity: .5; cursor: not-allowed; }
-.agentic-checkbox-group > label > input[type="checkbox"] {
+.agentic-checkbox-group > label > input:is([type="checkbox"], [type="radio"]):not([role="switch"]) {
   flex: none; inline-size: var(--agentic-icon-size-default); block-size: var(--agentic-icon-size-default);
   min-inline-size: 0; min-block-size: 0; margin: 0; padding: 0; cursor: inherit;
 }
@@ -456,9 +340,26 @@ ${annotationTarget} {
 .agentic-icon-pill, .agentic-icon-badge { display: inline-flex; align-items: center; justify-content: center; gap: var(--agentic-control-padding-block); min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box; min-block-size: var(--agentic-control-height); padding: 0 var(--agentic-control-padding-inline); border: var(--agentic-panel-control-border, var(--agentic-control-border)); border-radius: var(--agentic-control-radius); white-space: nowrap; }
 .agentic-icon-text, .agentic-icon-pill, .agentic-icon-badge { font: var(--agentic-font-size-body)/var(--agentic-line-height-body) var(--agentic-font-sans); }
 /* One status, named in words. Color supports the word and never replaces it. */
-.agentic-status { box-sizing: border-box; display: inline-flex; align-items: center; gap: var(--agentic-control-padding-block); min-block-size: 24px; padding-inline: var(--agentic-control-padding-inline); border: var(--agentic-control-border-width) solid var(--agentic-intent-neutral-border); border-radius: var(--agentic-control-radius); color: var(--agentic-intent-neutral-text); background: var(--agentic-intent-neutral-bg); font: 500 var(--agentic-theme-text-xs, .75rem)/var(--agentic-theme-text-xs-line, 1rem) var(--agentic-font-sans); white-space: nowrap; }
+.agentic-status { box-sizing: border-box; display: inline-flex; align-items: center; gap: var(--agentic-control-padding-block); min-block-size: 24px; padding-inline: var(--agentic-control-padding-inline); border: var(--agentic-control-border-width) solid var(--agentic-intent-border); border-radius: var(--agentic-control-radius); color: var(--agentic-intent-text); background: var(--agentic-intent-bg); font: 500 var(--agentic-theme-text-xs, .75rem)/var(--agentic-theme-text-xs-line, 1rem) var(--agentic-font-sans); white-space: nowrap; }
 .agentic-status > .agentic-icon { inline-size: var(--agentic-icon-size-compact); block-size: var(--agentic-icon-size-compact); }
-${["primary", "success", "info", "example", "warning", "danger"].map(id => `.agentic-status[data-intent="${id}"] { color: var(--agentic-intent-${id}-text); background: var(--agentic-intent-${id}-bg); border-color: var(--agentic-intent-${id}-border); }`).join("\n")}
+/* A status tag and a notice read these three inputs, so one intent looks the same in both. */
+${intentInputs("neutral", "")}
+${["primary", "success", "info", "example", "warning", "danger"].map(id => intentInputs(id, `[data-intent="${id}"]`)).join("\n")}
+/* Work in progress. Always beside the words that say what is happening. */
+.agentic-busy { display: inline-flex; align-items: center; gap: var(--agentic-control-padding-inline); min-inline-size: 0; }
+:is(.agentic-busy, .agentic-action[aria-busy="true"])::before {
+  content: ""; box-sizing: border-box; flex: none; inline-size: var(--agentic-icon-size-default); block-size: var(--agentic-icon-size-default);
+  border: var(--agentic-control-focus-width) solid currentColor; border-block-start-color: transparent; border-radius: 50%;
+  animation: agentic-busy var(--agentic-motion-busy-duration) linear infinite;
+}
+@keyframes agentic-busy { to { rotate: 1turn; } }
+@media (forced-colors: active) { :is(.agentic-busy, .agentic-action[aria-busy="true"])::before { border-block-start-color: Canvas; } }
+@media (prefers-reduced-motion: reduce) { :is(.agentic-busy, .agentic-action[aria-busy="true"])::before { animation: none; } }
+/* Words and form values that are never drawn. Size rules for fields must not bring them back. */
+.agentic-visually-hidden {
+  position: absolute !important; inline-size: 1px !important; block-size: 1px !important; min-inline-size: 0 !important; min-block-size: 0 !important;
+  margin: -1px !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important;
+}
 @container agentic-ktv (width < ${profile.tokens.find(token => token.key === "layout.ktv.stack-breakpoint").value}) {
   .agentic-ktv-row { grid-template-columns: var(--agentic-ktv-columns-narrow); }
   .agentic-ktv-row > :last-child { grid-column: 1 / -1; }
@@ -472,6 +373,12 @@ ${field} {
 /* Defaults for hosts without a reset. No specificity, so any host rule wins. */
 :where(${field}) { color: var(--agentic-panel-foreground); background-color: var(--agentic-panel-background); }
 :where(input, textarea)::placeholder { color: var(--agentic-text-subtle); opacity: 1; }
+:where(input) { accent-color: var(--agentic-action-solid); }
+/* A refused value. The doubled attribute outranks the focus rule, so the outline stays while someone corrects it. */
+:is(${field})[aria-invalid="true"][aria-invalid="true"] { border-color: var(--agentic-theme-danger); outline-color: var(--agentic-theme-danger); }
+.agentic-slider { inline-size: 100%; min-inline-size: 0; min-block-size: var(--agentic-control-height); margin: 0; padding: 0; cursor: pointer; }
+.agentic-slider:focus-visible { outline: var(--agentic-control-focus-width) solid var(--agentic-control-focus); outline-offset: var(--agentic-control-focus-offset); border-radius: var(--agentic-control-radius); }
+.agentic-slider:disabled { opacity: .5; cursor: not-allowed; }
 [data-agentic-inline-editing] { position: relative; }
 [data-agentic-inline-editing] > input.agentic-inline-editor {
   box-sizing: border-box; position: absolute; inset: var(--agentic-control-focus-width);
@@ -484,7 +391,7 @@ ${field} {
   outline: var(--agentic-control-focus-width) solid var(--agentic-control-focus);
   outline-offset: calc(-1 * var(--agentic-control-focus-width));
 }
-textarea.agentic-form-control, .agentic-form-controls :where(textarea) {
+textarea.agentic-form-control, :is(.agentic-form-controls, .agentic-field) :where(textarea) {
   block-size: auto; padding-block: var(--agentic-control-padding-block); resize: vertical;
 }
 .agentic-form-control:disabled, .agentic-form-control[aria-disabled="true"], ${nativeField}:disabled {
@@ -505,7 +412,7 @@ select:not([multiple]):not([size]:not([size="1"])) option {
   color: var(--agentic-base-text-primary, var(--agentic-panel-foreground));
   background: var(--agentic-base-surface, var(--agentic-panel-background));
   border: var(--agentic-panel-control-border, var(--agentic-control-border));
-  border-radius: var(--agentic-control-radius); box-shadow: var(--agentic-base-shadow-overlay, var(--agentic-theme-shadow-overlay, 0 8px 24px rgb(0 0 0 / .12)));
+  border-radius: var(--agentic-control-radius); box-shadow: var(--agentic-overlay-shadow);
   font: var(--agentic-font-size-body)/var(--agentic-line-height-body) var(--agentic-font-sans);
   max-block-size: calc(100dvh - var(--agentic-menu-edge-gap) - var(--agentic-menu-edge-gap));
   overflow: auto; overscroll-behavior: contain;
@@ -559,7 +466,7 @@ ${dashboardLayoutCss(profile)}
 export function validateIconLibrary(source) {
   const library = JSON.parse(source);
   exactKeys(library, ["schema", "version", "owner", "source", "viewBox", "panelControls", "canvasTools", "webAppActions", "icons"], "icon library");
-  if (library.schema !== "agentic-design-system/icon-library/v1" || library.version !== "1.7.0"
+  if (library.schema !== "agentic-design-system/icon-library/v1" || library.version !== "1.8.0"
     || library.owner !== "github.com/huijoohwee/agentic-design-system" || library.viewBox !== "0 0 24 24") fail("icon identity");
   exactKeys(library.source, ["package", "version", "license", "licenseSha256"], "icon source");
   if (library.source.package !== "lucide-react" || library.source.version !== "0.562.0"

@@ -112,6 +112,13 @@ export function validateBaseProfile(source) {
   return parseProfile(source);
 }
 
+/** light-dark() accepts colors only. A themed shadow keeps one geometry and themes its color. */
+function themedShadow({ key, values }) {
+  const [light, dark] = [values.light, values.dark].map(value => /^(.*?)\s+((?:#|rgba?\().*)$/iu.exec(value).slice(1));
+  if (light[0] !== dark[0]) fail(`shadow geometry ${key}`);
+  return `${light[0]} light-dark(${light[1]}, ${dark[1]})`;
+}
+
 export function renderBaseCss(profile, sourceRevision, profileDigest) {
   if (!/^[a-f0-9]{40}$/u.test(sourceRevision ?? "")
     || !/^[a-f0-9]{64}$/u.test(profileDigest ?? "")) fail("projection binding");
@@ -120,6 +127,7 @@ export function renderBaseCss(profile, sourceRevision, profileDigest) {
   const themed = token => token.type === "color" || token.type === "shadow";
   const rows = sorted.map(token => {
     if (token.type === "alias") return `  ${token.cssVar}: var(${byKey.get(token.targetKey).cssVar});`;
+    if (token.type === "shadow") return `  ${token.cssVar}: ${themedShadow(token)};`;
     if (themed(token)) return `  ${token.cssVar}: light-dark(${token.values.light}, ${token.values.dark});`;
     return `  ${token.cssVar}: ${token.value};`;
   });
