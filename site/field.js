@@ -1,4 +1,4 @@
-import { bindRefusal } from './native-select.js'
+import { bindRefusal } from './dropdown-menu.js'
 
 /** Shared class names. The native and React fields render the same parts. */
 export const FIELD = Object.freeze({

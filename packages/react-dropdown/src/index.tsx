@@ -1,7 +1,6 @@
 import React from 'react'
 import { createPortal } from 'react-dom'
-import { bindDropdownPopup, bindMenuKeyboard, MENU_CLASS_NAME, menuOptionClassName, MENU_INDICATOR_PATHS, menuIndicatorStyle, type MenuIndicatorKind } from '../../../site/dropdown-menu.js'
-import { bindRefusal } from '../../../site/native-select.js'
+import { bindDropdownPopup, bindMenuKeyboard, bindRefusal, MENU_CLASS_NAME, menuOptionClassName, MENU_INDICATOR_PATHS, menuIndicatorStyle, type MenuIndicatorKind } from '../../../site/dropdown-menu.js'
 
 function MenuIndicator({ kind, label }: { kind: MenuIndicatorKind; label: string }) {
   return <svg className="agentic-icon agentic-menu-mark" style={menuIndicatorStyle(kind)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={label}>

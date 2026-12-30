@@ -266,5 +266,5 @@ test('one rule decides what happens when a value is refused', () => {
   const sources = [...readdirSync(site).filter(name => /\.m?js$/u.test(name)).map(name => [name, read(name)]),
     ...readdirSync(packages, { recursive: true }).filter(name => /\.tsx?$/u.test(name)).map(name => [name, readFileSync(new URL(name, packages), 'utf8')])]
   const own = sources.filter(([, source]) => /addEventListener\(['"]invalid|\bonInvalid\b/u.test(source)).map(([name]) => name)
-  assert.deepEqual(own, ['native-select.js'])
+  assert.deepEqual(own, ['dropdown-menu.js'])
 })
