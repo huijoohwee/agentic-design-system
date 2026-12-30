@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import {
   HOVER_PARTS, buildSettingsKeyTooltip, buildSettingsValueTooltip, buildNumericTooltip,
   buildRoleActionOutcomeTooltip, buildDefaultTooltip, buildHoverKeyValueText, formatHoverValue,
-  computeTooltipMaxWidthPx, constrainTooltipPosition,
+  computeTooltipMaxWidthPx, computeTooltipPositionInRow, constrainTooltipPosition,
 } from '../site/hover-text.js'
 import { createHoverPanel, installHoverLabels } from '../site/hover.js'
 
@@ -50,6 +50,16 @@ test('placement stays within narrow, zoomed and corner viewport boundaries', () 
   assert.equal(corner.top, 8)
   assert.throws(() => constrainTooltipPosition({ pos: { left: NaN, top: 0 }, tooltipRect: { width: 1, height: 1 },
     anchorRect: { top: 0 }, viewportW: 100, viewportH: 100, paddingPx: 8, offsetPx: 4 }), TypeError)
+})
+
+test('a header action label stays in its own row or yields to the default placement', () => {
+  const rowRect = { left: 100, right: 500, top: 40, bottom: 78 }, tooltipRect = { width: 76, height: 24 }
+  const place = patch => computeTooltipPositionInRow({ tooltipRect, rowRect, actionsRect: { left: 460, right: 488 }, rtl: false, offsetPx: 4, ...patch })
+  assert.deepEqual(place(), { left: 418, top: 47 })
+  assert.deepEqual(place({ rtl: true, actionsRect: { left: 112, right: 140 } }), { left: 182, top: 47 })
+  assert.equal(place({ actionsRect: { left: 170, right: 488 } }), null, 'no room beside the actions')
+  assert.equal(place({ tooltipRect: { width: 76, height: 40 } }), null, 'a wrapped label is taller than the row')
+  assert.throws(() => place({ offsetPx: NaN }), TypeError)
 })
 
 test('explicit and previous-sibling width precedence is shared and fail-loud', () => {

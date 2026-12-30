@@ -246,6 +246,7 @@ try {
         <link rel="stylesheet" href="collection-layout.css">
         <link rel="stylesheet" href="panel-section.css">
         <link rel="stylesheet" href="skills-commands.css">
+        <link rel="stylesheet" href="hover.css">
         <style>body { --agentic-theme-panel-bg: rgb(255 255 255 / 90%); --kg-text-secondary: rgb(45 67 89); }</style>
         <div id="table-host" style="--agentic-table-frame-max-block-size: 160px">
           <div class="agentic-table-frame">
@@ -338,6 +339,35 @@ try {
       return result;
     });
     assert.ok(Math.abs(crowdedHeader.height - crowdedHeader.expected) <= 1 && crowdedHeader.titleWidth > 40 && crowdedHeader.scrollable, JSON.stringify(crowdedHeader));
+    // The Expand All label must never hide the disclosure control of the section below it.
+    const headerLabels = await table.evaluate(async () => {
+      const { installHoverLabels } = await import('./hover.js');
+      const release = installHoverLabels(document);
+      const panel = document.querySelector('.agentic-panel-tab-layout');
+      const header = panel.querySelector('.agentic-panel-tab-header');
+      const actions = header.querySelector('.agentic-panel-section-actions');
+      const button = actions.querySelector('button');
+      const overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      const measure = target => {
+        target.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+        const label = document.querySelector('[data-agentic-hover-root]').getBoundingClientRect();
+        const row = header.getBoundingClientRect();
+        const result = { row: label.top >= row.top && label.bottom <= row.bottom,
+          action: [...actions.children].some(node => overlaps(label, node.getBoundingClientRect())),
+          disclosure: overlaps(label, panel.querySelector('.agentic-panel-section-toggle .agentic-disclosure-control').getBoundingClientRect()) };
+        target.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+        return result;
+      };
+      const toolbar = panel.querySelector('.agentic-panel-tab-toolbar');
+      toolbar.hidden = true; button.title = 'Expand All';
+      const single = ['ltr', 'rtl'].map(direction => { panel.dir = direction; return measure(button); });
+      const second = button.cloneNode(true); second.title = 'Second action'; actions.append(second);
+      const sibling = measure(second);
+      second.remove(); toolbar.hidden = false; button.removeAttribute('title'); panel.removeAttribute('dir'); release();
+      return { single, sibling, left: document.querySelectorAll('[data-agentic-hover-root]').length };
+    });
+    const clearLabel = { row: true, action: false, disclosure: false };
+    assert.deepEqual(headerLabels, { single: [clearLabel, clearLabel], sibling: clearLabel, left: 0 }, device + ' header action label');
     const nativeDisclosure = await table.evaluate(async () => {
       const { mountSkillsCommandsHeader } = await import('./skills-commands.js');
       const host = document.createElement('div'); document.body.append(host);

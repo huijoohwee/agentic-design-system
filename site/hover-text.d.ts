@@ -44,6 +44,10 @@ export const HOVER_BEHAVIOR: Readonly<{ scrollDelayMs: number; scrollIntervalMs:
 export const HOVER_DISMISS_EVENT: string
 export type TooltipPosition = { top: number; left: number }
 export function computeTooltipPositionFromAnchor(anchor: Element, offsetPx: number): TooltipPosition
+export function computeTooltipPositionInRow(options: {
+  tooltipRect: Pick<DOMRect, 'width' | 'height'>; rowRect: Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>
+  actionsRect: Pick<DOMRect, 'left' | 'right'>; rtl: boolean; offsetPx: number
+}): TooltipPosition | null
 export function computeTooltipMaxWidthPx(anchor: Element, options: {
   maxWidthFromPrevSibling?: boolean; maxWidthPx?: number; defaultMaxWidthPx: number
 }): number
