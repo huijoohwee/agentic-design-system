@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import test from 'node:test'
-import { SECTION_ROUTES } from '../site/registry-query.js'
+import { COMPONENT_USAGE, SECTION_ROUTES } from '../site/registry-query.js'
 import { buildTokenCatalog, TOKEN_CATEGORIES } from '../site/token-catalog.js'
 
 const site = new URL('../site/', import.meta.url)
@@ -76,6 +76,13 @@ test('each package entry has one source, and every source exists', () => {
   assert.deepEqual(duplicates(aliased), [])
 })
 
+// Commerce ships these files as they are and refuses one with more than 600 lines.
+test('every site file stays within the line limit that consumers apply', () => {
+  const files = readdirSync(site, { recursive: true }).filter(path => /\.(?:css|html|js|json|md|mjs|ts)$/u.test(path))
+  assert.ok(files.includes('registry-previews.js'))
+  for (const file of files) assert.ok(read(file).replace(/\n$/u, '').split('\n').length <= 600, `${file} has more than 600 lines`)
+})
+
 test('the page loads each stylesheet once and never adds one at runtime', () => {
   const links = [...read('index.html').matchAll(/rel="stylesheet" href="([^"]+)"/gu)].map(([, path]) => path)
   assert.deepEqual(duplicates(links), [])
@@ -123,6 +130,7 @@ test('each component preview has one entry backed by a public export', () => {
   const names = [...previews.matchAll(/\{ name: "([^"]+)", entry: "([^"]+)"/gu)]
   assert.ok(names.length > 0)
   assert.deepEqual(duplicates(names.map(([, name]) => name)), [])
+  assert.deepEqual(Object.keys(COMPONENT_USAGE).sort(), names.map(([, name]) => name).sort(), 'each component has usage under its own name')
   for (const [, name, entry] of names) assert.ok(exports['./' + entry], `${name} names a missing export`)
   // Each React binding is listed once, beside the one preview that shows it.
   const sources = readdirSync(new URL('../packages/', import.meta.url), { recursive: true }).filter(path => /\.tsx?$/u.test(path) && !/node_modules/u.test(path))
