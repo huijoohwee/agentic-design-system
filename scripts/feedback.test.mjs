@@ -25,9 +25,9 @@ test('each intent has one shared icon, and only bad news interrupts', () => {
 test('a status tag and a notice take their colors from the same intent', () => {
   const css = read('site/vendor/shared-ui-profile.css')
   for (const intent of ['primary', 'success', 'info', 'example', 'warning', 'danger']) {
-    assert.ok(css.includes(`:is(.agentic-status, .agentic-notice)[data-intent="${intent}"] { --agentic-intent-text: var(--agentic-intent-${intent}-text);`), intent)
+    assert.ok(css.includes(`:is(.agentic-status, .agentic-notice)[data-intent="${intent}"] { color: var(--agentic-intent-${intent}-text);`), intent)
   }
-  assert.doesNotMatch(read('site/feedback.css'), /data-intent|--agentic-intent-(?!text|bg|border)/u)
+  assert.doesNotMatch(read('site/feedback.css'), /data-intent|--agentic-intent-(?!neutral)/u)
 })
 
 test('notices and region messages say their state in words, and never parse text as markup', async t => {

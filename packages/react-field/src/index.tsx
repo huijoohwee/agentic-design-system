@@ -30,7 +30,7 @@ export function Field({ label, children, hint, error, note, value, group = false
   const control = id ?? generated
   const name = <>{label}{note != null && <> <small className={FIELD.note}>{note}</small></>}</>
   const described = [error ? `${control}-error` : '', hint ? `${control}-hint` : ''].filter(Boolean).join(' ')
-  return <div className={FIELD.field}>
+  return <div className={`${FIELD.field} agentic-form-controls`}>
     {group ? <span id={`${control}-label`} className={FIELD.label}>{name}</span>
       : <label htmlFor={control} className={FIELD.label}>{name}</label>}
     {value != null && <output htmlFor={control} aria-live="off" className={FIELD.value}>{value}</output>}

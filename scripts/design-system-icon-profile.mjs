@@ -162,7 +162,6 @@ const EXPECTED = Object.freeze([
   ["menu.layer", "--agentic-menu-layer", "layer"],
   ["motion.busy.duration", "--agentic-motion-busy-duration", "duration"]
 ]);
-const intentInputs = (id, state) => `:is(.agentic-status, .agentic-notice)${state} { --agentic-intent-text: var(--agentic-intent-${id}-text); --agentic-intent-bg: var(--agentic-intent-${id}-bg); --agentic-intent-border: var(--agentic-intent-${id}-border); }`;
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 const fail = message => { throw new Error(`Invalid shared UI profile: ${message}`); };
 
@@ -237,10 +236,11 @@ export function renderSharedUiCss(profile, sourceRevision, profileDigest) {
   const declarations = profile.tokens.map(token => `  ${token.cssVar}: ${token.value};`);
   const borderWidth = profile.tokens.find(token => token.key === "control.border-width").value;
   const input = 'input:not([type="hidden"], [type="file"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="button"], [type="submit"], [type="reset"], [type="image"], [hidden], .sr-only, .agentic-visually-hidden, .file-input)';
-  const nativeField = `:is(:is(.agentic-form-controls, .agentic-field) :where(${input}, select, textarea), .agentic-input-controls :where(${input}, select))`;
+  const nativeField = `:is(:is(.agentic-form-controls, .agentic-input-controls) :where(${input}, select), .agentic-form-controls :where(textarea))`;
   const selectedMenuOption = '.agentic-menu-option:is([aria-checked="true"], [aria-selected="true"], [data-selected="true"], .agentic-menu-selected)';
   const field = `.agentic-form-control, ${nativeField}, .agentic-select-trigger`;
-  const focusedControl = `:is(${field}, .agentic-control-edge, .agentic-menu :where(button[aria-pressed]), .agentic-menu-option):focus-visible`;
+  const focusedControl = `:is(${field}, .agentic-slider, .agentic-control-edge, .agentic-menu :where(button[aria-pressed]), .agentic-menu-option):focus-visible`;
+  // Comments explain the rules here. Products load the result, so it carries only the header.
   return `/* Generated from agentic-design-system@${sourceRevision}; profile sha256 ${profileDigest}. Do not edit. */
 ${renderTypographyCss(profile)}:root, :host {
 ${declarations.join("\n")}
@@ -340,25 +340,13 @@ ${annotationTarget} {
 .agentic-icon-pill, .agentic-icon-badge { display: inline-flex; align-items: center; justify-content: center; gap: var(--agentic-control-padding-block); min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box; min-block-size: var(--agentic-control-height); padding: 0 var(--agentic-control-padding-inline); border: var(--agentic-panel-control-border, var(--agentic-control-border)); border-radius: var(--agentic-control-radius); white-space: nowrap; }
 .agentic-icon-text, .agentic-icon-pill, .agentic-icon-badge { font: var(--agentic-font-size-body)/var(--agentic-line-height-body) var(--agentic-font-sans); }
 /* One status, named in words. Color supports the word and never replaces it. */
-.agentic-status { box-sizing: border-box; display: inline-flex; align-items: center; gap: var(--agentic-control-padding-block); min-block-size: 24px; padding-inline: var(--agentic-control-padding-inline); border: var(--agentic-control-border-width) solid var(--agentic-intent-border); border-radius: var(--agentic-control-radius); color: var(--agentic-intent-text); background: var(--agentic-intent-bg); font: 500 var(--agentic-theme-text-xs, .75rem)/var(--agentic-theme-text-xs-line, 1rem) var(--agentic-font-sans); white-space: nowrap; }
+.agentic-status { box-sizing: border-box; display: inline-flex; align-items: center; gap: var(--agentic-control-padding-block); min-block-size: 24px; padding-inline: var(--agentic-control-padding-inline); border: var(--agentic-control-border-width) solid var(--agentic-intent-neutral-border); border-radius: var(--agentic-control-radius); color: var(--agentic-intent-neutral-text); background: var(--agentic-intent-neutral-bg); font: 500 var(--agentic-theme-text-xs, .75rem)/var(--agentic-theme-text-xs-line, 1rem) var(--agentic-font-sans); white-space: nowrap; }
 .agentic-status > .agentic-icon { inline-size: var(--agentic-icon-size-compact); block-size: var(--agentic-icon-size-compact); }
-/* A status tag and a notice read these three inputs, so one intent looks the same in both. */
-${intentInputs("neutral", "")}
-${["primary", "success", "info", "example", "warning", "danger"].map(id => intentInputs(id, `[data-intent="${id}"]`)).join("\n")}
-/* Work in progress. Always beside the words that say what is happening. */
-.agentic-busy { display: inline-flex; align-items: center; gap: var(--agentic-control-padding-inline); min-inline-size: 0; }
-:is(.agentic-busy, .agentic-action[aria-busy="true"])::before {
-  content: ""; box-sizing: border-box; flex: none; inline-size: var(--agentic-icon-size-default); block-size: var(--agentic-icon-size-default);
-  border: var(--agentic-control-focus-width) solid currentColor; border-block-start-color: transparent; border-radius: 50%;
-  animation: agentic-busy var(--agentic-motion-busy-duration) linear infinite;
-}
-@keyframes agentic-busy { to { rotate: 1turn; } }
-@media (forced-colors: active) { :is(.agentic-busy, .agentic-action[aria-busy="true"])::before { border-block-start-color: Canvas; } }
-@media (prefers-reduced-motion: reduce) { :is(.agentic-busy, .agentic-action[aria-busy="true"])::before { animation: none; } }
+${["primary", "success", "info", "example", "warning", "danger"].map(id => `:is(.agentic-status, .agentic-notice)[data-intent="${id}"] { color: var(--agentic-intent-${id}-text); background: var(--agentic-intent-${id}-bg); border-color: var(--agentic-intent-${id}-border); }`).join("\n")}
 /* Words and form values that are never drawn. Size rules for fields must not bring them back. */
 .agentic-visually-hidden {
-  position: absolute !important; inline-size: 1px !important; block-size: 1px !important; min-inline-size: 0 !important; min-block-size: 0 !important;
-  margin: -1px !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important;
+  position: absolute !important; inline-size: 1px !important; block-size: 1px !important; min-block-size: 0 !important; margin: -1px !important; padding: 0 !important; border: 0 !important;
+  overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important;
 }
 @container agentic-ktv (width < ${profile.tokens.find(token => token.key === "layout.ktv.stack-breakpoint").value}) {
   .agentic-ktv-row { grid-template-columns: var(--agentic-ktv-columns-narrow); }
@@ -375,10 +363,8 @@ ${field} {
 :where(input, textarea)::placeholder { color: var(--agentic-text-subtle); opacity: 1; }
 :where(input) { accent-color: var(--agentic-action-solid); }
 /* A refused value. The doubled attribute outranks the focus rule, so the outline stays while someone corrects it. */
-:is(${field})[aria-invalid="true"][aria-invalid="true"] { border-color: var(--agentic-theme-danger); outline-color: var(--agentic-theme-danger); }
-.agentic-slider { inline-size: 100%; min-inline-size: 0; min-block-size: var(--agentic-control-height); margin: 0; padding: 0; cursor: pointer; }
-.agentic-slider:focus-visible { outline: var(--agentic-control-focus-width) solid var(--agentic-control-focus); outline-offset: var(--agentic-control-focus-offset); border-radius: var(--agentic-control-radius); }
-.agentic-slider:disabled { opacity: .5; cursor: not-allowed; }
+:is(.agentic-form-control, .agentic-select-trigger, :is(.agentic-form-controls, .agentic-input-controls) :where(input, select, textarea))[aria-invalid="true"][aria-invalid="true"] { border-color: var(--agentic-theme-danger); outline-color: var(--agentic-theme-danger); }
+.agentic-slider { inline-size: 100%; min-inline-size: 0; min-block-size: var(--agentic-control-height); margin: 0; cursor: pointer; }
 [data-agentic-inline-editing] { position: relative; }
 [data-agentic-inline-editing] > input.agentic-inline-editor {
   box-sizing: border-box; position: absolute; inset: var(--agentic-control-focus-width);
@@ -391,10 +377,10 @@ ${field} {
   outline: var(--agentic-control-focus-width) solid var(--agentic-control-focus);
   outline-offset: calc(-1 * var(--agentic-control-focus-width));
 }
-textarea.agentic-form-control, :is(.agentic-form-controls, .agentic-field) :where(textarea) {
+textarea.agentic-form-control, .agentic-form-controls :where(textarea) {
   block-size: auto; padding-block: var(--agentic-control-padding-block); resize: vertical;
 }
-.agentic-form-control:disabled, .agentic-form-control[aria-disabled="true"], ${nativeField}:disabled {
+.agentic-form-control:disabled, .agentic-form-control[aria-disabled="true"], .agentic-slider:disabled, ${nativeField}:disabled {
   opacity: .5; cursor: not-allowed;
 }
 select:not([multiple]):not([size]:not([size="1"])) {
@@ -459,7 +445,7 @@ ${dashboardLayoutCss(profile)}
 @media (pointer: coarse), (max-width: 768px) {
   :root, :host { --agentic-row-height: var(--agentic-row-height-touch); --agentic-control-height: var(--agentic-control-height-touch); }
 }
-`;
+`.replace(/^\/\* (?!Generated from )[^*]*\*\/\n/gmu, "");
 
 }
 

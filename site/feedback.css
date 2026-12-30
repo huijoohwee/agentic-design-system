@@ -6,10 +6,8 @@
   box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start;
   column-gap: var(--agentic-control-padding-inline); min-inline-size: 0;
   padding: calc((var(--agentic-row-height) - var(--agentic-line-height-body)) / 2 - var(--agentic-control-border-width)) var(--agentic-panel-gap);
-  border: var(--agentic-control-border-width) solid var(--agentic-intent-border); border-radius: var(--agentic-panel-radius);
-  color: var(--agentic-intent-text);
-  /* Intent fills are see-through in dark themes, so the panel color stays underneath. */
-  background: linear-gradient(var(--agentic-intent-bg), var(--agentic-intent-bg)) var(--agentic-panel-background);
+  border: var(--agentic-control-border-width) solid var(--agentic-intent-neutral-border); border-radius: var(--agentic-panel-radius);
+  color: var(--agentic-intent-neutral-text); background: var(--agentic-intent-neutral-bg);
   font: var(--agentic-font-size-body)/var(--agentic-line-height-body) var(--agentic-font-sans);
 }
 .agentic-notice > :is(.agentic-icon, .agentic-dialog-icon, .agentic-busy) { margin-block-start: calc((var(--agentic-line-height-body) - var(--agentic-icon-size-default)) / 2); }
@@ -27,14 +25,15 @@
   inline-size: min(var(--agentic-panel-width), calc(100vw - 2 * var(--agentic-menu-edge-gap)));
 }
 .agentic-notifications > ol { display: grid; gap: var(--agentic-menu-edge-gap); margin: 0; padding: 0; list-style: none; }
-.agentic-notifications .agentic-notice { pointer-events: auto; box-shadow: var(--agentic-overlay-shadow); }
+/* Intent fills are see-through in dark themes, so the panel color stays under a notice that floats over content. */
+.agentic-notifications > ol > li { pointer-events: auto; border-radius: var(--agentic-panel-radius); background: var(--agentic-panel-background); box-shadow: var(--agentic-overlay-shadow); }
 .agentic-notifications .agentic-notice-body { max-block-size: 28dvh; overflow: auto; overscroll-behavior: contain; }
 @media (prefers-reduced-motion: no-preference) {
-  .agentic-notifications .agentic-notice {
+  .agentic-notifications > ol > li {
     transition: opacity var(--kg-motion-duration-enter, 180ms) var(--kg-motion-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
       translate var(--kg-motion-duration-enter, 180ms) var(--kg-motion-ease-standard, cubic-bezier(0.2, 0, 0, 1));
   }
-  @starting-style { .agentic-notifications .agentic-notice { opacity: 0; translate: 0 var(--kg-motion-distance-sm, 8px); } }
+  @starting-style { .agentic-notifications > ol > li { opacity: 0; translate: 0 var(--kg-motion-distance-sm, 8px); } }
 }
 
 /* A region message stands in for content that is loading, missing or failed. */

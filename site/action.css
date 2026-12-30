@@ -17,6 +17,16 @@
 .agentic-action[data-tone="primary"]:not(:disabled, [aria-disabled="true"]):hover { background: var(--agentic-action-solid-hover); }
 .agentic-action:focus-visible { outline: var(--agentic-control-focus-width) solid var(--agentic-control-focus); outline-offset: var(--agentic-control-focus-offset); }
 .agentic-action:is(:disabled, [aria-disabled="true"]):not([aria-busy="true"]) { opacity: .5; cursor: not-allowed; }
-/* The shared busy ring takes the icon's place, so the label does not move. */
+/* Work in progress. The ring always stands beside the words that say what is happening. */
+.agentic-busy { display: inline-flex; align-items: center; gap: var(--agentic-control-padding-inline); min-inline-size: 0; }
+:is(.agentic-busy, .agentic-action[aria-busy="true"])::before {
+  content: ""; box-sizing: border-box; flex: none; inline-size: var(--agentic-icon-size-default); block-size: var(--agentic-icon-size-default);
+  border: var(--agentic-control-focus-width) solid currentColor; border-block-start-color: transparent; border-radius: 50%;
+  animation: agentic-busy var(--agentic-motion-busy-duration) linear infinite;
+}
+@keyframes agentic-busy { to { rotate: 1turn; } }
+@media (forced-colors: active) { :is(.agentic-busy, .agentic-action[aria-busy="true"])::before { border-block-start-color: Canvas; } }
+@media (prefers-reduced-motion: reduce) { :is(.agentic-busy, .agentic-action[aria-busy="true"])::before { animation: none; } }
+/* The ring takes the icon's place, so the label does not move. */
 .agentic-action[aria-busy="true"] { cursor: progress; }
 .agentic-action[aria-busy="true"] > :is(.agentic-icon, .agentic-dialog-icon) { display: none; }

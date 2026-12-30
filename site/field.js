@@ -40,6 +40,8 @@ export function createField({ label, control, hint, note, format } = {}, doc = c
   }
   const element = make('div', 'field'), labelable = control.matches(LABELABLE)
   const name = make(labelable ? 'label' : 'span', 'label', label)
+  // The shared region class gives the native control its look.
+  element.classList.add('agentic-form-controls')
   if (labelable) name.htmlFor = control.id
   else {
     name.id = `${control.id}-label`

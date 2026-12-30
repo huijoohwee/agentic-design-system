@@ -85,6 +85,13 @@ test('every site file stays within the line limit that consumers apply', () => {
   for (const file of files) assert.ok(read(file).replace(/\n$/u, '').split('\n').length <= 600, `${file} has more than 600 lines`)
 })
 
+// Every product loads this one stylesheet, and Sheets keeps it in an offline install with a fixed budget.
+test('the stylesheet that every product loads stays small', () => {
+  const css = read('vendor/shared-ui-profile.css')
+  assert.ok(Buffer.byteLength(css) <= 36000, `${Buffer.byteLength(css)} bytes. Keep rules that only some products need in their component's own stylesheet.`)
+  assert.equal(css.match(/\/\*/gu).length, 1, 'only the provenance header')
+})
+
 test('the page loads each stylesheet once and never adds one at runtime', () => {
   const links = [...read('index.html').matchAll(/rel="stylesheet" href="([^"]+)"/gu)].map(([, path]) => path)
   assert.deepEqual(duplicates(links), [])
