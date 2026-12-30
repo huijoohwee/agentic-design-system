@@ -1,6 +1,7 @@
 import React from 'react'
 import { createPortal } from 'react-dom'
 import { bindDropdownPopup, bindMenuKeyboard, MENU_CLASS_NAME, menuOptionClassName, MENU_INDICATOR_PATHS, menuIndicatorStyle, type MenuIndicatorKind } from '../../../site/dropdown-menu.js'
+import { bindRefusal } from '../../../site/native-select.js'
 
 function MenuIndicator({ kind, label }: { kind: MenuIndicatorKind; label: string }) {
   return <svg className="agentic-icon agentic-menu-mark" style={menuIndicatorStyle(kind)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={label}>
@@ -55,6 +56,7 @@ export const SemanticSelect = React.forwardRef<HTMLButtonElement, SemanticSelect
   const selectedValue = String(value ?? localValue), selected = options.find(option => option.value === selectedValue)
   const [open, setOpen] = React.useState(false), [invalid, setInvalid] = React.useState(false), [fieldLabel, setFieldLabel] = React.useState('')
   const triggerRef = React.useRef<HTMLButtonElement | null>(null), menuRef = React.useRef<HTMLElement | null>(null)
+  const valueRef = React.useRef<HTMLInputElement | null>(null)
   const [id] = React.useState(() => `agentic-menu-${crypto.randomUUID()}`)
   const menuId = `${id}-menu`, errorId = `${id}-error`
   const label = props['aria-label'] || fieldLabel || props.title || selected?.label || 'Choose value'
@@ -74,6 +76,8 @@ export const SemanticSelect = React.forwardRef<HTMLButtonElement, SemanticSelect
     if (open && triggerRef.current && menuRef.current) return bindDropdownPopup(triggerRef.current, menuRef.current, close)
   }, [open, close, options, selectedValue])
   React.useEffect(() => { if (disabled) close() }, [close, disabled])
+  // The form value is out of sight, so the trigger shows its refused state and takes its focus.
+  React.useEffect(() => required && valueRef.current ? bindRefusal(valueRef.current, () => setInvalid(true)) : undefined, [required])
   React.useEffect(() => {
     const owner = triggerRef.current?.form
     if (!owner) return
@@ -88,7 +92,7 @@ export const SemanticSelect = React.forwardRef<HTMLButtonElement, SemanticSelect
       else if (forwardedRef) forwardedRef.current = element
     }} disabled={disabled} value={selectedValue} className={`agentic-form-control agentic-select-trigger ${className}`} style={style}
       aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined}
-      aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : props['aria-describedby']}
+      aria-invalid={invalid || props['aria-invalid'] || undefined} aria-describedby={[invalid && errorId, props['aria-describedby']].filter(Boolean).join(' ') || undefined}
       data-agentic-select="true" data-value={selectedValue}
       onClick={event => { onClick?.(event); if (!event.defaultPrevented) { if (open) close(); else show() } }}
       onKeyDown={event => {
@@ -100,10 +104,10 @@ export const SemanticSelect = React.forwardRef<HTMLButtonElement, SemanticSelect
       <span className="agentic-menu-label">{selected?.label || selectedValue || 'Choose…'}</span>
       <MenuIndicator kind="chevron" label="Show choices" />
     </button>
-    {name || required ? <input type={required ? 'text' : 'hidden'} name={name} form={form}
-      className={required ? 'sr-only' : undefined} tabIndex={-1} required={required} disabled={disabled}
+    {name || required ? <input ref={valueRef} type={required ? 'text' : 'hidden'} name={name} form={form}
+      className={required ? 'agentic-visually-hidden' : undefined} tabIndex={-1} required={required} disabled={disabled}
       aria-label={`${label} form value`} value={selectedValue} onChange={() => {}}
-      onInvalid={event => { event.preventDefault(); setInvalid(true); triggerRef.current?.focus() }} /> : null}
+      onFocus={() => triggerRef.current?.focus()} /> : null}
     {invalid && !selectedValue ? <span id={errorId} role="alert">Choose a value.</span> : null}
     {open && typeof document !== 'undefined' ? createPortal(
       <menu ref={menuRef} role="menu" id={menuId} aria-label={label} className={`${MENU_CLASS_NAME} agentic-menu-popup ${menuTextClassName}`}>

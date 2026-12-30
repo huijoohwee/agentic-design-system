@@ -62,7 +62,7 @@ test('dashboard disclosure reuses the minimized panel height and rejects local c
   assert.equal(actions.children[0].props['aria-label'], 'Permalink');
   assert.equal(actions.children[1].props.className, undefined);
   assert.equal(actions.children[1].props['data-agentic-disclosure-chevron'], '');
-  assert.match(css, /font: var\(--agentic-heading-weight, 600\)/);
+  assert.match(css, /font: var\(--agentic-heading-weight\)/);
   assert.match(css, /\.agentic-panel-disclosure > summary\.agentic-panel-header > \.agentic-heading-actions \{ margin-inline-start: auto; \}/);
   assert.match(css, /\.agentic-panel-card \{[^}]*border: var\(--agentic-panel-border\)/s);
   assert.doesNotMatch(css, /\.agentic-panel-card\.agentic-selection-outline/);
