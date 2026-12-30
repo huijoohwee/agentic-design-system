@@ -63,10 +63,11 @@ type PanelTabHeaderProps = Omit<React.HTMLAttributes<HTMLElement>, 'title' | 'ch
   subtitle?: React.ReactNode
   actions?: React.ReactNode
   actionsLabel?: string
+  headingRef?: React.Ref<HTMLHeadingElement>
 }
-export function PanelTabHeader({ title, subtitle, actions, actionsLabel, ...props }: PanelTabHeaderProps) {
+export function PanelTabHeader({ title, subtitle, actions, actionsLabel, headingRef, ...props }: PanelTabHeaderProps) {
   return <><header {...props} className="agentic-panel-tab-header">
-    <h2 className={PANEL_SECTION.title}>{title}</h2>
+    <h2 className={PANEL_SECTION.title} ref={headingRef} tabIndex={headingRef ? -1 : undefined}>{title}</h2>
     {actions && <div className={PANEL_SECTION.actions} role={actionsLabel ? 'group' : undefined} aria-label={actionsLabel}>{actions}</div>}
   </header>{subtitle && <p className="agentic-panel-tab-subtitle agentic-panel-section-description">{subtitle}</p>}</>
 }

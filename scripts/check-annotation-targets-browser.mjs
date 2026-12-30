@@ -216,7 +216,7 @@ try {
         <link rel="stylesheet" href="collection-layout.css">
         <link rel="stylesheet" href="panel-section.css">
         <link rel="stylesheet" href="skills-commands.css">
-        <style>body { --agentic-theme-panel-bg: rgb(255 255 255 / 90%); }</style>
+        <style>body { --agentic-theme-panel-bg: rgb(255 255 255 / 90%); --kg-text-secondary: rgb(45 67 89); }</style>
         <div id="table-host" style="--agentic-table-frame-max-block-size: 160px">
           <div class="agentic-table-frame">
             <table data-agentic-table-fit="container" style="border-collapse: separate; border-spacing: 0">
@@ -275,12 +275,26 @@ try {
         const sectionHeader = panel.querySelector('.agentic-panel-section-header').getBoundingClientRect();
         const toolbar = panel.querySelector('.agentic-panel-tab-toolbar').getBoundingClientRect();
         const tool = panel.querySelector('.agentic-panel-tab-toolbar button').getBoundingClientRect();
-        return { direction, title: edge(title) - edge(section.firstElementChild), icon: iconEdge(action) - iconEdge(section), row: a.top + a.height / 2 - t.top - t.height / 2,
+        const typography = node => {
+          const {fontFamily, fontSize, fontWeight, lineHeight, color} = getComputedStyle(node);
+          return [fontFamily, fontSize, fontWeight, lineHeight, color];
+        };
+        const disclosure = node => {
+          const target = node.querySelector('.agentic-disclosure-control');
+          const {width, height} = target.getBoundingClientRect();
+          return [width, height, getComputedStyle(target.querySelector('svg')).color];
+        };
+        return { tab: [typography(title), disclosure(action), header.height],
+          section: [typography(section), disclosure(section), sectionHeader.height],
+          direction, title: edge(title) - edge(section.firstElementChild), icon: iconEdge(action) - iconEdge(section), row: a.top + a.height / 2 - t.top - t.height / 2,
           dividerStart: header.left - sectionHeader.left, dividerEnd: header.right - sectionHeader.right,
           toolbarHeight: toolbar.height - header.height, toolbarStart: direction === 'ltr' ? tool.left - sectionHeader.left : tool.right - sectionHeader.right,
           buttonFits: tool.top >= toolbar.top && tool.bottom <= toolbar.bottom };
       });
     });
+    for (const {direction, tab, section} of tabHeaderAlignment) {
+      assert.deepEqual(section, tab, device + ' ' + direction + ' disclosure style and row height');
+    }
     assert.ok(tabHeaderAlignment.every(({title, icon, row, dividerStart, dividerEnd, toolbarHeight, toolbarStart, buttonFits}) => Math.abs(title) <= 1 && Math.abs(icon) <= 1 && Math.abs(row) <= 1 && Math.abs(dividerStart) <= 1 && Math.abs(dividerEnd) <= 1 && Math.abs(toolbarHeight) <= 1 && Math.abs(toolbarStart) <= 1 && buttonFits), JSON.stringify(tabHeaderAlignment));
     const crowdedHeader = await table.evaluate(() => {
       const header = document.querySelector('.agentic-panel-tab-header');
