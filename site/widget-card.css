@@ -182,3 +182,7 @@
 .agentic-widget-card-track > [data-intent="example"] { background: var(--agentic-intent-example-border); }
 .agentic-widget-card-track > [data-intent="warning"] { background: var(--agentic-intent-warning-border); }
 .agentic-widget-card-link { inline-size: 1.25rem; border-block-start: var(--agentic-control-border-width) dashed var(--agentic-intent-info-border); }
+/* Forced colors paint backgrounds in the page color, so the stand-ins take the text color to stay visible. */
+@media (forced-colors: active) {
+  .agentic-widget-card-lines > span, .agentic-widget-card-play, .agentic-widget-card-track > span[data-intent] { forced-color-adjust: none; background: CanvasText; }
+}
