@@ -142,6 +142,15 @@
       "import": "./site/collection-layout.js"
     },
     "./collection-layout.css": "./site/collection-layout.css",
+    "./widget-card": {
+      "types": "./site/widget-card.d.ts",
+      "import": "./site/widget-card.js"
+    },
+    "./widget-card.css": "./site/widget-card.css",
+    "./react/widget-card": {
+      "types": "./packages/react-widget-card/src/index.tsx",
+      "import": "./packages/react-widget-card/src/index.tsx"
+    },
     "./skills-commands": {
       "types": "./site/skills-commands.d.ts",
       "import": "./site/skills-commands.js"

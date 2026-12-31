@@ -15,6 +15,8 @@ const expectedFiles = [
   "site/field.js", "site/field.css", "site/field.d.ts", "packages/react-field/src/index.tsx", "scripts/field.test.mjs",
   "site/feedback.js", "site/feedback.css", "site/feedback.d.ts", "packages/react-feedback/src/index.tsx", "scripts/feedback.test.mjs",
   "site/component-catalog.js", "scripts/component-catalog.test.mjs", "scripts/test-page.mjs",
+  "site/widget-card.js", "site/widget-card.d.ts", "site/widget-card.css",
+  "packages/react-widget-card/src/index.tsx", "scripts/widget-card.test.mjs",
   "site/usage-notes.js", "site/usage-notes.css", "site/usage-notes.d.ts",
   "packages/react-usage-notes/src/index.tsx", "scripts/usage-notes.test.mjs",
   "site/source-explorer.js", "site/source-explorer.d.ts", "site/source-explorer.css", "scripts/source-explorer.test.mjs",

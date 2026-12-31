@@ -24,6 +24,7 @@ import { createDesignIcon, createWebAppActionButton, updatePanelControlGroup, we
 import { mountTransitControl } from "./transit-control.mjs";
 import { createUsageNotes } from "./usage-notes.js";
 import { attachViewerSurface } from "./viewer-surface.js";
+import { createNativeWidgetCard, WIDGET_CARD_CLASSES, WIDGET_CARD_LAYOUTS } from "./widget-card.js";
 
 /** Create an element, set its properties, then append its children. */
 export function el(tag, properties = {}, ...children) {
@@ -420,6 +421,24 @@ const inlineChip = () => el("p", {}, "See ", el("a", { className: "agentic-inlin
   el("span", { className: "agentic-inline-chip" }, el("span", { className: "agentic-inline-chip-label" }, "A reference that is long")), ". Press ",
   el("kbd", { className: "agentic-inline-chip" }, "/"), " to search.");
 
+function widgetCard() {
+  const { WidgetCardHeader, WidgetCardChoices, WidgetCardDrawing } = createNativeWidgetCard(document);
+  const options = [["scope", "Scope"], ["budget", "Budget"], ["schedule", "Schedule"]].map(([id, label]) => ({ id, label })), chosen = new Set(["scope"]);
+  const part = (name, data, ...children) => { const node = el("div", { className: WIDGET_CARD_CLASSES[name] }, ...children); Object.assign(node.dataset, data); return node; };
+  const answer = el("p", { role: "status" }), refresh = () => { answer.textContent = options.filter(({ id }) => chosen.has(id)).map(({ label }) => label).join(", ") || "No answer yet."; };
+  refresh();
+  const choices = WidgetCardChoices({ options, selected: chosen, onToggle(id) { if (!chosen.delete(id)) chosen.add(id); refresh(); } });
+  const card = part("root", {}, WidgetCardHeader({ title: "What should we settle first?", level: 4 }),
+    part("body", { columns: "split" }, part("slot", { slot: "content" }, choices), part("slot", { slot: "output" }, answer)));
+  const layouts = el("ul", { className: "agentic-collection", ariaLabel: "Card layouts" }, ...WIDGET_CARD_LAYOUTS.map(layout => {
+    const item = el("li", { className: "agentic-collection-item" }, el("p", { className: "agentic-collection-title" }, layout), el("div", { className: "agentic-collection-preview" }, WidgetCardDrawing({ layout })));
+    item.dataset.layout = "grid";
+    return item;
+  }));
+  layouts.dataset.layout = "grid";
+  return [card, layouts];
+}
+
 /** Keyed by the component's catalog name. A mount returns nodes, or appends to its host. */
 export const PREVIEWS = Object.freeze({
   "FloatingPanel": openPanel, "Tabs": tabs, "Panel controls": panelControls, "Editor workspace": editorWorkspace, "Panel sections": panelSections,
@@ -434,7 +453,7 @@ export const PREVIEWS = Object.freeze({
     { id: "two", accent: "secondary", eyebrow: "Secondary", title: "Consumers", description: "Read-only projections." },
     { id: "three", accent: "success", eyebrow: "Success", title: "Checks", description: "One owner for each key." }] }),
   "Primitives": dashboardPrimitives, "Evidence": dashboardEvidence, "Range": range,
-  "Tree": tree, "Collection": collection, "Media grid": mediaGrid, "Data table": dataTable, "Web app actions": webAppToolbar, "Viewer": viewer,
+  "Tree": tree, "Collection": collection, "Media grid": mediaGrid, "Widget card": widgetCard, "Data table": dataTable, "Web app actions": webAppToolbar, "Viewer": viewer,
   "Code block": codeBlock, "Map panel": mapPanel, "Skills and commands": skills,
   "Status tag": statusTags, "Selection marks": selectionMarks, "Inline chip": inlineChip,
 });

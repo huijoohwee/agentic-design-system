@@ -188,6 +188,7 @@ table[data-agentic-table-fit="container"] {
 }
 .agentic-collection-preview {
   position: relative;
+  box-sizing: border-box;
   inline-size: 100%;
   aspect-ratio: 7 / 5;
   padding: 2px;
