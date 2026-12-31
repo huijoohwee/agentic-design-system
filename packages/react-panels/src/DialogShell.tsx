@@ -1,5 +1,4 @@
 import React from 'react'
-import { DesignIcon, type DesignIconName } from './DesignIcon'
 import { PanelControlButton } from './PanelControlButton'
 import '../../../site/vendor/shared-ui-profile.css'
 import '../../../site/floating-panel.css'
@@ -8,17 +7,9 @@ import '../../../site/dialog-shell.css'
 export { DesignIcon } from './DesignIcon'
 export type { DesignIconName } from './DesignIcon'
 
-export type DialogActionTone = 'default' | 'destructive'
-export type DialogActionButtonProps = Omit<
-  React.ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'className' | 'style' | 'children'
-> & { icon: DesignIconName; tone?: DialogActionTone; children: React.ReactNode }
-
-export function DialogActionButton({ icon, tone = 'default', children, ...props }: DialogActionButtonProps) {
-  return <button {...props} type="button" className="agentic-dialog-action" data-tone={tone}>
-    <DesignIcon name={icon} />
-    <span>{children}</span>
-  </button>
-}
+/** Graph imports the action by this name. It is the same button; do not add another alias. */
+export { ActionButton as DialogActionButton } from './ActionButton'
+export type { ActionButtonProps as DialogActionButtonProps, ActionTone as DialogActionTone } from './ActionButton'
 
 export type DialogShellProps = {
   open: boolean

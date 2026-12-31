@@ -10,6 +10,8 @@ export { PanelControlButton } from './PanelControlButton'
 export type { PanelControlButtonProps } from './PanelControlButton'
 export { PanelControlGroup } from './PanelControlGroup'
 export type { PanelControlGroupProps, PanelControlActions, PanelControlDisabledState } from './PanelControlGroup'
+export { ActionButton } from './ActionButton'
+export type { ActionButtonProps, ActionTone } from './ActionButton'
 export { DialogShell, DialogActionButton, DesignIcon } from './DialogShell'
 export type { DialogShellProps, DialogActionButtonProps, DialogActionTone, DesignIconName } from './DialogShell'
 

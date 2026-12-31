@@ -25,3 +25,8 @@ export function bindMenuKeyboard(menu: HTMLElement, dismiss?: (restoreFocus: boo
 export function positionDropdownMenu(anchor: HTMLElement, menu: HTMLElement): void
 export function bindOutsideDismiss(contains: (event: MouseEvent) => boolean, dismiss: () => void, openingGuardMs?: number): () => void
 export function bindDropdownPopup(anchor: HTMLElement, menu: HTMLElement, dismiss: (restoreFocus: boolean) => void): () => void
+/**
+ * One rule for controls that show their own refused state. `show` learns whether a person submitted the form, and
+ * returns false to leave the refusal to the browser. Returns a function that releases the control.
+ */
+export function bindRefusal(control: HTMLElement, show: (refused: HTMLElement, submitted: boolean) => boolean | void): () => void

@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import test from 'node:test'
-import { COMPONENT_USAGE, SECTION_ROUTES } from '../site/registry-query.js'
+import { COMPONENT_RECORDS } from '../site/component-catalog.js'
+import { PREVIEWS } from '../site/registry-previews.js'
+import { SECTION_ROUTES } from '../site/registry-query.js'
 import { buildTokenCatalog, TOKEN_CATEGORIES } from '../site/token-catalog.js'
 
 const site = new URL('../site/', import.meta.url)
@@ -83,6 +85,13 @@ test('every site file stays within the line limit that consumers apply', () => {
   for (const file of files) assert.ok(read(file).replace(/\n$/u, '').split('\n').length <= 600, `${file} has more than 600 lines`)
 })
 
+// Every product loads this one stylesheet, and Sheets keeps it in an offline install with a fixed budget.
+test('the stylesheet that every product loads stays small', () => {
+  const css = read('vendor/shared-ui-profile.css')
+  assert.ok(Buffer.byteLength(css) <= 36000, `${Buffer.byteLength(css)} bytes. Keep rules that only some products need in their component's own stylesheet.`)
+  assert.equal(css.match(/\/\*/gu).length, 1, 'only the provenance header')
+})
+
 test('the page loads each stylesheet once and never adds one at runtime', () => {
   const links = [...read('index.html').matchAll(/rel="stylesheet" href="([^"]+)"/gu)].map(([, path]) => path)
   assert.deepEqual(duplicates(links), [])
@@ -126,16 +135,14 @@ test('each token and section appears once in the catalog', () => {
 
 test('each component preview has one entry backed by a public export', () => {
   const { exports } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url)))
-  const previews = read('registry-previews.js')
-  const names = [...previews.matchAll(/\{ name: "([^"]+)", entry: "([^"]+)"/gu)]
-  assert.ok(names.length > 0)
-  assert.deepEqual(duplicates(names.map(([, name]) => name)), [])
-  assert.deepEqual(Object.keys(COMPONENT_USAGE).sort(), names.map(([, name]) => name).sort(), 'each component has usage under its own name')
-  for (const [, name, entry] of names) assert.ok(exports['./' + entry], `${name} names a missing export`)
+  assert.ok(COMPONENT_RECORDS.length > 0)
+  for (const field of ['name', 'id']) assert.deepEqual(duplicates(COMPONENT_RECORDS.map(component => component[field])), [])
+  for (const { name, entry } of COMPONENT_RECORDS) assert.ok(exports['./' + entry], `${name} names a missing export`)
+  assert.deepEqual(Object.keys(PREVIEWS).sort(), COMPONENT_RECORDS.map(({ name }) => name).sort())
   // Each React binding is listed once, beside the one preview that shows it.
   const sources = readdirSync(new URL('../packages/', import.meta.url), { recursive: true }).filter(path => /\.tsx?$/u.test(path) && !/node_modules/u.test(path))
     .map(path => readFileSync(new URL('../packages/' + path, import.meta.url), 'utf8')).join('\n')
-  const bindings = [...previews.matchAll(/ react: \[([^\]]+)\]/gu)].flatMap(([, list]) => JSON.parse(`[${list}]`))
+  const bindings = COMPONENT_RECORDS.flatMap(({ react }) => react)
   assert.ok(bindings.length > 0)
   assert.deepEqual(duplicates(bindings), [])
   for (const name of bindings) assert.match(sources, new RegExp(`export (?:(?:const|function) (?:\\{[^}]*)?|\\{[^}]*)\\b${name}\\b`, 'u'), `${name} is not a React export`)
@@ -170,7 +177,7 @@ const stylesheets = [...readdirSync(site).filter(name => name.endsWith('.css')),
 const HOST_INPUTS = new Set(['--agentic-table-frame-max-block-size', '--agentic-table-content-size', '--agentic-inspector-max-block-size',
   '--agentic-floating-panel-bottom-offset', '--kg-source-feature-color', '--agentic-section-offset', '--agentic-dashboard-top-inset', '--agentic-base-dashboard-column-width'])
 // Color data and the dimmed backdrop are not theme roles.
-const LITERAL_COLORS = { 'rich-text.css': /^\.agentic-color-spectrum/u, 'dialog-shell.css': /::backdrop$|^\.agentic-dialog-shell$/u }
+const LITERAL_COLORS = { 'rich-text.css': /^\.agentic-color-spectrum/u, 'dialog-shell.css': /::backdrop$/u }
 const compact = value => value.toLowerCase().replace(/\s+/gu, '').replace(/(^|[(,/])0(?=\.)/gu, '$1')
 
 function variableReads(css) {
@@ -202,7 +209,7 @@ function colorProblems(css, allowed = /(?!)/u) {
     .map(([selector]) => `${selector} writes a color instead of a token`)
 }
 function focusProblems(css) {
-  const ring = /outline(?:-color)?:\s*[^;]*?(?:var\(--agentic-control-focus\)|var\(--agentic-control-active-border-color\)|\bMark\b|\bnone\b)/u
+  const ring = /outline(?:-color)?:\s*[^;]*?(?:var\(--agentic-control-focus\)|var\(--agentic-control-active-border-color\)|\bnone\b)/u
   return rulesOf(css).filter(([selector, body]) => /:focus-visible/u.test(selector) && !/\[aria-(?:current|selected)/u.test(selector) && /outline(?:-color)?:/u.test(body) && !ring.test(body))
     .map(([selector]) => `${selector} draws its own focus ring`)
 }
@@ -236,11 +243,28 @@ test('Base data views and shared surfaces cannot drift apart', () => {
   }
 })
 
-test('each component has one guide, and only here', async () => {
-  const previews = read('registry-previews.js')
-  const names = [...previews.matchAll(/\{ name: "([^"]+)", entry: /gu)].map(([, name]) => name)
-  const guides = [...previews.matchAll(/guide: \{ provide: "([^"]+)",\s+prefer: "([^"]+)", avoid: "([^"]+)" \}/gu)]
-  assert.equal(guides.length, names.length)
-  for (const guide of guides) for (const text of guide.slice(1)) assert.match(text, /^[A-Z].*\.$/u)
-  assert.deepEqual(duplicates(guides.flatMap(guide => guide.slice(1))), [])
+test('each component has one guide and one usage, and only here', () => {
+  for (const { name, guide, usage } of COMPONENT_RECORDS) {
+    assert.deepEqual(Object.keys(guide), ['provide', 'prefer', 'avoid'], name)
+    assert.equal(Boolean(usage.module), !usage.apply, `${name} says either what to import or how to apply it`)
+  }
+  const guides = COMPONENT_RECORDS.flatMap(({ guide }) => Object.values(guide))
+  for (const text of guides) assert.match(text, /^[A-Z].*\.$/u)
+  assert.deepEqual(duplicates(guides), [])
+  for (const file of ['registry-previews.js', 'registry-query.js']) assert.doesNotMatch(read(file), /\b(?:guide|provide|prefer|avoid|terms|usage):/u, file)
+})
+
+test('a common name leads to one component, so nobody has to build a second', () => {
+  const names = COMPONENT_RECORDS.flatMap(({ name, terms }) => [name.toLowerCase(), ...terms])
+  for (const { name, terms } of COMPONENT_RECORDS) assert.ok(terms.length > 0, `${name} has no common name`)
+  for (const name of names) assert.equal(name, name.trim().toLowerCase())
+  assert.deepEqual(duplicates(names), [])
+})
+
+test('one rule decides what happens when a value is refused', () => {
+  const packages = new URL('../packages/', import.meta.url)
+  const sources = [...readdirSync(site).filter(name => /\.m?js$/u.test(name)).map(name => [name, read(name)]),
+    ...readdirSync(packages, { recursive: true }).filter(name => /\.tsx?$/u.test(name)).map(name => [name, readFileSync(new URL(name, packages), 'utf8')])]
+  const own = sources.filter(([, source]) => /addEventListener\(['"]invalid|\bonInvalid\b/u.test(source)).map(([name]) => name)
+  assert.deepEqual(own, ['dropdown-menu.js'])
 })

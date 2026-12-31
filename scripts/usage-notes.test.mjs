@@ -33,11 +33,11 @@ test('UsageNotes rejects consumer rendering, styles, empty content and custom co
 })
 
 test('each component note names real imports, functions, classes and props', async () => {
-  const { COMPONENT_GROUPS } = await import('../site/registry-previews.js')
+  const { COMPONENT_GROUPS } = await import('../site/component-catalog.js')
   const { exports } = JSON.parse(read('package.json'))
   const entrySource = entry => read(exports['./' + entry].import ?? exports['./' + entry])
   const files = (folder, pattern) => readdirSync(new URL('../' + folder, import.meta.url), { recursive: true })
-    .filter(path => pattern.test(path) && path !== 'registry-previews.js').map(path => read(folder + path)).join('\n')
+    .filter(path => pattern.test(path)).map(path => read(folder + path)).join('\n')
   const source = files('packages/', /\.tsx?$/u) + files('site/', /\.d\.m?ts$/u)
   const styles = files('site/', /\.css$/u)
   for (const { name, entry, react, usage } of COMPONENT_GROUPS.flatMap(group => group.components)) {

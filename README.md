@@ -28,9 +28,10 @@ stroke, typography, responsive row/control geometry and icon presentation. Local
 show these roles read-only; glyph-scale and animation preferences stay explicit. Checks prove the
 registered profiles and listed consumer pins, rather than whole-repository parity.
 
-`agentic-design-system/react/panels` exports `DialogShell`, `DialogActionButton` and `DesignIcon`.
-Use the shared dialog surface and icon-text actions for modal confirmation flows; provide the
-product-specific title, content, labels and callbacks as children and props.
+`agentic-design-system/react/panels` exports `DialogShell`, `ActionButton` and `DesignIcon`.
+Use the shared dialog surface and actions for modal confirmation flows; provide the
+product-specific title, content, labels and callbacks as children and props. Native hosts load
+`agentic-design-system/dialog-shell.css` and build the footer with `createActionButton`.
 
 ## Private archive
 
@@ -70,9 +71,10 @@ profile or unrelated origin storage to claim a storage saving.
 
 The registry page has a searchable section list beside one sheet for each kind of token, the live components, the assets and the token owners. Each part has one source:
 
-- [Section routes](site/registry-query.js) name and order the sections for the page, search and the agent tools. The same file holds how to import and call each component, in `COMPONENT_USAGE`.
+- [Section routes](site/registry-query.js) name and order the sections for the page, search and the agent tools.
 - [The token catalog](site/token-catalog.js) sorts every pinned token into one section and reads its light, dark and black values. It stores no values.
-- [The preview list](site/registry-previews.js) mounts each live component from its native runtime, names its React bindings and holds its usage guidance. The Usage notes beside each preview show that guidance with the matching `COMPONENT_USAGE` entry, and search finds the guidance too. Add a component there once, and its usage under the same name.
+- [The component catalog](site/component-catalog.js) names each component, its export and React bindings, how to import and call it, its usage guidance, and the common names people search for. The Usage notes beside each preview, the page's search and the agent tools all read this one list, so searching for “toast” finds the shared notifications. No two components may claim the same name.
+- [The preview list](site/registry-previews.js) mounts one live preview for each component in the catalog. Add a component to both once.
 - Usage notes and named text styles are read from the loaded stylesheets. The page keeps no written copy of where a token is used.
 - [The theme script](site/theme.js) applies light, dark or black before first paint and remembers the choice.
 - `CORE_FILES` in [the service worker](site/sw.js) is the only list of page files. The local server reads it for each request, so a new file needs no restart.
@@ -92,7 +94,8 @@ npm run check:design-system
 ```
 
 For a local read-only MCP client, run `npm run mcp`; the process speaks newline-delimited JSON-RPC
-over stdin/stdout and reads only the checked-in catalog. Browser WebMCP registration is a progressive
+over stdin/stdout and reads only the checked-in catalog. `design_registry_search` finds tokens, owners
+and components, and returns how to use each component, so an agent can look before it builds. Browser WebMCP registration is a progressive
 enhancement; regular search remains available when a browser does not expose that API.
 
 The shared UI profile centrally owns body typography (14px/20px), font families, responsive KTV column tracks, icon sizes and row geometry. Consumers pin its generated projection. Design System owns the native `agentic-design-system/ktv` and React `agentic-design-system/react/ktv` row APIs; products supply typed content and callbacks.
@@ -109,13 +112,13 @@ To pair a named reference with grid cells, set the same `data-agentic-reference`
 
 For in-place text editing, import `mountInlineEditor` from `agentic-design-system/inline-editor` and load the shared UI profile. Pass a host, the initial value, an accessible label and callbacks for input, commit and cancel. Focus the returned native input when editing starts. Enter requests a commit, Escape requests cancellation, and composition retains native keyboard handling. Call `destroy()` after accepting or cancelling. The host controls persistence and can keep the draft open when validation fails.
 
-For text that must stay readable, use `--agentic-text-subtle` for captions, placeholders and column headings, and `--agentic-theme-danger` for destructive actions. A labelled primary button pairs `--agentic-action-solid` with `--agentic-on-action-solid`. Control outlines use `--agentic-theme-control-border`, and focus rings use `--agentic-control-focus`. `scripts/readable-tokens.test.mjs` checks these pairs in light, dark and black.
+For text that must stay readable, use `--agentic-text-subtle` for captions, placeholders and column headings, and `--agentic-theme-danger` for destructive actions and refused values. The primary action pairs `--agentic-action-solid` with `--agentic-on-action-solid`, and moves to `--agentic-action-solid-hover` under a pointer. `--agentic-control-track` is the unfilled part of a bar, slider or switch. Control outlines use `--agentic-theme-control-border`, and focus rings use `--agentic-control-focus`. `scripts/readable-tokens.test.mjs` checks these pairs in light, dark and black.
 
 ### One variant for each role
 
 This repository and the page it serves are the only editable source. `scripts/single-owner.test.mjs` fails the release check when a stylesheet gives a token a second value, including in a `var()` fallback; writes a color instead of a token; draws a focus ring in another color; reads a shared variable that nothing sets; or when Base data-view colors differ from the shared surfaces. A fallback is allowed only for a Graph, Base or Commerce token that a host may not load, and it must equal the token. Values a host may supply are listed in `HOST_INPUTS` in that test.
 
-Component guidance lives in `guide` beside each entry in `site/registry-previews.js`. Do not repeat it in another document. A published copy of this system, such as a Claude artifact, is a read-only projection: change this repository, then regenerate the copy.
+Component guidance lives in `guide` beside each entry in `site/component-catalog.js`. Do not repeat it in another document. A published copy of this system, such as a Claude artifact, is a read-only projection: change this repository, then regenerate the copy.
 
 Apply `agentic-status` with `data-intent` (`neutral`, `primary`, `info`, `success`, `warning`, `danger` or `example`) for a short status. Include the word; an icon is optional. Color alone does not carry the state.
 
@@ -175,6 +178,34 @@ Use `agentic-table-head` on the original column header group. A bounded host can
 For a bounded collection with a toolbar, use `agentic-collection-scrollport` with an `agentic-sticky-header agentic-collection-toolbar-header` and a sibling marked `data-agentic-collection-content`. For a collection embedded in an outer scrolling pane, mark its `agentic-sticky-header` with `data-agentic-collection-toolbar` and bind it through `bindStickyCollectionToolbar`. Table adapters use `createStickyTableHeader` with the table frame followed by its ancestor scroll candidates. The owner keeps the original rows aligned, samples one browser scroll timeline for eligible embedded stacks, releases at the table end, and shows one top border as the toolbar leaves the frame edge. Dispose both bindings when replacing the collection.
 
 Standalone chrome can use `agentic-sticky-block-start` for the shared inset. Use `agentic-sticky-header` when the chrome also needs an opaque themed surface. Use `--agentic-panel-border` for adjoining surface edges.
+
+### Actions, fields and feedback
+
+An action is the one labelled button. Its tone says what it does: `default`, `primary` or `destructive`. `setActionBusy` marks work the button started; its label, size and focus stay, and more presses do nothing until the work ends. Icon-only controls stay with the toolbar.
+
+A field joins one control to its label, hint and error. When someone submits the form, it shows the browser's own validation message in place of a bubble, moves focus to the first refused value and clears the message once the value is valid. A check that the host makes itself, for example with `checkValidity`, never shows a message here or takes the focus from someone who is typing. A message set with `setError` stays until the host clears it. A slider or progress bar in a field also shows its value. The refused outline belongs to the shared profile, so `aria-invalid="true"` looks the same on every shared field and dropdown.
+
+Three kinds of feedback answer three questions. A notice is a lasting message beside the content it is about. `notify` reports something that happened elsewhere on the page. A region message stands in for content that is loading, missing or failed.
+
+```js
+import 'agentic-design-system/profile.css'
+import 'agentic-design-system/field.css'
+import 'agentic-design-system/feedback.css'
+import { createField } from 'agentic-design-system/field'
+import { notify } from 'agentic-design-system/feedback'
+
+const email = createField({ label: 'Email', control: input, hint: 'We send one receipt.' })
+email.setError('That address is already in use.')
+
+notify({ id: 'export', message: 'Exporting the view…', busy: true })
+notify({ id: 'export', intent: 'success', message: 'Exported the view.' })
+```
+
+Every page has one notification region, even when two bundles load this module. Reuse an ID to update a notification in place. Routine news leaves after six seconds, and waits while someone points at it, focuses it or has the page hidden. An error, work in progress, or news with an action stays until someone acts on it. While a modal dialog is open, the region moves into it. To keep notifications above fixed controls, set `--agentic-floating-panel-bottom-offset`.
+
+React hosts import `ActionButton` from `/react/panels`, `Field` and `Switch` from `/react/field`, and `Notice`, `RegionMessage` and `Placeholder` from `/react/feedback`. `Field` passes its control props to a function, so spread them on the input. React hosts call the same `notify`.
+
+For measured work use `<progress class="agentic-progress">` with an accessible name. Put `agentic-busy` on words that say what is happening; the ring is drawn beside them. Choices of one use `agentic-checkbox-group` with radio inputs, and a range input uses `agentic-slider`.
 
 ### Usage notes
 

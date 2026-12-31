@@ -13,6 +13,30 @@
       "types": "./packages/react-usage-notes/src/index.tsx",
       "import": "./packages/react-usage-notes/src/index.tsx"
     },
+    "./action": {
+      "types": "./site/action.d.ts",
+      "import": "./site/action.js"
+    },
+    "./action.css": "./site/action.css",
+    "./field": {
+      "types": "./site/field.d.ts",
+      "import": "./site/field.js"
+    },
+    "./field.css": "./site/field.css",
+    "./react/field": {
+      "types": "./packages/react-field/src/index.tsx",
+      "import": "./packages/react-field/src/index.tsx"
+    },
+    "./feedback": {
+      "types": "./site/feedback.d.ts",
+      "import": "./site/feedback.js"
+    },
+    "./feedback.css": "./site/feedback.css",
+    "./react/feedback": {
+      "types": "./packages/react-feedback/src/index.tsx",
+      "import": "./packages/react-feedback/src/index.tsx"
+    },
+    "./dialog-shell.css": "./site/dialog-shell.css",
     "./inline-chip.css": "./site/inline-chip.css",
     "./toolbar.css": "./site/toolbar.css",
     "./panels.css": "./site/panels.css",

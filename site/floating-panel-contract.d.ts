@@ -49,7 +49,7 @@ export interface FloatingPanelCloseButtonProps {
 export type PanelControlName = 'search' | 'pin' | 'apply' | 'reset' | 'minimize' | 'restore' | 'close'
 
 export interface FloatingPanelTabsProps extends Omit<React.HTMLAttributes<HTMLElement>,
-  'aria-label' | 'aria-orientation' | 'className' | 'children' | 'onKeyDown' | 'role' | 'style'> {
+  'aria-label' | 'aria-orientation' | 'className' | 'children' | 'onKeyDown' | 'onSelect' | 'role' | 'style'> {
   label: string
   activeKey: string
   onSelect: (tabKey: string) => void

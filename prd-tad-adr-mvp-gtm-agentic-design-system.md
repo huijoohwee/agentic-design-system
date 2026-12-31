@@ -391,7 +391,7 @@ Owner checks and consumer observations establish only their stated scope. Local 
 
 **TAD:** The page is one searchable catalog with a section list beside one sheet each for colors, typography, spacing, corner radius, shadows, sizing, layout, layering, motion, borders, components, assets and token owners.
 
-- `site/registry-query.js` owns the section routes and how each component is imported and called. `site/token-catalog.js` sorts pinned tokens and stores no values. `site/registry-previews.js` mounts each native component once and names its React bindings.
+- `site/registry-query.js` owns the section routes. `site/token-catalog.js` sorts pinned tokens and stores no values. `site/component-catalog.js` names each component, its React bindings, and how it is found, imported and used. `site/registry-previews.js` mounts each native component once.
 - Usage notes and named text styles are read from the loaded stylesheets, so the page keeps no written copy of where a token is used.
 - `CORE_FILES` in `site/sw.js` is the only list of page files.
 - The layout follows the [Agentic Design System artifact](https://claude.ai/artifact/NHGJxNs7BFVW7Q22gJbHWb). All 236 tokens present in both had identical values when compared on 2026-12-25. The page keeps the system font stacks, the blue selection role, and its own Borders and Token owners sections.

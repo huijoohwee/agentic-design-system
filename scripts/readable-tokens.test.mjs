@@ -113,7 +113,9 @@ const PALETTE = [...['primary', 'success', 'info', 'example', 'neutral', 'warnin
 const PAIRS = [
   ['agentic-text-subtle', SURFACES, 4.5],
   ['agentic-theme-danger', ['kg-panel-bg', 'island-bg', 'agentic-control-hover-background'], 4.5],
-  ['agentic-on-action-solid', ['agentic-action-solid'], 4.5],
+  ['agentic-on-action-solid', ['agentic-action-solid', 'agentic-action-solid-hover'], 4.5],
+  // The filled part of a bar and the thumb of a switch must stand out from the unfilled part.
+  ...['agentic-action-solid', 'agentic-text-subtle', 'agentic-dashboard-success', 'agentic-dashboard-warning', 'agentic-dashboard-danger'].map(id => [id, ['agentic-control-track'], 3]),
   ['agentic-control-focus', SURFACES, 3],
   ['agentic-theme-control-border', SURFACES, 3],
   ['kg-canvas-edge-stroke-strong', ['app-bg'], 3],
@@ -129,6 +131,15 @@ test('readable roles keep their contrast in light, dark and black', () => {
   for (const text of ['commerce-text-muted-strong', 'commerce-action-strong']) for (const ground of COMMERCE) {
     assert.ok(contrast(text, ground, 'light') >= 4.5, `${text} on ${ground}`)
   }
+})
+
+test('a themed shadow keeps one geometry, because light-dark() accepts colors only', () => {
+  // A browser drops a declaration such as light-dark(0 8px 24px …, …), and the menu or dialog loses its shadow.
+  for (const file of ['base-profile.css', 'graph-profile.css', 'commerce-theme.css', 'shared-ui-profile.css']) {
+    assert.doesNotMatch(read('vendor/' + file), /light-dark\(\s*(?:0|[\d.]+(?:px|rem|em))\s/u, file)
+  }
+  assert.match(read('vendor/base-profile.css'), /--agentic-base-shadow-overlay: 0 8px 24px light-dark\(rgba\([^)]+\), rgba\([^)]+\)\);/u)
+  for (const file of ['dialog-shell.css', 'vendor/shared-ui-profile.css']) assert.match(read(file), /box-shadow: var\(--agentic-overlay-shadow\);/u, file)
 })
 
 test('every dashboard accent reaches its card, and shared styles read registered names', () => {
