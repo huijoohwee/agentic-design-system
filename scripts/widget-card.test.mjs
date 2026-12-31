@@ -166,3 +166,37 @@ test('a drawing and a live card share proportions in both themes, and long answe
     await browser.close()
   }
 })
+
+test('forced colors keep every stand-in of a drawing visible', async () => {
+  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {})
+  try {
+    const page = await (await browser.newContext({ forcedColors: 'active' })).newPage()
+    page.setDefaultTimeout(5000)
+    await page.route('http://localhost/**', async route => {
+      const path = new URL(route.request().url()).pathname
+      if (path === '/') return route.fulfill({ contentType: 'text/html', body: `<!doctype html>
+        <link rel="stylesheet" href="/vendor/shared-ui-profile.css"><link rel="stylesheet" href="/widget-card.css">
+        <script type="module">
+          import { createNativeWidgetCard, WIDGET_CARD_LAYOUTS } from '/widget-card.js'
+          const { WidgetCardDrawing } = createNativeWidgetCard(document)
+          document.body.append(...WIDGET_CARD_LAYOUTS.map(layout => WidgetCardDrawing({ layout })))
+          document.body.dataset.ready = 'true'
+        </script>` })
+      return route.fulfill({ contentType: path.endsWith('.js') ? 'text/javascript' : 'text/css', body: await readFile(new URL('../site' + path, import.meta.url)) })
+    })
+    await page.goto('http://localhost/')
+    await page.locator('body[data-ready]').waitFor({ state: 'attached' })
+    const seen = await page.evaluate(() => {
+      const painted = node => getComputedStyle(node).backgroundColor
+      const probe = document.body.appendChild(document.createElement('div'))
+      probe.style.background = 'Canvas'
+      return ['lines > span', 'play', 'track > span'].map(part => {
+        const nodes = [...document.querySelectorAll('.agentic-widget-card-' + part)]
+        return [part, nodes.length > 0, nodes.every(node => painted(node) !== painted(probe))]
+      })
+    })
+    assert.deepEqual(seen, [['lines > span', true, true], ['play', true, true], ['track > span', true, true]])
+  } finally {
+    await browser.close()
+  }
+})
