@@ -207,6 +207,12 @@ React hosts import `ActionButton` from `/react/panels`, `Field` and `Switch` fro
 
 For measured work use `<progress class="agentic-progress">` with an accessible name. Put `agentic-busy` on words that say what is happening; the ring is drawn beside them. Choices of one use `agentic-checkbox-group` with radio inputs, and a range input uses `agentic-slider`.
 
+### Widget card
+
+Canvas widgets, probe questions and media panels share one card. Native pages import `agentic-design-system/widget-card`, React pages import `agentic-design-system/react/widget-card`, and both use `/widget-card.css`. A card has a one-row header above a body. The body holds one slot, or a wide slot beside a narrow one with `data-columns="split"`. There are six layouts: `card`, `probe`, `choices`, `media`, `video` and `flow`. A product maps its own card types onto these and never draws another.
+
+Put `agentic-widget-card`, `agentic-widget-card-body` and `agentic-widget-card-slot` on elements the product owns, because those carry its refs, position and events. The root sets no position, size or overflow, so a canvas can move and scale it. Add `data-surface="group"` to a card that holds other cards, and the canvas shows through it. `WidgetCardHeader`, `WidgetCardChoices` and `WidgetCardPreview` draw the rest. Set `--agentic-widget-card-padding` only on a card that the product scales. A host test can pass its CSS to `widgetCardStyleConflicts` and expect an empty list.
+
 ### Usage notes
 
 Use the shared trigger for short guidance. Supply a descriptive name and either plain text or a list of text and inline code. The component controls the icon, panel, focus and dismissal. Removing the trigger closes the panel.

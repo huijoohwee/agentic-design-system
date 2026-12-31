@@ -175,7 +175,8 @@ const catalog = buildTokenCatalog(profiles, new Map([...read('graph-theme.css').
 const stylesheets = [...readdirSync(site).filter(name => name.endsWith('.css')), 'vendor/shared-ui-profile.css']
 // The host may set these. Nothing here gives them a value, so each read needs a fallback.
 const HOST_INPUTS = new Set(['--agentic-table-frame-max-block-size', '--agentic-table-content-size', '--agentic-inspector-max-block-size',
-  '--agentic-floating-panel-bottom-offset', '--kg-source-feature-color', '--agentic-section-offset', '--agentic-dashboard-top-inset', '--agentic-base-dashboard-column-width'])
+  '--agentic-floating-panel-bottom-offset', '--kg-source-feature-color', '--agentic-section-offset', '--agentic-dashboard-top-inset', '--agentic-base-dashboard-column-width',
+  '--agentic-widget-card-padding'])
 // Color data and the dimmed backdrop are not theme roles.
 const LITERAL_COLORS = { 'rich-text.css': /^\.agentic-color-spectrum/u, 'dialog-shell.css': /::backdrop$/u }
 const compact = value => value.toLowerCase().replace(/\s+/gu, '').replace(/(^|[(,/])0(?=\.)/gu, '$1')

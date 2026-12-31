@@ -12,7 +12,7 @@ const found = query => call('design_registry_search', { query }).results.filter(
 
 test('an agent finds the one shared component by a common name, with how to use it', () => {
   for (const [query, name] of [['toast', 'Notifications'], ['Accordion', 'Panel sections'], ['modal', 'Dialog'], ['primary button', 'Action'],
-    ['skeleton', 'Progress'], ['empty state', 'Region message'], ['date picker', 'Calendar'], ['tooltip', 'Hover help'], ['command palette', 'Skills and commands']]) {
+    ['skeleton', 'Progress'], ['empty state', 'Region message'], ['date picker', 'Calendar'], ['tooltip', 'Hover help'], ['command palette', 'Skills and commands'], ['probe tree', 'Widget card'], ['media panel', 'Widget card']]) {
     assert.deepEqual(found(query).map(component => component.name), [name], query)
   }
   const [notifications] = found('snackbar')
