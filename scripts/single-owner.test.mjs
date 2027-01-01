@@ -265,6 +265,7 @@ const MECHANISMS = [
   ['replacing the context menu', /addEventListener\(['"]contextmenu['"]/u, ['command-menu.js']],
   ['a tab list', /setAttribute\('role', 'tablist'\)|role="tablist"/u, ['floating-panel.js', 'react-panels/src/FloatingPanelTabs.tsx']],
   ['the look of a tracked change', /\[data-agentic-change[=\]]/u, ['document-review.js', 'document-review.css']],
+  ['how slides and click steps move', /\[data-agentic-(?:slide-transition|step-effect)[=\]]/u, ['slide-deck.css']],
   ['a menu popup', /setAttribute\('role', 'menu'\)/u, ['command-menu.js', 'native-select.js']],
 ]
 function mechanismProblems(files) {
