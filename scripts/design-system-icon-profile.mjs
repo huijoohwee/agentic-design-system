@@ -53,7 +53,6 @@ const EXPECTED = Object.freeze([
   ["layout.ktv.columns-narrow", "--agentic-ktv-columns-narrow", "grid-template"],
   ["layout.ktv.stack-breakpoint", "--agentic-ktv-stack-breakpoint", "dimension"],
   ["layout.panel.width", "--agentic-panel-width", "dimension"],
-  ["layout.ktv.panel-width", "--agentic-ktv-panel-width", "reference"],
   ["layout.panel.main-width", "--agentic-panel-main-width", "responsive-dimension"],
   ["layout.panel.main-width-mobile", "--agentic-panel-main-width-mobile", "responsive-dimension"],
   ["layout.panel.main-max-width", "--agentic-panel-main-max-width", "dimension"],
@@ -70,7 +69,6 @@ const EXPECTED = Object.freeze([
   ["surface.panel.border-color", "--agentic-panel-border-color", "themed-color"],
   ["surface.panel.border", "--agentic-panel-border", "border"],
   ["surface.panel.radius", "--agentic-panel-radius", "dimension"],
-  ["layout.floating-panel.radius", "--agentic-floating-panel-radius", "reference"],
   ["control.height", "--agentic-control-height", "dimension"],
   ["control.height-touch", "--agentic-control-height-touch", "dimension"],
   ["control.padding-inline", "--agentic-control-padding-inline", "dimension"],
@@ -82,12 +80,14 @@ const EXPECTED = Object.freeze([
   ["control.focus-offset", "--agentic-control-focus-offset", "dimension"],
   ["menu.min-width", "--agentic-menu-min-width", "dimension"],
   ["menu.edge-gap", "--agentic-menu-edge-gap", "dimension"],
-  ["menu.padding", "--agentic-menu-padding", "dimension"],
   ["menu.gap", "--agentic-menu-gap", "dimension"],
-  ["control.active-border-color", "--agentic-control-active-border-color", "themed-color"],
+  ["intent.primary.text", "--agentic-intent-primary-text", "themed-color"],
+  ["intent.primary.bg", "--agentic-intent-primary-bg", "themed-color"],
+  ["intent.primary.border", "--agentic-intent-primary-border", "themed-color"],
+  ["control.active-border-color", "--agentic-control-active-border-color", "reference"],
   ["control.selected.foreground", "--agentic-control-selected-foreground", "themed-color"],
   ["control.hover.background", "--agentic-control-hover-background", "themed-color"],
-  ["control.selected.background", "--agentic-control-selected-background", "themed-color"],
+  ["control.selected.background", "--agentic-control-selected-background", "reference"],
   ["dashboard.card-gap", "--agentic-dashboard-card-gap", "dimension"],
   ["dashboard.section-gap", "--agentic-dashboard-section-gap", "dimension"],
   ["dashboard.inset", "--agentic-dashboard-inset", "dimension"],
@@ -107,35 +107,19 @@ const EXPECTED = Object.freeze([
   ["hover.panel.background", "--agentic-hover-panel-background", "themed-color"],
   ["hover.text.color", "--agentic-hover-text-color", "themed-color"],
   ["hover.label.color", "--agentic-hover-label-color", "themed-color"],
-  ["hover.width.default", "--agentic-hover-width-default", "dimension"],
-  ["hover.width.label", "--agentic-hover-width-label", "dimension"],
-  ["hover.anchor-gap", "--agentic-hover-anchor-gap", "dimension"],
-  ["hover.edge-gap", "--agentic-hover-edge-gap", "dimension"],
-  ["hover.padding.inline", "--agentic-hover-padding-inline", "dimension"],
-  ["hover.padding.block", "--agentic-hover-padding-block", "dimension"],
-  ["hover.radius", "--agentic-hover-radius", "dimension"],
-  ["hover.typography.size", "--agentic-hover-font-size", "dimension"],
-  ["hover.typography.line-height", "--agentic-hover-line-height", "dimension"],
-  ["hover.key.max-width", "--agentic-hover-key-max-width", "dimension"],
-  ["hover.expanded.max-height", "--agentic-hover-expanded-max-height", "dimension"],
-  ["hover.layer", "--agentic-hover-layer", "layer"],
   ["text.subtle", "--agentic-text-subtle", "themed-color"],
-  ["theme.danger", "--agentic-theme-danger", "themed-color"],
   ["theme.control-border", "--agentic-theme-control-border", "themed-color"],
   ["control.focus", "--agentic-control-focus", "reference"],
   ["control.track.background", "--agentic-control-track", "themed-color"],
   ["control.track.size", "--agentic-control-track-size", "dimension"],
-  ["action.solid.background", "--agentic-action-solid", "themed-color"],
+  ["action.solid.background", "--agentic-action-solid", "reference"],
   ["action.solid.foreground", "--agentic-on-action-solid", "themed-color"],
   ["action.solid.hover", "--agentic-action-solid-hover", "themed-color"],
-  ["intent.primary.text", "--agentic-intent-primary-text", "themed-color"],
-  ["intent.primary.bg", "--agentic-intent-primary-bg", "themed-color"],
-  ["intent.primary.border", "--agentic-intent-primary-border", "themed-color"],
   ["intent.success.text", "--agentic-intent-success-text", "themed-color"],
   ["intent.success.bg", "--agentic-intent-success-bg", "themed-color"],
   ["intent.success.border", "--agentic-intent-success-border", "themed-color"],
   ["intent.info.text", "--agentic-intent-info-text", "themed-color"],
-  ["intent.info.bg", "--agentic-intent-info-bg", "themed-color"],
+  ["intent.info.bg", "--agentic-intent-info-bg", "reference"],
   ["intent.info.border", "--agentic-intent-info-border", "themed-color"],
   ["intent.example.text", "--agentic-intent-example-text", "themed-color"],
   ["intent.example.bg", "--agentic-intent-example-bg", "themed-color"],
@@ -149,15 +133,6 @@ const EXPECTED = Object.freeze([
   ["intent.danger.text", "--agentic-intent-danger-text", "themed-color"],
   ["intent.danger.bg", "--agentic-intent-danger-bg", "themed-color"],
   ["intent.danger.border", "--agentic-intent-danger-border", "themed-color"],
-  ["status.lilac.text", "--agentic-status-lilac-text", "themed-color"],
-  ["status.lilac.bg", "--agentic-status-lilac-bg", "themed-color"],
-  ["status.lilac.border", "--agentic-status-lilac-border", "themed-color"],
-  ["status.pink.text", "--agentic-status-pink-text", "themed-color"],
-  ["status.pink.bg", "--agentic-status-pink-bg", "themed-color"],
-  ["status.pink.border", "--agentic-status-pink-border", "themed-color"],
-  ["status.orange.text", "--agentic-status-orange-text", "themed-color"],
-  ["status.orange.bg", "--agentic-status-orange-bg", "themed-color"],
-  ["status.orange.border", "--agentic-status-orange-border", "themed-color"],
   ["layout.floating-panel.layer", "--agentic-floating-panel-layer", "layer"],
   ["menu.layer", "--agentic-menu-layer", "layer"],
   ["motion.busy.duration", "--agentic-motion-busy-duration", "duration"]
@@ -328,7 +303,7 @@ ${annotationTarget} {
 .agentic-ktv-row { margin: 0; display: grid; grid-template-columns: var(--agentic-ktv-columns); gap: 0 var(--agentic-control-padding-inline); min-inline-size: 0; max-inline-size: 100%; inline-size: 100%; align-items: center; padding-block: var(--agentic-control-padding-block); font: var(--agentic-font-size-body)/var(--agentic-line-height-body) var(--agentic-font-sans); }
 .agentic-ktv-row[data-align="start"] { align-items: start; }
 .agentic-ktv-row > :is(dt, dd) { display: flex; align-items: center; min-inline-size: 0; max-inline-size: 100%; margin: 0; padding-inline: var(--agentic-control-padding-inline); overflow: hidden; }
-.agentic-ktv-key { white-space: nowrap; text-overflow: ellipsis; }
+.agentic-ktv-key { overflow-wrap: anywhere; }
 .agentic-ktv-type { justify-content: center; }
 .agentic-ktv-value { min-block-size: var(--agentic-control-height); justify-content: end; align-self: stretch; gap: var(--agentic-control-padding-block); }
 .agentic-ktv-value > * { min-inline-size: 0; max-inline-size: 100%; }
@@ -363,7 +338,7 @@ ${field} {
 :where(input, textarea)::placeholder { color: var(--agentic-text-subtle); opacity: 1; }
 :where(input) { accent-color: var(--agentic-action-solid); }
 /* A refused value. The doubled attribute outranks the focus rule, so the outline stays while someone corrects it. */
-:is(.agentic-form-control, .agentic-select-trigger, :is(.agentic-form-controls, .agentic-input-controls) :where(input, select, textarea))[aria-invalid="true"][aria-invalid="true"] { border-color: var(--agentic-theme-danger); outline-color: var(--agentic-theme-danger); }
+:is(.agentic-form-control, .agentic-select-trigger, :is(.agentic-form-controls, .agentic-input-controls) :where(input, select, textarea))[aria-invalid="true"][aria-invalid="true"] { border-color: var(--agentic-intent-danger-text); outline-color: var(--agentic-intent-danger-text); }
 .agentic-slider { inline-size: 100%; min-inline-size: 0; min-block-size: var(--agentic-control-height); margin: 0; cursor: pointer; }
 [data-agentic-inline-editing] { position: relative; }
 [data-agentic-inline-editing] > input.agentic-inline-editor {
@@ -393,7 +368,7 @@ select:not([multiple]):not([size]:not([size="1"])) option {
   background-color: var(--agentic-base-surface, var(--agentic-panel-background));
 }
 .agentic-menu {
-  box-sizing: border-box; margin: 0; padding: var(--agentic-menu-padding); list-style: none;
+  box-sizing: border-box; margin: 0; padding: var(--agentic-control-padding-block); list-style: none;
   display: flex; flex-direction: column; gap: var(--agentic-menu-gap); min-inline-size: 0;
   color: var(--agentic-base-text-primary, var(--agentic-panel-foreground));
   background: var(--agentic-base-surface, var(--agentic-panel-background));
@@ -406,7 +381,7 @@ select:not([multiple]):not([size]:not([size="1"])) option {
 .agentic-menu > li, .agentic-menu-items > li { list-style: none; min-inline-size: 0; }
 .agentic-menu-items { list-style: none; margin: 0; padding: 0; min-inline-size: 0; }
 .agentic-menu-items:not([hidden]) { display: flex; flex-direction: column; gap: var(--agentic-menu-gap); }
-.agentic-menu-section-children { padding-inline-start: calc(2 * var(--agentic-menu-padding)); }
+.agentic-menu-section-children { padding-inline-start: calc(2 * var(--agentic-control-padding-block)); }
 .agentic-menu-option {
   box-sizing: border-box; display: flex; align-items: center; gap: var(--agentic-control-padding-inline);
   inline-size: 100%; block-size: auto; min-block-size: var(--agentic-control-height);

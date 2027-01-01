@@ -60,7 +60,7 @@ try {
     });
     assert.deepEqual(pageReport.missing, [], device + ' sections without an annotation target');
     assert.equal(pageReport.previews, pageReport.expected, device + ' component annotation targets');
-    assert.equal(pageReport.copies, 327, device + ' token annotation targets');
+    assert.equal(pageReport.copies, 302, device + ' token annotation targets');
     process.stdout.write(`${device} whole-page annotation targets passed: ${pageReport.count}\n`);
     const name = 'Usage notes: agentic-panel-background';
     const notes = page.getByRole('button', { name, exact: true });

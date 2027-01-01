@@ -27,7 +27,7 @@ test('a status tag and a notice take their colors from the same intent', () => {
   for (const intent of ['primary', 'success', 'info', 'example', 'warning', 'danger']) {
     assert.ok(css.includes(`:is(.agentic-status, .agentic-notice)[data-intent="${intent}"] { color: var(--agentic-intent-${intent}-text);`), intent)
   }
-  assert.doesNotMatch(read('site/feedback.css'), /data-intent|--agentic-intent-(?!neutral)/u)
+  assert.doesNotMatch(read('site/feedback.css'), /data-intent|--agentic-intent-(?!neutral|danger-text)/u)
 })
 
 test('notices and region messages say their state in words, and never parse text as markup', async t => {

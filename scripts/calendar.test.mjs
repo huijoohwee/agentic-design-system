@@ -119,7 +119,7 @@ test('The ISO date navigator shares the color palette frame in light and dark', 
       return [css.borderTopWidth, css.borderTopColor];
     });
     await month.press('ArrowLeft');
-    for (const [theme, color] of [['light', 'rgb(59, 130, 246)'], ['dark', 'rgb(96, 165, 250)']]) {
+    for (const [theme, color] of [['light', 'oklch(0.623 0.214 259.815)'], ['dark', 'oklch(0.707 0.165 254.624)']]) {
       await page.emulateMedia({ colorScheme: theme });
       for (const label of ['Reference choice', 'Autosave', 'Current file']) {
         assert.deepEqual(await edge(page.getByRole('button', { name: label, exact: true })), ['1px', color]);
@@ -144,7 +144,7 @@ test('The ISO date navigator shares the color palette frame in light and dark', 
     assert.equal(await month.getAttribute('aria-invalid'), 'true');
     assert.ok(await month.evaluate(node => {
       const css = getComputedStyle(node);
-      return css.borderTopColor === css.outlineColor && css.borderTopColor !== 'rgb(96, 165, 250)';
+      return css.borderTopColor === css.outlineColor && css.borderTopColor !== 'oklch(0.707 0.165 254.624)';
     }));
     await month.fill('2023-12');
     await month.press('Enter');
