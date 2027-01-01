@@ -21,6 +21,7 @@ const expectedFiles = [
   "site/command-ribbon.js", "site/command-ribbon.d.ts", "site/command-ribbon.css", "site/zoom-control.js", "site/zoom-control.d.ts",
   "site/worksheet.js", "site/worksheet.d.ts", "site/worksheet.css",
   "site/document-review.js", "site/document-review.d.ts", "site/document-review.css", "packages/react-viewer/src/review-bar.tsx", "scripts/document-review.test.mjs",
+  "site/slide-deck.js", "site/slide-deck.d.ts", "site/slide-deck.css", "packages/react-viewer/src/slide-bar.tsx", "scripts/slide-deck.test.mjs",
   "site/usage-notes.js", "site/usage-notes.css", "site/usage-notes.d.ts",
   "packages/react-usage-notes/src/index.tsx", "scripts/usage-notes.test.mjs",
   "site/source-explorer.js", "site/source-explorer.d.ts", "site/source-explorer.css", "scripts/source-explorer.test.mjs",

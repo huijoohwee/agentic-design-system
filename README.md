@@ -237,6 +237,8 @@ An editor with many commands uses one ribbon. Call `mountCommandRibbon(host, { l
 
 `agentic-design-system/document-review` reviews tracked changes in a document. `createReviewBar` steps through them and reports each decision, and the host changes the text. Put `data-agentic-change` on changed words and `agentic-document-page` on a page; both look the same in every product. React pages use `ReviewBar` from `/react/viewer`. A host sets `--agentic-document-page-width` only when its paper is not A4 or Letter.
 
+`agentic-design-system/slide-deck` edits a slide deck. `createSlideBar` steps through the slides and reports each request to add, copy, move, hide or delete one, to change a setting or to save its notes, and the host changes the deck. Put `agentic-slide-stage` on a slide's frame. `data-agentic-slide-transition` plays how a slide enters, and `data-agentic-step-effect` how a click step enters; neither moves for people who ask for less motion. `createSlideShow` presents the deck over the whole page or screen, by keys, by click or by time, and the host draws each slide and step. React pages use `SlideBar` from `/react/viewer`.
+
 Each of these mechanisms has one implementation. `scripts/single-owner.test.mjs` names the owner of each one and fails when another file repeats it. Extend the owner when something is missing.
 
 ### Usage notes

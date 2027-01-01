@@ -68,6 +68,11 @@
       "import": "./site/document-review.js"
     },
     "./document-review.css": "./site/document-review.css",
+    "./slide-deck": {
+      "types": "./site/slide-deck.d.ts",
+      "import": "./site/slide-deck.js"
+    },
+    "./slide-deck.css": "./site/slide-deck.css",
     "./inline-chip.css": "./site/inline-chip.css",
     "./toolbar.css": "./site/toolbar.css",
     "./panels.css": "./site/panels.css",
