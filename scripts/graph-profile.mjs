@@ -68,7 +68,7 @@ function parseProfile(source) {
   const profile = JSON.parse(source);
   exactKeys(profile, ["schema", "id", "version", "status", "scope", "sourceRevision", "sources", "permissionEvidence", "tokens"], "root");
   if (profile.schema !== "agentic-design-system/graph-profile/v1" || profile.id !== "graph"
-    || profile.version !== "0.4.0" || profile.status !== "candidate" || profile.sourceRevision !== SOURCE_REVISION) fail("identity");
+    || profile.version !== "0.5.0" || profile.status !== "candidate" || profile.sourceRevision !== SOURCE_REVISION) fail("identity");
   exactKeys(profile.scope, ["repository", "surfaces"], "scope");
   if (profile.scope.repository !== "github.com/huijoohwee/agentic-graph"
     || JSON.stringify(profile.scope.surfaces) !== JSON.stringify(["graph-ui", "application-typography"])) fail("scope");

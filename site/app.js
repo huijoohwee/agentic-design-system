@@ -477,7 +477,7 @@ async function loadRegistry() {
   goToHash();
   const toolStatus = $("#agent-tool-status");
   try {
-    const tools = await registerWebMcpTools(document.modelContext, context);
+    const tools = await registerWebMcpTools(document.modelContext, { ...context, bindings: themeBindings() });
     toolStatus.textContent = tools.supported
       ? "Read-only browser tools are available to compatible agents."
       : "Compatible browser tools are unavailable here; local search remains available.";

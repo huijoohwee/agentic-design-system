@@ -1,19 +1,19 @@
 ---
 title: "Agentic Design System — Shared Ownership and Singleton Tokens"
 doc_type: "PRD-TAD-ADR-MVP-GTM"
-version: "0.9.36"
-revision: "0.9.36"
+version: "0.9.37"
+revision: "0.9.37"
 date: "2026-10-29"
 updated_date: "2027-01-01"
 lang: "en-US"
 frontmatter_contract: "required"
 owner: "Design-system product function"
 continuity_id: "DESIGN-TOKEN-ADOPTION-001"
-prd_revision: "0.9.36"
-tad_revision: "0.9.36"
-adr_revision: "0.9.36"
-mvp_revision: "0.9.36"
-gtm_revision: "0.9.36"
+prd_revision: "0.9.37"
+tad_revision: "0.9.37"
+adr_revision: "0.9.37"
+mvp_revision: "0.9.37"
+gtm_revision: "0.9.37"
 local_rung: "dev-proven"
 delivered_rung: "undocumented"
 lane: "authoring"
@@ -27,9 +27,9 @@ guideline_reference: "https://github.com/huijoohwee/agentic-gateway/blob/cdb0009
 template_source: "https://github.com/huijoohwee/huijoohwee.github.io/blob/82835ac37d524643faa6b9703cb077ea9474ab15/guidelines/prd-tad-adr-mvp-gtm-templates.md"
 parent: "https://github.com/huijoohwee/huijoohwee.github.io/blob/d6b6112cc63e4b610ff21ba93db233f548d91510/docs/documents/prd-tad-adr-mvp-gtm-agentic-design-system.md"
 parent_version: "0.2.0"
-worktree_id: "device-0232231d4a19--design-system-doc-refresh"
+worktree_id: "device-0232231d4a19--registry-agent-entry"
 agent_id: "claude"
-source_revision: "ad5cbc2314a287edb757c98c577785e1328e7c48"
+source_revision: "dd956d68d6e94376ed755fca3a9d6e35e6ecbd23"
 lifecycle_status: "proposed"
 load_policy: "on-demand"
 runtime_readiness_policy: "fail-closed"
@@ -37,7 +37,7 @@ runtime_readiness_policy: "fail-closed"
 
 # Agentic Design System — Shared Ownership and Singleton Tokens
 
-**Join:** `DESIGN-TOKEN-ADOPTION-001@0.9.36` supersedes `0.9.35` in this existing joined artifact. This increment records the shared parts added since 2026-12-25, the smaller token set, and which version each consumer uses. See [Shared parts and a smaller token set](#shared-parts-and-a-smaller-token-set--0936). Earlier source and delivery observations below remain historical evidence, not activation authority.
+**Join:** `DESIGN-TOKEN-ADOPTION-001@0.9.37` supersedes `0.9.36` in this existing joined artifact. This increment lets agents and general design skills find the shared parts in plain words, and removes eight Graph tokens that nothing reads. See [Shared parts that design skills can find](#shared-parts-that-design-skills-can-find--0937). Earlier source and delivery observations below remain historical evidence, not activation or release approval.
 
 ## Shared FloatingPanel radius
 
@@ -525,3 +525,31 @@ Source adoption is not a release of those products.
 - DS-07 accessibility evidence, the five-task pilot and consumer rollback receipts remain open.
 
 **GTM:** No new offer, price or demand claim. To roll back a consumer, restore its previous design system and Base pins together.
+
+## Shared parts that design skills can find — 0.9.37
+
+**PRD:** An agent that follows a general design skill searches before it builds. The registry compared the whole phrase with each field, so `focus ring`, `primary color` and `panel radius` found nothing, although each has a token. The agent then had reason to add a second one. The registry was also reachable only by a command run in this folder.
+
+**TAD:**
+
+- **Search** tries the exact phrase first. Only when nothing holds it does it look for records that hold every word, so each common name still leads to one component. A token also answers to its section and that section's other names, such as `border radius`.
+- **Sections** list their contents. `design_registry_get` with `section:/colors` returns each token with its light, dark and black value, resolved as the page shows them. `section:/components` returns every component. An audit needs one call for each section.
+- **Entry points:** `.mcp.json` and `.claude-plugin/plugin.json` start the same read-only server. Its instructions say what is fixed and what is free, so no design skill is copied, changed or named here.
+- **Tokens:** `--divider-color`, `--divider-height`, `--island-bg-rgb`, `--island-border-color`, `--padding` and the three `--kg-workspace-header-*` spacings are gone. No source, page or built bundle in 17 repositories reads them. The Graph profile goes from 134 to 126 tokens and the registry from 302 to 294.
+
+**ADR-04 — Put design guidance in the server, not in a skill.** A shared skill would be a second copy of what the registry already holds, and general design skills would not load it. Consequence: an agent gets the guidance only where the server is connected. Rejected alternative: a product design skill in `agentic-skills`.
+
+**MVP/VCC**
+
+| VCC | Acceptance | Evidence · 2027-01-01 |
+|---|---|---|
+| FIND-01 | Seven everyday phrases return the right token, and an unknown part returns nothing. | `scripts/component-catalog.test.mjs` |
+| FIND-02 | The token sections together list every token once. | `scripts/component-catalog.test.mjs` |
+| FIND-03 | The project and plugin entries start the same server from any folder. | `scripts/component-catalog.test.mjs` |
+| FIND-04 | Every profile matches its pinned source commit and generated stylesheet. | `node scripts/design-registry.mjs check` |
+
+**Still open:** the intent palette gives success, warning and neutral a second set of colors under `statuses`, next to the shared `--agentic-intent-*` roles. Graph shows them in notifications, chat and simulator panels, so joining them changes what people see and needs the owner's decision.
+
+**Adoption:** consumers keep their pinned copies and lose the eight tokens when they next move their pin. Nothing is deployed.
+
+Shared-skill disposition: no-change — the guidance belongs to this registry's server and has no reuse outside products that use this design system.

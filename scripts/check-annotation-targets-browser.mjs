@@ -3,6 +3,10 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { chromium } from 'playwright';
 import { supportedResponsiveTargets } from 'agentic-design-system/annotation-targets';
+import { readdirSync, readFileSync } from 'node:fs';
+
+const tokenFolder = new URL('../site/tokens/', import.meta.url);
+const tokenCount = readdirSync(tokenFolder).reduce((total, file) => total + JSON.parse(readFileSync(new URL(file, tokenFolder), 'utf8')).tokens.length, 0);
 
 const server = spawn(process.execPath, ['scripts/dev.mjs', '--port=0'], {
   cwd: process.cwd(), stdio: ['ignore', 'pipe', 'inherit'],
@@ -60,7 +64,7 @@ try {
     });
     assert.deepEqual(pageReport.missing, [], device + ' sections without an annotation target');
     assert.equal(pageReport.previews, pageReport.expected, device + ' component annotation targets');
-    assert.equal(pageReport.copies, 302, device + ' token annotation targets');
+    assert.equal(pageReport.copies, tokenCount, device + ' token annotation targets');
     process.stdout.write(`${device} whole-page annotation targets passed: ${pageReport.count}\n`);
     const name = 'Usage notes: agentic-panel-background';
     const notes = page.getByRole('button', { name, exact: true });

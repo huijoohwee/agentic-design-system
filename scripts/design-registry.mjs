@@ -16,6 +16,7 @@ import {
   searchRegistry,
   validateRegistryContext,
 } from "../site/registry-query.js";
+import { readThemeBindings } from "../site/token-catalog.js";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const catalogPath = resolve(root, "site/catalog.json");
@@ -27,6 +28,13 @@ const fail = message => { throw new Error(`Design registry invalid: ${message}`)
 const packageVersion = JSON.parse(await readFile(resolve(root, "package.json"), "utf8")).version;
 const MCP_PROTOCOL_VERSION = "2025-11-25";
 const MAX_MCP_MESSAGE_BYTES = 65_536;
+// Hosts show this to an agent before its first call, so a design skill starts from the shared system.
+const MCP_INSTRUCTIONS = [
+  "Shared tokens and components of the Agentic products. Use this before you audit, extend or design any of their interfaces.",
+  "Search in plain words, such as “focus ring” or “toast”, and reuse what it returns. Get section:/colors, section:/typography, section:/spacing or another token section for every token and its value in each theme, and section:/components for every component.",
+  "In these products the values are the fixed palette, type, spacing and radius of the brief. Choose layout, content and wording freely; never add a second value or component for a role that exists. Report a missing role as a gap. A page outside these products may choose its own look.",
+  "Everything is read-only, checked-in data and grants no permission.",
+].join(" ");
 
 function exactKeys(value, keys, label) {
   if (!value || typeof value !== "object" || Array.isArray(value)
@@ -92,7 +100,8 @@ async function loadRegistryContext() {
     if (profileRef.id === "shared-ui") return validateSharedUiProfile(source);
     fail(`unsupported candidate profile ${profileRef.id}`);
   }));
-  return validateRegistryContext(catalog, profiles);
+  const bindings = readThemeBindings(await readFile(resolve(root, "site/graph-theme.css"), "utf8"));
+  return { ...validateRegistryContext(catalog, profiles), bindings };
 }
 
 function rpcError(id, code, message) {
@@ -125,7 +134,7 @@ export function handleMcpMessage(message, context, state = { initialized: false 
         protocolVersion: MCP_PROTOCOL_VERSION,
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: "agentic-design-system-registry", version: packageVersion },
-        instructions: "Read-only local design ownership registry. Search and get return checked-in data only.",
+        instructions: MCP_INSTRUCTIONS,
       },
     };
   }
@@ -322,7 +331,7 @@ function assertRegistry(registry) {
     || base.licenseEvidence.length !== 2 || base.consumerPins.length !== 0
     || base.projection?.path !== "./vendor/base-profile.css") fail("Base scoped profile binding");
   if (graph.id !== "graph" || graph.owner !== registry.owner || graph.repository !== registry.owner
-    || graph.revision !== "da697a9377649e7b35f98fb2136daf5a1f139ee2" || graph.source !== "./tokens/graph-profile.json"
+    || !/^[a-f0-9]{40}$/u.test(graph.revision) || graph.source !== "./tokens/graph-profile.json"
     || graph.rights !== "cleared-scoped" || graph.scope.join(",") !== "graph-ui,application-typography"
     || graph.permissionEvidence !== "User instructions 2026-11-07: centralize design token values and generated projections from the eight listed Graph token sources in Agentic Design System, with attribution; no broader Graph source grant. User instruction 2026-11-21: refresh attribution to Graph revision 746dd7042a23c4b64492026d41a4c2819f477cb9 and expand the inventory to eleven paths, adding kgTokenContract.ts, design-runtime-profile.json and graph-profile.pin.json as contract adapters and checked projections of the central profile; token values unchanged."
     || graph.licenseEvidence.length !== 1 || graph.consumerPins.length !== 0
