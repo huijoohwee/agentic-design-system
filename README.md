@@ -96,8 +96,23 @@ npm run check:design-system
 
 For a local read-only MCP client, run `npm run mcp`; the process speaks newline-delimited JSON-RPC
 over stdin/stdout and reads only the checked-in catalog. `design_registry_search` finds tokens, owners
-and components, and returns how to use each component, so an agent can look before it builds. Browser WebMCP registration is a progressive
+and components, and returns how to use each component, so an agent can look before it builds. It tries the
+exact phrase first, then every word. `design_registry_get` with a token section such as `section:/colors`
+lists each token with its value in every theme; `section:/components` lists every component. Browser WebMCP registration is a progressive
 enhancement; regular search remains available when a browser does not expose that API.
+
+### Use it with a design skill
+
+`.mcp.json` offers these tools in this folder. `.claude-plugin/plugin.json` offers the same server in any
+project once the repository is installed as a plugin. The server's own instructions tell an agent what is fixed
+and what is free, so general design skills need no changes:
+
+- A design-system skill that audits reads the token sections and `section:/components` for its coverage counts,
+  and searches before it extends the system.
+- A front-end design skill treats the shared values as a brief that already fixes palette, type, spacing and
+  radius. It still chooses layout, content and wording. A page outside these products may choose its own look.
+
+Keep that guidance in `MCP_INSTRUCTIONS` in `scripts/design-registry.mjs`; do not copy it into a skill.
 
 The shared UI profile centrally owns body typography (14px/20px), font families, responsive KTV column tracks, icon sizes and row geometry. Consumers pin its generated projection. Design System owns the native `agentic-design-system/ktv` and React `agentic-design-system/react/ktv` row APIs; products supply typed content and callbacks.
 

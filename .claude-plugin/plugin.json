@@ -1,0 +1,16 @@
+{
+  "name": "agentic-design-system",
+  "version": "0.6.0",
+  "description": "Read-only search of the shared tokens and components used by the Agentic products.",
+  "license": "MIT",
+  "repository": "https://github.com/huijoohwee/agentic-design-system",
+  "mcpServers": {
+    "agentic-design-system": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/scripts/design-registry.mjs",
+        "mcp"
+      ]
+    }
+  }
+}

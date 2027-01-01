@@ -5,7 +5,7 @@ import test from 'node:test'
 import { COMPONENT_RECORDS } from '../site/component-catalog.js'
 import { PREVIEWS } from '../site/registry-previews.js'
 import { SECTION_ROUTES } from '../site/registry-query.js'
-import { buildTokenCatalog, TOKEN_CATEGORIES } from '../site/token-catalog.js'
+import { buildTokenCatalog, readThemeBindings, TOKEN_CATEGORIES } from '../site/token-catalog.js'
 
 const site = new URL('../site/', import.meta.url)
 const read = path => readFileSync(new URL(path, site), 'utf8')
@@ -121,7 +121,7 @@ test('each token and section appears once in the catalog', () => {
   assert.equal(place('--kg-control-height'), 'sizing')
   assert.equal(place('--kg-motion-fast'), 'motion')
   assert.equal(place('--island-shadow'), 'shadows')
-  assert.equal(reader.resolve(reader.get('--divider-color'), 'black'), '#404040')
+  assert.equal(reader.resolve(reader.get('--kg-canvas-bg'), 'black'), '#000000')
   const bound = buildTokenCatalog(profiles, new Map([['--agentic-theme-panel-bg', 'var(--kg-panel-bg)']])).reader
   assert.equal(bound.describe(bound.get('--agentic-panel-background'), 'dark'), 'kg-panel-bg')
   assert.equal(bound.resolve(bound.get('--agentic-panel-background'), 'light'), '#ffffff')
@@ -171,7 +171,7 @@ test('every test file sits where the release check runs it', () => {
 
 /* Variant guards. Each check returns the problems it finds, so a fixture can prove that it rejects a bad stylesheet. */
 const sharedTokens = new Map(profiles[0].tokens.map(token => [token.cssVar, token]))
-const catalog = buildTokenCatalog(profiles, new Map([...read('graph-theme.css').split('}')[0].matchAll(/(--[\w-]+):\s*([^;]+);/gu)].map(([, name, value]) => [name, value]))).reader
+const catalog = buildTokenCatalog(profiles, readThemeBindings(read('graph-theme.css'))).reader
 const stylesheets = [...readdirSync(site).filter(name => name.endsWith('.css')), 'vendor/shared-ui-profile.css']
 // The host may set these. Nothing here gives them a value, so each read needs a fallback.
 const HOST_INPUTS = new Set(['--agentic-table-frame-max-block-size', '--agentic-table-content-size', '--agentic-inspector-max-block-size',

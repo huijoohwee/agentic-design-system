@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { buildTokenCatalog } from '../site/token-catalog.js'
+import { buildTokenCatalog, readThemeBindings } from '../site/token-catalog.js'
 
 const read = path => readFileSync(new URL('../site/' + path, import.meta.url), 'utf8')
 const profiles = ['shared-ui', 'graph', 'base', 'commerce'].map(id => JSON.parse(read(`tokens/${id}-profile.json`)))
-const bindings = new Map([...read('graph-theme.css').split('}')[0].matchAll(/(--[\w-]+):\s*([^;]+);/gu)].map(([, name, value]) => [name, value]))
+const bindings = readThemeBindings(read('graph-theme.css'))
 const { reader } = buildTokenCatalog(profiles, bindings)
 const color = (name, theme) => reader.resolve(reader.get('--' + name), theme)
 

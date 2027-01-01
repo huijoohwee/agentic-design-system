@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "agentic-design-system": {
+      "command": "node",
+      "args": [
+        "scripts/design-registry.mjs",
+        "mcp"
+      ]
+    }
+  }
+}
