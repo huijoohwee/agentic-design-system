@@ -1,19 +1,19 @@
 ---
 title: "Agentic Design System — Shared Ownership and Singleton Tokens"
 doc_type: "PRD-TAD-ADR-MVP-GTM"
-version: "0.9.38"
-revision: "0.9.38"
+version: "0.9.39"
+revision: "0.9.39"
 date: "2026-10-29"
 updated_date: "2027-01-01"
 lang: "en-US"
 frontmatter_contract: "required"
 owner: "Design-system product function"
 continuity_id: "DESIGN-TOKEN-ADOPTION-001"
-prd_revision: "0.9.38"
-tad_revision: "0.9.38"
-adr_revision: "0.9.38"
-mvp_revision: "0.9.38"
-gtm_revision: "0.9.38"
+prd_revision: "0.9.39"
+tad_revision: "0.9.39"
+adr_revision: "0.9.39"
+mvp_revision: "0.9.39"
+gtm_revision: "0.9.39"
 local_rung: "dev-proven"
 delivered_rung: "undocumented"
 lane: "authoring"
@@ -27,9 +27,9 @@ guideline_reference: "https://github.com/huijoohwee/agentic-gateway/blob/cdb0009
 template_source: "https://github.com/huijoohwee/huijoohwee.github.io/blob/82835ac37d524643faa6b9703cb077ea9474ab15/guidelines/prd-tad-adr-mvp-gtm-templates.md"
 parent: "https://github.com/huijoohwee/huijoohwee.github.io/blob/d6b6112cc63e4b610ff21ba93db233f548d91510/docs/documents/prd-tad-adr-mvp-gtm-agentic-design-system.md"
 parent_version: "0.2.0"
-worktree_id: "device-0232231d4a19--status-colors"
+worktree_id: "device-0232231d4a19--heading-scale"
 agent_id: "claude"
-source_revision: "5a64a4e5ce9c053b72ab1b96b4862f7ec86f83c8"
+source_revision: "836cd4b2c4234ba4992c42d7fff93bebb18220c4"
 lifecycle_status: "proposed"
 load_policy: "on-demand"
 runtime_readiness_policy: "fail-closed"
@@ -37,7 +37,7 @@ runtime_readiness_policy: "fail-closed"
 
 # Agentic Design System — Shared Ownership and Singleton Tokens
 
-**Join:** `DESIGN-TOKEN-ADOPTION-001@0.9.38` supersedes `0.9.37` in this existing joined artifact. This increment leaves one set of status colors. See [One set of status colors](#one-set-of-status-colors--0938). Earlier source and delivery observations below remain historical evidence, not activation or release approval.
+**Join:** `DESIGN-TOKEN-ADOPTION-001@0.9.39` supersedes `0.9.38` in this existing joined artifact. This increment lets plain `h1` to `h6` follow the Markdown scale. See [Headings follow Markdown](#headings-follow-markdown--0939). Earlier source and delivery observations below remain historical evidence, not activation or release approval.
 
 ## Shared FloatingPanel radius
 
@@ -572,4 +572,23 @@ Source adoption is not a release of those products.
 
 **Adoption:** `agentic-graph` reads all five in `themeTokens.ts`. It must build them from `intents` in the same change that moves its palette pin; until then it shows the old colors.
 
-Shared-skill disposition: no-change — color values belong to this system and change no portable procedure.
+## Headings follow Markdown — 0.9.39
+
+**PRD:** The heading sizes reached only headings with one class. In Graph a plain `h1` or `h2` was 14px and regular while `h3` and `h4` were 16px, so the order was upside down, and about 40 headings repeated the same utility classes.
+
+**TAD:** The tag gives the level and the nearest `data-agentic-heading-scale` gives the sizes: `document`, `presentation` or `interface`. Each level has one size rule in `panel-section.css`. Slides move every level up one step, so twelve slide variables, six slide rules and the second JavaScript size list are gone.
+
+**ADR-06 — A region opts in.** Version updates can merge by themselves, so a default for plain headings would change apps without review. Consequence: each app sets the attribute when it adopts the scale. Rejected alternative: style every heading at once.
+
+**Kept:** the section, collection and dialog title classes also set layout and trimming, so they are not duplicates. `agentic-floating-panel-title` is an older name for `agentic-panel-title` and goes once Commerce stops using it.
+
+**MVP/VCC**
+
+| VCC | Acceptance | Evidence |
+|---|---|---|
+| HEAD-01 | Each level has one size rule, and slides are one step larger. | `scripts/panel-section.test.mjs` |
+| HEAD-02 | Headings that apps already use keep their size, line height and weight. | Browser comparison with the previous stylesheet |
+
+**Adoption:** Graph first, then Commerce, Base and Sheets. Nothing changes in them until they set the attribute.
+
+Shared-skill disposition: no-change — the heading scale belongs to this system and changes no portable procedure.

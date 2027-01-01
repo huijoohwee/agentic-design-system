@@ -118,6 +118,18 @@ The shared UI profile centrally owns body typography (14px/20px), font families,
 
 Put `data-agentic-typography` on the document body or a region. Body text uses the shared sans stack. Definition values, code, preformatted text, sample output, keyboard keys and timestamps use dashboard detail sizing, the shared monospace stack and tabular numerals. For other elements, `agentic-mono-detail` opts into the same data typography and `agentic-text-detail` selects only its size and line height. Use `agentic-mono` for monospace text with contextual sizing. Standalone documents can load `agentic-design-system/typography.css`. The full profile already contains those same rules.
 
+### Headings follow Markdown
+
+Use the tag for the level: `#` is `h1` and `######` is `h6`. Put `data-agentic-heading-scale` on the region that holds the headings, and load `agentic-design-system/sections.css`. The nearest region wins, so a panel can sit inside a document.
+
+| Value | Use | `h1` to `h6` |
+|---|---|---|
+| `document` | Markdown and long text | 36, 30, 24, 20, 18, 16px |
+| `presentation` | Slides | 48, 36, 30, 24, 20, 18px |
+| `interface` | Panels, cards and dialogs | 14px at every level |
+
+Every heading uses the shared sans font and semibold weight. Nothing changes until a region sets the value. These rules are not in a cascade layer, so they win over layered utility classes: remove size and weight utilities from headings in the region. Text that is not a heading has two styles, body (14/20px) and detail (12/16px). `agentic-panel-title` gives the interface title to a title outside such a region; `agentic-floating-panel-title` is an older name for it and will be removed.
+
 KTV sizing adapts to the shared row container; the shared profile owns tracks, the stacking breakpoint and the default field-panel width. Consumer projections remain immutable local artifacts.
 
 Each KTV row represents one independently editable value. Range minimum and maximum use separate rows through `createKeyTypeValueRows` (`/ktv`) or `KeyTypeValueRows` (`/react/ktv`). Supply a unique stable `id` and key/type/value content for each row; the group composes the existing row owner without another layout. Native groups validate all descriptors before moving controls; React uses the same IDs as list keys. Multiple controls that edit the same value, such as a slider and its numeric input, remain one value.
