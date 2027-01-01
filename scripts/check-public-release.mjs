@@ -20,6 +20,7 @@ const expectedFiles = [
   "site/dialog.js", "site/dialog.d.ts", "site/dialog-shell.js", "site/dialog-shell.d.ts", "site/command-menu.js", "site/command-menu.d.ts", "scripts/command-surfaces.test.mjs",
   "site/command-ribbon.js", "site/command-ribbon.d.ts", "site/command-ribbon.css", "site/zoom-control.js", "site/zoom-control.d.ts",
   "site/worksheet.js", "site/worksheet.d.ts", "site/worksheet.css",
+  "site/document-review.js", "site/document-review.d.ts", "site/document-review.css", "packages/react-viewer/src/review-bar.tsx", "scripts/document-review.test.mjs",
   "site/usage-notes.js", "site/usage-notes.css", "site/usage-notes.d.ts",
   "packages/react-usage-notes/src/index.tsx", "scripts/usage-notes.test.mjs",
   "site/source-explorer.js", "site/source-explorer.d.ts", "site/source-explorer.css", "scripts/source-explorer.test.mjs",

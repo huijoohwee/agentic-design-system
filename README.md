@@ -219,6 +219,8 @@ An editor with many commands uses one ribbon. Call `mountCommandRibbon(host, { l
 
 `agentic-design-system/command-menu` opens commands under a button with `bindMenuButton`, or at the pointer with `bindContextMenu`. `agentic-design-system/dialog` opens a native dialog with `openDialog`, and asks for values with `openFormDialog`. A page that already contains its dialog passes it to `bindDialog`, which owns the frame, closing and the returning focus. React tables use `ColumnResizeHandle` from `/react/viewer`. `openColorPopover` in `agentic-design-system/color` puts the palette beside a button. `agentic-design-system/zoom-control` draws zoom buttons and a slider. `agentic-design-system/worksheet` adds the fill handle and filter buttons to a shared data table.
 
+`agentic-design-system/document-review` reviews tracked changes in a document. `createReviewBar` steps through them and reports each decision, and the host changes the text. Put `data-agentic-change` on changed words and `agentic-document-page` on a page; both look the same in every product. React pages use `ReviewBar` from `/react/viewer`. A host sets `--agentic-document-page-width` only when its paper is not A4 or Letter.
+
 Each of these mechanisms has one implementation. `scripts/single-owner.test.mjs` names the owner of each one and fails when another file repeats it. Extend the owner when something is missing.
 
 ### Usage notes

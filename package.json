@@ -63,6 +63,11 @@
       "import": "./site/worksheet.js"
     },
     "./worksheet.css": "./site/worksheet.css",
+    "./document-review": {
+      "types": "./site/document-review.d.ts",
+      "import": "./site/document-review.js"
+    },
+    "./document-review.css": "./site/document-review.css",
     "./inline-chip.css": "./site/inline-chip.css",
     "./toolbar.css": "./site/toolbar.css",
     "./panels.css": "./site/panels.css",
