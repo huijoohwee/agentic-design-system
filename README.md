@@ -40,10 +40,11 @@ history copy only; it is not a build or release source. See the [private archive
 
 ## Run locally
 
-Node.js 22.22 or newer is required. The server uses Node.js built-ins; no install step or package
-download is needed:
+Node.js 22.22 or newer is required. Install the pinned development packages once, and again when
+the lockfile changes; `npm run dev` stops if they do not match:
 
 ```sh
+npm ci
 npm run dev
 ```
 

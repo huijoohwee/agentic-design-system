@@ -1,19 +1,19 @@
 ---
 title: "Agentic Design System — Shared Ownership and Singleton Tokens"
 doc_type: "PRD-TAD-ADR-MVP-GTM"
-version: "0.9.35"
-revision: "0.9.35"
+version: "0.9.36"
+revision: "0.9.36"
 date: "2026-10-29"
-updated_date: "2026-12-25"
+updated_date: "2027-01-01"
 lang: "en-US"
 frontmatter_contract: "required"
 owner: "Design-system product function"
 continuity_id: "DESIGN-TOKEN-ADOPTION-001"
-prd_revision: "0.9.35"
-tad_revision: "0.9.35"
-adr_revision: "0.9.35"
-mvp_revision: "0.9.35"
-gtm_revision: "0.9.35"
+prd_revision: "0.9.36"
+tad_revision: "0.9.36"
+adr_revision: "0.9.36"
+mvp_revision: "0.9.36"
+gtm_revision: "0.9.36"
 local_rung: "dev-proven"
 delivered_rung: "undocumented"
 lane: "authoring"
@@ -27,9 +27,9 @@ guideline_reference: "https://github.com/huijoohwee/agentic-gateway/blob/cdb0009
 template_source: "https://github.com/huijoohwee/huijoohwee.github.io/blob/82835ac37d524643faa6b9703cb077ea9474ab15/guidelines/prd-tad-adr-mvp-gtm-templates.md"
 parent: "https://github.com/huijoohwee/huijoohwee.github.io/blob/d6b6112cc63e4b610ff21ba93db233f548d91510/docs/documents/prd-tad-adr-mvp-gtm-agentic-design-system.md"
 parent_version: "0.2.0"
-worktree_id: "device-0232231d4a19--atomic-ktv-rows"
-agent_id: "codex"
-source_revision: "b8b8c0624b9f5d378fa1a54ea32c52f867f3ad6d"
+worktree_id: "device-0232231d4a19--design-system-doc-refresh"
+agent_id: "claude"
+source_revision: "ad5cbc2314a287edb757c98c577785e1328e7c48"
 lifecycle_status: "proposed"
 load_policy: "on-demand"
 runtime_readiness_policy: "fail-closed"
@@ -37,7 +37,7 @@ runtime_readiness_policy: "fail-closed"
 
 # Agentic Design System — Shared Ownership and Singleton Tokens
 
-**Join:** `DESIGN-TOKEN-ADOPTION-001@0.9.35` supersedes `0.9.34` in this existing joined artifact. This increment records how a design system change now reaches its consumers, and which consumer pages have not been released yet. See [Consumer pin promotion](#consumer-pin-promotion--0935). Earlier source and delivery observations below remain historical evidence, not activation authority.
+**Join:** `DESIGN-TOKEN-ADOPTION-001@0.9.36` supersedes `0.9.35` in this existing joined artifact. This increment records the shared parts added since 2026-12-25, the smaller token set, and which version each consumer uses. See [Shared parts and a smaller token set](#shared-parts-and-a-smaller-token-set--0936). Earlier source and delivery observations below remain historical evidence, not activation authority.
 
 ## Shared FloatingPanel radius
 
@@ -276,7 +276,7 @@ No revenue, market size, ROI, or time savings are claimed. Revenue and buyer evi
 
 ## Evidence and references
 
-- PRD/TAD/ADR/MVP/GTM guidelines 3.4.0 · SHA-256 `8f0eda9aaf4d0b1e2bcc7388e15d19d95e6ba88fe158dbbbb53c2c0d4225d87a`.
+- PRD/TAD/ADR/MVP/GTM guidelines 3.5.0 · SHA-256 `4c7b9cfce239e0fba3b1ef560aba81e634dbea7d18213a2d1c7d7261736d8541`. Version 3.6.0 is published; this plan has not been reviewed against it.
 - Core templates 1.5.0 · SHA-256 `862369425974a704529164c02973a7ccb98b94d9a4eea73e347c8b4b57aa7966`.
 - MCP transport contract · [official specification, 2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) · local stdio uses newline-delimited JSON-RPC; no HTTP service is needed for this slice.
 - WebMCP contract · [Web Machine Learning Community Group draft](https://github.com/webmachinelearning/webmcp/blob/main/index.bs) and [Chrome for Developers guidance](https://developer.chrome.com/docs/ai/webmcp/) · progressive enhancement and API support remain browser-dependent.
@@ -398,7 +398,7 @@ Owner checks and consumer observations establish only their stated scope. Local 
 
 **ADR-02 — Production route owner.** `agentic-commerce-os` owns the build, deployment, verification and rollback of `airvio.co/agentic-design-system`. It uses a dedicated Pages project and edge Worker. The `huijoohwee` mirror does not serve this route, so do not add a `content/agentic-design-system` copy there. Rejected alternative: mirror the page as `agentic-graph` does. The Worker already owns the route, so a mirror would be an unused duplicate.
 
-**Update order:** design system `main` → `agentic-os` owner catalog → `agentic-graph` pin → `agentic-commerce-os` pin, projections and Graph artifact → Design System Route Release. Commerce rejects a panel stylesheet that differs from Graph's. The final step needs a person to approve the `production` environment.
+**Update order** (0.9.36 adds Base)**:** design system `main` → `agentic-os` owner catalog → `agentic-graph` pin → `agentic-commerce-os` pin, projections and Graph artifact → Design System Route Release. Commerce rejects a panel stylesheet that differs from Graph's. The final step needs a person to approve the `production` environment.
 
 **MVP/VCC**
 
@@ -468,3 +468,60 @@ The registry page is `production-verified` for this source and payload. The plan
 - The gaps listed under 0.9.34 remain open.
 
 **GTM:** No new offer, price or demand claim. Rollback of a consumer update is a revert of its promotion pull request. The next promotion run proposes the current pins again, so correct the source first.
+
+## Shared parts and a smaller token set — 0.9.36
+
+**PRD:** Products still built their own buttons, fields, notices, menus and dialogs, and long row labels were cut off with no sign that text was missing. A contributor needs one part for each job, and a person reading a panel needs the whole label.
+
+**TAD:** Counts compare the 0.9.34 release with source `ad5cbc2`.
+
+| Part of the catalog | 0.9.34 | Now |
+|---|---:|---:|
+| Tokens | 278 | 302 |
+| Components | 24 | 47 |
+| Icons | 76 | 127 |
+| Annotation targets | 440 | 557 |
+
+- **Actions, fields, switches and feedback** ([#310](https://github.com/huijoohwee/agentic-design-system/pull/310)): each has a native module and a React binding.
+- **One widget card** ([#313](https://github.com/huijoohwee/agentic-design-system/pull/313), [#315](https://github.com/huijoohwee/agentic-design-system/pull/315)): canvas widgets, probe questions and media panels use it.
+- **Command ribbon, menu, dialog, zoom control and worksheet marks** ([#316](https://github.com/huijoohwee/agentic-design-system/pull/316)): a guard test fails if a second file opens a modal dialog, draws a resize edge or replaces the context menu.
+- **Review bar and document page** ([#318](https://github.com/huijoohwee/agentic-design-system/pull/318)).
+- **Tables, pictures and evidence:** frozen panes and column resize ([#283](https://github.com/huijoohwee/agentic-design-system/pull/283)), a media grid ([#288](https://github.com/huijoohwee/agentic-design-system/pull/288)), and dashboard metric, figure, table and note kinds ([#294](https://github.com/huijoohwee/agentic-design-system/pull/294)).
+- **Readable color roles** ([#261](https://github.com/huijoohwee/agentic-design-system/pull/261)): the release check fails on a second value for a token.
+
+`site/component-catalog.js` holds the guidance for each component. It is not repeated here.
+
+**ADR-03 — Remove a token instead of keeping an alias.** [#317](https://github.com/huijoohwee/agentic-design-system/pull/317) removed 25 shared tokens that were unused, were aliases, or were read by one file. Four duplicate colors keep their names and refer to one source. The panel width is now `--agentic-panel-width`; `--agentic-ktv-panel-width` and `--agentic-floating-panel-radius` are gone. Rejected alternative: keep the old names as aliases, which leaves two names for one value. Consequence: a consumer must replace a removed name when it moves its pin. Focus outlines, primary buttons and danger text are slightly more vivid, and tooltip corners are 6px instead of 4px.
+
+**Update order:** design system `main` → `agentic-os` owner catalog → `agentic-base` pin and profile copy → `agentic-graph` pins for the design system and Base together → `agentic-commerce-os` pin, projections and Graph artifact → Design System Route Release. This replaces the order in 0.9.34. Graph's data view build refuses a shared profile that differs from the copy in Base, so Graph cannot move alone.
+
+**MVP/VCC**
+
+| VCC | Acceptance | Evidence · 2027-01-01 |
+|---|---|---|
+| PART-01 | Each component appears once, with guidance and a live preview. | `scripts/single-owner.test.mjs`; 47 components. |
+| PART-02 | A second modal dialog, resize edge or context menu fails the release check. | `scripts/single-owner.test.mjs` and `scripts/command-surfaces.test.mjs`. |
+| PART-03 | A long row label wraps and stays readable. | [#317](https://github.com/huijoohwee/agentic-design-system/pull/317) owner tests; the Help panel in Graph was checked in a browser for [agentic-graph#2609](https://github.com/huijoohwee/agentic-graph/pull/2609). |
+| PART-04 | Graph, Base and the design system share one profile copy. | [agentic-base#262](https://github.com/huijoohwee/agentic-base/pull/262) and [agentic-graph#2607](https://github.com/huijoohwee/agentic-graph/pull/2607) merged with `ad5cbc2`. |
+
+**Adoption state · 2027-01-01**
+
+| Repository | Version on `main` |
+|---|---|
+| `agentic-graph`, `agentic-base`, `agentic-sheets` | `ad5cbc2` (current) |
+| `agentic-commerce-os` | `4ec051a`, before the token removal |
+| `agentic-canvas-os`, `agentic-gateway` | `215f188`, before the widget card |
+
+Source adoption is not a release of those products.
+
+**Closed since 0.9.35:** Commerce now records the 0.9.34 registry release in its delivery ledger ([agentic-commerce-os#418](https://github.com/huijoohwee/agentic-commerce-os/pull/418), [agentic-commerce-os#419](https://github.com/huijoohwee/agentic-commerce-os/pull/419)).
+
+**Open gaps**
+
+- `airvio.co/agentic-design-system` still serves the 2026-12-25 release, so nothing in this increment is live there.
+- The Commerce app was last released on 2026-11-29. The five stylesheets named in 0.9.35 are live there in their November versions, not the merged ones.
+- The Commerce pin moved through authored pull requests. PROMO-02 still has no live run of the promotion workflow.
+- In windows about 1,050px wide, see-through color values still wrap mid-code.
+- DS-07 accessibility evidence, the five-task pilot and consumer rollback receipts remain open.
+
+**GTM:** No new offer, price or demand claim. To roll back a consumer, restore its previous design system and Base pins together.
