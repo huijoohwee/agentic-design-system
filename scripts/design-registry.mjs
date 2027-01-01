@@ -413,7 +413,8 @@ const intentPalettePath = resolve(root, "site/ui-intent-palette.json");
 const intentIds = ["primary", "success", "info", "example", "neutral", "warning", "danger"];
 const primaryIntentRoles = ["text", "border", "softBorder", "bg", "solidBg", "solidText", "hoverText", "indicator", "ringIndicator"];
 const sharedIntentRoles = ["border", "bg", "text", "accentBg"];
-const statusIds = ["success", "info", "warning", "error", "neutral", "lilac", "pink", "orange"];
+// Accents with no intent of their own. Success, info, warning, error and neutral are the intents.
+const statusIds = ["lilac", "pink", "orange"];
 const focusIds = ["iconWash", "primaryRing", "primaryStrongRing", "primaryBorderRing", "primarySoftRing", "primarySofterRing"];
 const interactionIds = ["ring", "selectionControl", "disabledText", "inverseHoverBg", "dangerHoverBg", "hintHoverBorder", "rowRelated"];
 const surfaceIds = ["neutralSubtle", "neutralMuted", "tableHeaderBg", "tableRowHover", "chipWash"];

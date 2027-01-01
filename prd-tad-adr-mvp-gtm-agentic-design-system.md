@@ -1,19 +1,19 @@
 ---
 title: "Agentic Design System — Shared Ownership and Singleton Tokens"
 doc_type: "PRD-TAD-ADR-MVP-GTM"
-version: "0.9.37"
-revision: "0.9.37"
+version: "0.9.38"
+revision: "0.9.38"
 date: "2026-10-29"
 updated_date: "2027-01-01"
 lang: "en-US"
 frontmatter_contract: "required"
 owner: "Design-system product function"
 continuity_id: "DESIGN-TOKEN-ADOPTION-001"
-prd_revision: "0.9.37"
-tad_revision: "0.9.37"
-adr_revision: "0.9.37"
-mvp_revision: "0.9.37"
-gtm_revision: "0.9.37"
+prd_revision: "0.9.38"
+tad_revision: "0.9.38"
+adr_revision: "0.9.38"
+mvp_revision: "0.9.38"
+gtm_revision: "0.9.38"
 local_rung: "dev-proven"
 delivered_rung: "undocumented"
 lane: "authoring"
@@ -27,9 +27,9 @@ guideline_reference: "https://github.com/huijoohwee/agentic-gateway/blob/cdb0009
 template_source: "https://github.com/huijoohwee/huijoohwee.github.io/blob/82835ac37d524643faa6b9703cb077ea9474ab15/guidelines/prd-tad-adr-mvp-gtm-templates.md"
 parent: "https://github.com/huijoohwee/huijoohwee.github.io/blob/d6b6112cc63e4b610ff21ba93db233f548d91510/docs/documents/prd-tad-adr-mvp-gtm-agentic-design-system.md"
 parent_version: "0.2.0"
-worktree_id: "device-0232231d4a19--registry-agent-entry"
+worktree_id: "device-0232231d4a19--status-colors"
 agent_id: "claude"
-source_revision: "dd956d68d6e94376ed755fca3a9d6e35e6ecbd23"
+source_revision: "5a64a4e5ce9c053b72ab1b96b4862f7ec86f83c8"
 lifecycle_status: "proposed"
 load_policy: "on-demand"
 runtime_readiness_policy: "fail-closed"
@@ -37,7 +37,7 @@ runtime_readiness_policy: "fail-closed"
 
 # Agentic Design System — Shared Ownership and Singleton Tokens
 
-**Join:** `DESIGN-TOKEN-ADOPTION-001@0.9.37` supersedes `0.9.36` in this existing joined artifact. This increment lets agents and general design skills find the shared parts in plain words, and removes eight Graph tokens that nothing reads. See [Shared parts that design skills can find](#shared-parts-that-design-skills-can-find--0937). Earlier source and delivery observations below remain historical evidence, not activation or release approval.
+**Join:** `DESIGN-TOKEN-ADOPTION-001@0.9.38` supersedes `0.9.37` in this existing joined artifact. This increment leaves one set of status colors. See [One set of status colors](#one-set-of-status-colors--0938). Earlier source and delivery observations below remain historical evidence, not activation or release approval.
 
 ## Shared FloatingPanel radius
 
@@ -548,8 +548,28 @@ Source adoption is not a release of those products.
 | FIND-03 | The project and plugin entries start the same server from any folder. | `scripts/component-catalog.test.mjs` |
 | FIND-04 | Every profile matches its pinned source commit and generated stylesheet. | `node scripts/design-registry.mjs check` |
 
-**Still open:** the intent palette gives success, warning and neutral a second set of colors under `statuses`, next to the shared `--agentic-intent-*` roles. Graph shows them in notifications, chat and simulator panels, so joining them changes what people see and needs the owner's decision.
+**Closed in 0.9.38:** the second set of status colors noted here is gone.
 
 **Adoption:** consumers keep their pinned copies and lose the eight tokens when they next move their pin. Nothing is deployed.
 
-Shared-skill disposition: no-change — the guidance belongs to this registry's server and has no reuse outside products that use this design system.
+## One set of status colors — 0.9.38
+
+**PRD:** Success, warning and neutral looked different in notifications than in other shared parts, because the intent palette held a second set of colors for them. The owner asked for one set.
+
+**TAD:** `ui-intent-palette.json` 0.2.0 keeps only `lilac`, `pink` and `orange` under `statuses`. A consumer builds the other five from `intents`, joining `text`, `border` and `bg`:
+
+| Status | Intent | Change people see |
+|---|---|---|
+| success | success | green becomes emerald |
+| info | info | darker text, stronger border |
+| warning | warning | yellow becomes amber |
+| error | danger | lighter border, softer dark background |
+| neutral | neutral | gray becomes slate |
+
+**ADR-05 — The intent colors win.** They already match the shared `--agentic-intent-*` tokens. Rejected alternative: copy the intent classes into `statuses`, which leaves two places to edit.
+
+**MVP/VCC:** `node scripts/design-registry.mjs check` refuses any other `statuses` entry.
+
+**Adoption:** `agentic-graph` reads all five in `themeTokens.ts`. It must build them from `intents` in the same change that moves its palette pin; until then it shows the old colors.
+
+Shared-skill disposition: no-change — color values belong to this system and change no portable procedure.
