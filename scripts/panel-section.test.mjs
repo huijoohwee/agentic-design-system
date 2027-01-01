@@ -79,7 +79,7 @@ test('focus recovery is local and invalid native contracts fail loudly', () => {
 
 test('chrome headings, permalinks and chevrons share one token scale', () => {
   const css = readFileSync(new URL('../site/panel-section.css', import.meta.url), 'utf8')
-  const root = css.match(/:root \{([^}]+)\}/)[1]
+  const root = css.match(/:root, \[data-agentic-heading-scale="document"\] \{([^}]+)\}/)[1]
   const fallback = name => root.match(new RegExp(`${name}:\\s*var\\([^,]+,\\s*([0-9.]+rem)\\)`))[1]
   const px = rem => parseFloat(rem) * 16
   const chrome = ['4xl,2.5rem', '3xl,2.25rem', '2xl,2rem', 'xl,1.75rem', 'lg,1.75rem', 'base,1.5rem']
@@ -90,11 +90,18 @@ test('chrome headings, permalinks and chevrons share one token scale', () => {
     assert.equal(fallback(`--agentic-heading-${level}-line`), line)
     assert.equal(panelHeadingFontSizePx(level, false), px(fallback(`--agentic-heading-${level}-size`)))
   })
-  assert.equal(root.includes('--agentic-heading-action-size: var(--agentic-control-height)'), true)
+  assert.ok(css.includes('--agentic-heading-action-size: var(--agentic-control-height)'))
   assert.match(css, /inline-size: var\(--agentic-heading-action-size\)/)
   assert.match(css, /\.agentic-action-heading > bdi \{[^}]*text-overflow: ellipsis/)
   for (let level = 1; level <= 6; level += 1) {
-    assert.match(css, new RegExp(`h${level}\\.agentic-action-heading \\{ font-size: var\\(--agentic-heading-${level}-size\\)`))
+    assert.match(css, new RegExp(`:where\\(h${level}\\), h${level}\\.agentic-action-heading \\{ font-size: var\\(--agentic-heading-${level}-size\\)`))
+    assert.equal(css.split(`font-size: var(--agentic-heading-${level}-size)`).length, 2, `h${level} has one size rule`)
+  }
+  const scale = (name, level) => css.match(new RegExp(`\\n\\[data-agentic-heading-scale="${name}"\\] \\{([^}]+)\\}`))[1].match(new RegExp(`--agentic-heading-${level}-size: ([^;]+);`))[1]
+  for (let level = 1; level <= 6; level += 1) {
+    assert.equal(panelHeadingFontSizePx(level, true), px(scale('presentation', level).match(/,\s*([0-9.]+rem)/)[1]))
+    if (level > 1) assert.equal(panelHeadingFontSizePx(level, true), panelHeadingFontSizePx(level - 1))
+    assert.equal(scale('interface', level), 'var(--agentic-font-size-body)')
   }
 })
 
