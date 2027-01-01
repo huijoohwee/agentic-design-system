@@ -173,7 +173,7 @@
         "id": "agentic-design-system",
         "name": "Agentic Design System",
         "repository": "github.com/huijoohwee/agentic-design-system",
-        "revision": "03e73d0edc2bb2cdd054fbe8113645a39357a89a",
+        "revision": "2ce014cca226ea88855aa01e455957dfb52aa1d6",
         "scopes": [
           "shared-ui"
         ],
@@ -302,7 +302,7 @@
         "name": "Shared UI profile",
         "owner": "github.com/huijoohwee/agentic-design-system",
         "repository": "github.com/huijoohwee/agentic-design-system",
-        "revision": "03e73d0edc2bb2cdd054fbe8113645a39357a89a",
+        "revision": "2ce014cca226ea88855aa01e455957dfb52aa1d6",
         "source": "./tokens/shared-ui-profile.json",
         "digest": "sha256:0ca28394cdbfa3da0df88a452b7104b84ced767f0fac12d79625940e8c9d4af9",
         "scope": [
@@ -322,7 +322,7 @@
         "consumerPins": [],
         "projection": {
           "path": "./vendor/shared-ui-profile.css",
-          "digest": "sha256:3b63dec67b3ce524b9ca0af9fe2c2beaf4fb2225a587e8437acfad53d0205954"
+          "digest": "sha256:6ef1828150bb934c54a56cf63bb03573af9ebbd9133022b86e476a45eeb7e352"
         }
       }
     ]

@@ -1,4 +1,4 @@
-/* Generated from agentic-design-system@03e73d0edc2bb2cdd054fbe8113645a39357a89a; profile sha256 0ca28394cdbfa3da0df88a452b7104b84ced767f0fac12d79625940e8c9d4af9. Do not edit. */
+/* Generated from agentic-design-system@2ce014cca226ea88855aa01e455957dfb52aa1d6; profile sha256 0ca28394cdbfa3da0df88a452b7104b84ced767f0fac12d79625940e8c9d4af9. Do not edit. */
 :where([data-agentic-typography]) {
   font: var(--agentic-font-size-body, 0.875rem)/var(--agentic-line-height-body, 1.25rem) var(--agentic-font-sans, -apple-system, BlinkMacSystemFont, Segoe UI, Noto Sans, Helvetica, Arial, sans-serif, Apple Color Emoji, Segoe UI Emoji);
 }
