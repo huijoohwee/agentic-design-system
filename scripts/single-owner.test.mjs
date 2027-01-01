@@ -176,7 +176,7 @@ const stylesheets = [...readdirSync(site).filter(name => name.endsWith('.css')),
 // The host may set these. Nothing here gives them a value, so each read needs a fallback.
 const HOST_INPUTS = new Set(['--agentic-table-frame-max-block-size', '--agentic-table-content-size', '--agentic-inspector-max-block-size',
   '--agentic-floating-panel-bottom-offset', '--kg-source-feature-color', '--agentic-section-offset', '--agentic-dashboard-top-inset', '--agentic-base-dashboard-column-width',
-  '--agentic-widget-card-padding'])
+  '--agentic-widget-card-padding', '--agentic-document-page-width'])
 // Color data and the dimmed backdrop are not theme roles.
 const LITERAL_COLORS = { 'rich-text.css': /^\.agentic-color-spectrum/u, 'dialog-shell.css': /::backdrop$/u }
 const compact = value => value.toLowerCase().replace(/\s+/gu, '').replace(/(^|[(,/])0(?=\.)/gu, '$1')
@@ -264,6 +264,7 @@ const MECHANISMS = [
   ['dragging an edge', /(?:col|row)-resize\b/u, ['collection-layout.css']],
   ['replacing the context menu', /addEventListener\(['"]contextmenu['"]/u, ['command-menu.js']],
   ['a tab list', /setAttribute\('role', 'tablist'\)|role="tablist"/u, ['floating-panel.js', 'react-panels/src/FloatingPanelTabs.tsx']],
+  ['the look of a tracked change', /\[data-agentic-change[=\]]/u, ['document-review.js', 'document-review.css']],
   ['a menu popup', /setAttribute\('role', 'menu'\)/u, ['command-menu.js', 'native-select.js']],
 ]
 function mechanismProblems(files) {

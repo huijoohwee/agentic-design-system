@@ -38,3 +38,5 @@ export const ViewerSurface=React.forwardRef<HTMLElement,ViewerSurfaceProps>(func
 
 export { CodeBlock, CodeBlockHeader, CodeBlockText, ColumnResizeHandle, TableToolbar, TableColumnHeader } from './document-blocks'
 export type { ColumnResizeHandleProps } from './document-blocks'
+export { describeChange, ReviewBar, showReviewChange } from './review-bar'
+export type { ReviewBarProps, ReviewChange } from './review-bar'
