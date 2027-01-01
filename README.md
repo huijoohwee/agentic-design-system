@@ -128,7 +128,7 @@ Use the tag for the level: `#` is `h1` and `######` is `h6`. Put `data-agentic-h
 | `presentation` | Slides | 48, 36, 30, 24, 20, 18px |
 | `interface` | Panels, cards and dialogs | 14px at every level |
 
-Every heading uses the shared sans font and semibold weight. Nothing changes until a region sets the value. These rules are not in a cascade layer, so they win over layered utility classes: remove size and weight utilities from headings in the region. Text that is not a heading has two styles, body (14/20px) and detail (12/16px). `agentic-panel-title` gives the interface title to a title outside such a region; `agentic-floating-panel-title` is an older name for it and will be removed.
+Every heading uses the shared sans font and semibold weight. Nothing changes until a region sets the value. These rules are not in a cascade layer, so they win over layered utility classes: remove size and weight utilities from headings in the region. Text that is not a heading has two styles, body (14/20px) and detail (12/16px). `agentic-panel-title` gives the interface title to a title outside such a region. A dashboard heading (`data-dashboard-primitive="heading"`) inside a region takes that region's size for its level; outside any region it keeps its display size.
 
 KTV sizing adapts to the shared row container; the shared profile owns tracks, the stacking breakpoint and the default field-panel width. Consumer projections remain immutable local artifacts.
 
