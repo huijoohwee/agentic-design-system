@@ -94,7 +94,7 @@ test('chrome headings, permalinks and chevrons share one token scale', () => {
   assert.match(css, /inline-size: var\(--agentic-heading-action-size\)/)
   assert.match(css, /\.agentic-action-heading > bdi \{[^}]*text-overflow: ellipsis/)
   for (let level = 1; level <= 6; level += 1) {
-    assert.match(css, new RegExp(`:where\\(h${level}\\), h${level}\\.agentic-action-heading \\{ font-size: var\\(--agentic-heading-${level}-size\\)`))
+    assert.match(css, new RegExp(`:where\\(h${level}\\), h${level}\\.agentic-action-heading, \\[data-agentic-heading-scale\\] h${level}\\[data-dashboard-primitive="heading"\\] \\{ font-size: var\\(--agentic-heading-${level}-size\\)`))
     assert.equal(css.split(`font-size: var(--agentic-heading-${level}-size)`).length, 2, `h${level} has one size rule`)
   }
   const scale = (name, level) => css.match(new RegExp(`\\n\\[data-agentic-heading-scale="${name}"\\] \\{([^}]+)\\}`))[1].match(new RegExp(`--agentic-heading-${level}-size: ([^;]+);`))[1]

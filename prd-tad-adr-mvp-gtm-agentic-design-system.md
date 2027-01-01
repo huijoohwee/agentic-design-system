@@ -1,19 +1,19 @@
 ---
 title: "Agentic Design System — Shared Ownership and Singleton Tokens"
 doc_type: "PRD-TAD-ADR-MVP-GTM"
-version: "0.9.39"
-revision: "0.9.39"
+version: "0.9.40"
+revision: "0.9.40"
 date: "2026-10-29"
-updated_date: "2027-01-01"
+updated_date: "2027-01-02"
 lang: "en-US"
 frontmatter_contract: "required"
 owner: "Design-system product function"
 continuity_id: "DESIGN-TOKEN-ADOPTION-001"
-prd_revision: "0.9.39"
-tad_revision: "0.9.39"
-adr_revision: "0.9.39"
-mvp_revision: "0.9.39"
-gtm_revision: "0.9.39"
+prd_revision: "0.9.40"
+tad_revision: "0.9.40"
+adr_revision: "0.9.40"
+mvp_revision: "0.9.40"
+gtm_revision: "0.9.40"
 local_rung: "dev-proven"
 delivered_rung: "undocumented"
 lane: "authoring"
@@ -580,7 +580,7 @@ Source adoption is not a release of those products.
 
 **ADR-06 — A region opts in.** Version updates can merge by themselves, so a default for plain headings would change apps without review. Consequence: each app sets the attribute when it adopts the scale. Rejected alternative: style every heading at once.
 
-**Kept:** the section, collection and dialog title classes also set layout and trimming, so they are not duplicates. `agentic-floating-panel-title` is an older name for `agentic-panel-title` and goes once Commerce stops using it.
+**Kept:** the section, collection and dialog title classes also set layout and trimming, so they are not duplicates. The older name `agentic-floating-panel-title` was removed in 0.9.40, after Commerce stopped using it.
 
 **MVP/VCC**
 
@@ -592,3 +592,11 @@ Source adoption is not a release of those products.
 **Adoption:** Graph first, then Commerce, Base and Sheets. Nothing changes in them until they set the attribute.
 
 Shared-skill disposition: no-change — the heading scale belongs to this system and changes no portable procedure.
+
+## Dashboard headings follow the region — 0.9.40
+
+**TAD:** `data-dashboard-primitive="heading"` kept its 30px display size inside a region, so an interface screen still had one large title and Commerce added a rule to override it. Each level's size rule now also matches a dashboard heading inside a region. Outside a region nothing changes.
+
+**MVP/VCC:** HEAD-03 — inside a region a dashboard heading takes the size for its level; `scripts/panel-section.test.mjs` checks each level.
+
+**Adoption:** Commerce removes its override from `commerce-shell.css` after its version pin reaches this release.
