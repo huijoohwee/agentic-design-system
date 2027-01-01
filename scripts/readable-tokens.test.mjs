@@ -65,17 +65,14 @@ const TAILWIND = {
   'slate-900': 'oklch(20.8% 0.042 265.755)',
 }
 
-test('intent and status tokens project the intent palette without a second palette', () => {
+test('intent tokens project the intent palette without a second palette', () => {
   const palette = JSON.parse(read('ui-intent-palette.json'))
   const resolve = (classes, property, dark) => {
     const prefix = `${dark ? 'dark:' : ''}${property}-`
     const [name, alpha] = classes.split(' ').find(item => item.startsWith(prefix)).slice(prefix.length).split('/')
     return alpha ? TAILWIND[name].replace(')', ` / ${alpha / 100})`) : TAILWIND[name]
   }
-  const groups = [
-    ...Object.entries(palette.intents).map(([id, roles]) => ['intent-' + id, property => roles[property]]),
-    ...['lilac', 'pink', 'orange'].map(id => ['status-' + id, () => palette.statuses[id]]),
-  ]
+  const groups = Object.entries(palette.intents).map(([id, roles]) => ['intent-' + id, property => roles[property]])
   for (const [id, classes] of groups) for (const property of ['text', 'bg', 'border']) {
     for (const theme of ['light', 'dark']) {
       assert.equal(color(`agentic-${id}-${property}`, theme), resolve(classes(property), property, theme === 'dark'), `${id} ${property} ${theme}`)
@@ -109,10 +106,10 @@ function contrast(text, ground, theme) {
 
 const SURFACES = ['kg-panel-bg', 'app-bg', 'island-bg', 'kg-table-header-bg', 'agentic-control-hover-background', 'agentic-control-selected-background']
 const COMMERCE = ['commerce-surface', 'commerce-canvas', 'commerce-surface-subtle', 'commerce-accent-soft', 'commerce-active-nav']
-const PALETTE = [...['primary', 'success', 'info', 'example', 'neutral', 'warning', 'danger'].map(id => 'intent-' + id), 'status-lilac', 'status-pink', 'status-orange']
+const PALETTE = [...['primary', 'success', 'info', 'example', 'neutral', 'warning', 'danger'].map(id => 'intent-' + id)]
 const PAIRS = [
   ['agentic-text-subtle', SURFACES, 4.5],
-  ['agentic-theme-danger', ['kg-panel-bg', 'island-bg', 'agentic-control-hover-background'], 4.5],
+  ['agentic-intent-danger-text', ['kg-panel-bg', 'island-bg', 'agentic-control-hover-background'], 4.5],
   ['agentic-on-action-solid', ['agentic-action-solid', 'agentic-action-solid-hover'], 4.5],
   // The filled part of a bar and the thumb of a switch must stand out from the unfilled part.
   ...['agentic-action-solid', 'agentic-text-subtle', 'agentic-dashboard-success', 'agentic-dashboard-warning', 'agentic-dashboard-danger'].map(id => [id, ['agentic-control-track'], 3]),

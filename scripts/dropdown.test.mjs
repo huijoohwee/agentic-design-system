@@ -77,7 +77,7 @@ test('the native dropdown keeps form values and uses the shared menu in both the
     const chosen = menu.getByRole('menuitemradio', { name: 'Local replay', checked: true })
     assert.equal(await trigger.getAttribute('data-agentic-select'), 'true')
     assert.equal(await page.locator('#venue').isVisible(), false)
-    for (const [colorScheme, color] of [['light', 'rgb(59, 130, 246)'], ['dark', 'rgb(96, 165, 250)']]) {
+    for (const [colorScheme, color] of [['light', 'oklch(0.623 0.214 259.815)'], ['dark', 'oklch(0.707 0.165 254.624)']]) {
       await page.emulateMedia({ colorScheme })
       await trigger.press('Enter')
       assert.deepEqual(await chosen.evaluate(node => {
