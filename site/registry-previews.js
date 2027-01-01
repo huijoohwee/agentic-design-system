@@ -17,6 +17,9 @@ import { createTabList } from "./floating-panel.js";
 import { createMapMarker, createMapPanel, createMapRouteList } from "./map-panel.js";
 import { attachMarkdownEditor } from "./markdown.js";
 import { enhanceSelect } from "./native-select.js";
+import { bindContextMenu, bindMenuButton } from "./command-menu.js";
+import { mountCommandRibbon } from "./command-ribbon.js";
+import { openDialog, openFormDialog } from "./dialog.js";
 import { createPanelSectionSummary, createPanelSectionsAction, setPanelSectionExpanded } from "./panel-section.js";
 import { mountSkillsCommandsReference } from "./skills-commands.js";
 import { mountSourceExplorer } from "./source-explorer.js";
@@ -24,6 +27,8 @@ import { createDesignIcon, createWebAppActionButton, updatePanelControlGroup, we
 import { mountTransitControl } from "./transit-control.mjs";
 import { createUsageNotes } from "./usage-notes.js";
 import { attachViewerSurface } from "./viewer-surface.js";
+import { createFillHandle, createFilterButton } from "./worksheet.js";
+import { createZoomControl } from "./zoom-control.js";
 import { createNativeWidgetCard, WIDGET_CARD_CLASSES, WIDGET_CARD_LAYOUTS } from "./widget-card.js";
 
 /** Create an element, set its properties, then append its children. */
@@ -84,13 +89,58 @@ function panelSections() {
 }
 
 function dialog() {
-  const action = options => createActionButton({ ...options, onAction: () => surface.close() });
-  const surface = el("dialog", { className: "agentic-dialog-shell" },
-    el("header", { className: "agentic-dialog-shell__header" }, el("h2", { id: "dialog-preview-title", className: "agentic-dialog-shell__title" }, "Clear this draft?")),
-    el("div", { className: "agentic-dialog-shell__content" }, el("p", {}, "This preview changes nothing.")),
-    el("footer", { className: "agentic-dialog-shell__footer" }, action({ icon: "X", label: "Cancel" }), action({ icon: "Eraser", label: "Clear draft", tone: "destructive" })));
-  surface.setAttribute("aria-labelledby", "dialog-preview-title");
-  return [createActionButton({ label: "Open dialog", onAction: () => surface.showModal() }), surface];
+  const answer = el("output", { ariaLive: "polite" }, "");
+  return [
+    createActionButton({ label: "Open dialog", onAction: () => openDialog({ title: "Clear this draft?", content: el("p", {}, "This preview changes nothing."),
+      actions: [{ icon: "X", label: "Cancel" }, { icon: "Eraser", label: "Clear draft", tone: "destructive" }] }) }),
+    createActionButton({ label: "Open form dialog", onAction: () => openFormDialog({ title: "Name this range", submitLabel: "Save name",
+      fields: [{ key: "name", label: "Name", required: true, hint: "Start with a letter." }, { key: "scope", label: "Scope", kind: "select", options: ["Workbook", "Worksheet"] }],
+      onSubmit({ name, scope }) {
+        if (!/^[a-z]/iu.test(name)) throw new Error("Start the name with a letter.");
+        answer.textContent = `${name}, for the ${scope.toLowerCase()}.`;
+      } }) }), answer];
+}
+
+function commandMenu() {
+  const chosen = el("output", { ariaLive: "polite" }, "Nothing chosen yet."), area = el("p", { tabIndex: 0 }, "Right-click here for the same menu."), trigger = createActionButton({ label: "Open menu" });
+  const menu = { label: "Row commands", onSelect: id => { chosen.textContent = `Chosen: ${id}.`; }, items: [
+    { id: "copy", label: "Copy", icon: "Copy", shortcut: "Ctrl+C" }, { id: "paste", label: "Paste", icon: "ClipboardPaste", shortcut: "Ctrl+V", disabled: true }, { separator: true },
+    { label: "Insert", items: [{ id: "above", label: "Row above" }, { id: "below", label: "Row below" }] }, { id: "headings", label: "Show headings", checked: true }] };
+  bindMenuButton(trigger, menu);
+  bindContextMenu(area, () => menu);
+  return [trigger, area, chosen];
+}
+
+function commandRibbon(host) {
+  const root = el("div", { id: "command-ribbon-preview" }), log = el("output", { ariaLive: "polite" }, "Press a command."), state = { bold: false };
+  host.append(root, log);
+  const ribbon = mountCommandRibbon(root, { label: "Example ribbon", tabs: [
+    { key: "home", label: "Home", groups: [
+      { label: "Clipboard", columns: [{ id: "paste", label: "Paste", icon: "ClipboardPaste", size: "large", kind: "split", items: [{ id: "paste-values", label: "Paste values" }] },
+        [{ id: "cut", label: "Cut", icon: "Scissors", size: "icon" }, { id: "copy", label: "Copy", icon: "Copy", size: "icon" }]] },
+      { label: "Font", columns: [[[{ id: "size", label: "Font size", kind: "select", width: "narrow", options: [{ value: "11", label: "11" }, { value: "14", label: "14" }] }],
+        [{ id: "bold", label: "Bold", icon: "Bold", size: "icon", kind: "toggle", shortcut: "Ctrl+B" }, { id: "fill", label: "Fill color", icon: "PaintBucket", size: "icon", kind: "color", clearLabel: "No fill" }]]] }] },
+    { key: "view", label: "View", groups: [{ label: "Show", columns: [[{ id: "gridlines", label: "Gridlines", kind: "check" }, { id: "headings", label: "Headings", kind: "check" }]] }] }],
+    onCommand(id, value) {
+      if (id === "bold") state.bold = value;
+      log.textContent = `${id}${value === undefined ? "" : `: ${value}`}`;
+      ribbon.update({ bold: { pressed: state.bold }, ...(id === "fill" && value ? { fill: { color: value } } : {}) });
+    } });
+  ribbon.update({ fill: { color: "#f59e0b" }, gridlines: { checked: true }, headings: { checked: true } });
+}
+
+const zoomControl = () => createZoomControl({ label: "Preview zoom", onChange() {} }).element;
+
+function worksheetMarks() {
+  const cells = [["Item", "Amount"], ["Rent", "1,200"], ["Power", "90"]].map((row, r) => el("tr", {}, el("th", { scope: "row" }, String(r + 1)),
+    ...row.map(text => el("td", { className: "agentic-grid-cell", role: "gridcell" }, text))));
+  const grid = el("table", { role: "grid", ariaLabel: "Example worksheet" }, el("tbody", {}, ...cells)), last = grid.rows[2].cells[2], out = el("output", { ariaLive: "polite" }, "Drag the square in the last cell.");
+  grid.dataset.agenticTableFit = "container";
+  grid.rows[2].cells[0].dataset.agenticHeadingSelected = "";
+  last.setAttribute("aria-selected", "true"); last.tabIndex = 0;
+  grid.rows[0].cells[2].append(createFilterButton(document, { label: "Filter Amount" }));
+  last.append(createFillHandle(document, { label: "Drag to fill", onMove() { out.textContent = "Filling…"; }, onCommit() { out.textContent = "Filled."; }, onCancel() { out.textContent = "Nothing filled."; } }));
+  return [el("div", { className: "agentic-table-frame" }, grid), out];
 }
 
 function dropdown(host) {
@@ -453,7 +503,7 @@ export const PREVIEWS = Object.freeze({
     { id: "two", accent: "secondary", eyebrow: "Secondary", title: "Consumers", description: "Read-only projections." },
     { id: "three", accent: "success", eyebrow: "Success", title: "Checks", description: "One owner for each key." }] }),
   "Primitives": dashboardPrimitives, "Evidence": dashboardEvidence, "Range": range,
-  "Tree": tree, "Collection": collection, "Media grid": mediaGrid, "Widget card": widgetCard, "Data table": dataTable, "Web app actions": webAppToolbar, "Viewer": viewer,
+  "Tree": tree, "Collection": collection, "Media grid": mediaGrid, "Widget card": widgetCard, "Data table": dataTable, "Worksheet marks": worksheetMarks, "Command menu": commandMenu, "Command ribbon": commandRibbon, "Zoom control": zoomControl, "Web app actions": webAppToolbar, "Viewer": viewer,
   "Code block": codeBlock, "Map panel": mapPanel, "Skills and commands": skills,
   "Status tag": statusTags, "Selection marks": selectionMarks, "Inline chip": inlineChip,
 });

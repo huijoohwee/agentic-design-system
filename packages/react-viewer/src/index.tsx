@@ -36,4 +36,5 @@ export const ViewerSurface=React.forwardRef<HTMLElement,ViewerSurfaceProps>(func
     suppressContentEditableWarning className={`agentic-viewer-surface ${className}`}>{renderedChildren.current}</Tag>
 })
 
-export { CodeBlock, CodeBlockHeader, CodeBlockText, TableToolbar, TableColumnHeader } from './document-blocks'
+export { CodeBlock, CodeBlockHeader, CodeBlockText, ColumnResizeHandle, TableToolbar, TableColumnHeader } from './document-blocks'
+export type { ColumnResizeHandleProps } from './document-blocks'

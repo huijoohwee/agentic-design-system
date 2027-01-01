@@ -213,6 +213,14 @@ Canvas widgets, probe questions and media panels share one card. Native pages im
 
 Put `agentic-widget-card`, `agentic-widget-card-body` and `agentic-widget-card-slot` on elements the product owns, because those carry its refs, position and events. The root sets no position, size or overflow, so a canvas can move and scale it. Add `data-surface="group"` to a card that holds other cards, and the canvas shows through it. `WidgetCardHeader`, `WidgetCardChoices` and `WidgetCardPreview` draw the rest. Set `--agentic-widget-card-padding` only on a card that the product scales. A host test can pass its CSS to `widgetCardStyleConflicts` and expect an empty list.
 
+### Commands, menus and dialogs
+
+An editor with many commands uses one ribbon. Call `mountCommandRibbon(host, { label, tabs, onCommand })` from `agentic-design-system/command-ribbon` and load `/command-ribbon.css`, `/toolbar.css`, `/floating-panel.css` and `/rich-text.css`. The ribbon reports a command and shows only the state that the host passes to `update`. It reuses the shared tab list, menu and palette. On a phone each group becomes one scrolling row.
+
+`agentic-design-system/command-menu` opens commands under a button with `bindMenuButton`, or at the pointer with `bindContextMenu`. `agentic-design-system/dialog` opens a native dialog with `openDialog`, and asks for values with `openFormDialog`. A page that already contains its dialog passes it to `bindDialog`, which owns the frame, closing and the returning focus. React tables use `ColumnResizeHandle` from `/react/viewer`. `openColorPopover` in `agentic-design-system/color` puts the palette beside a button. `agentic-design-system/zoom-control` draws zoom buttons and a slider. `agentic-design-system/worksheet` adds the fill handle and filter buttons to a shared data table.
+
+Each of these mechanisms has one implementation. `scripts/single-owner.test.mjs` names the owner of each one and fails when another file repeats it. Extend the owner when something is missing.
+
 ### Usage notes
 
 Use the shared trigger for short guidance. Supply a descriptive name and either plain text or a list of text and inline code. The component controls the icon, panel, focus and dismissal. Removing the trigger closes the panel.

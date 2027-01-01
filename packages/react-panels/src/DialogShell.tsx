@@ -1,4 +1,5 @@
 import React from 'react'
+import { DIALOG } from '../../../site/dialog-shell.js'
 import { PanelControlButton } from './PanelControlButton'
 import '../../../site/vendor/shared-ui-profile.css'
 import '../../../site/floating-panel.css'
@@ -31,14 +32,14 @@ export function DialogShell({ open, title, onClose, children, footer }: DialogSh
     } else if (!open && element.open) element.close()
     return () => { if (element.open) element.close() }
   }, [open])
-  return <dialog ref={dialog} className="agentic-dialog-shell" aria-labelledby={titleId}
+  return <dialog ref={dialog} className={DIALOG.shell} aria-labelledby={titleId}
     onCancel={event => { event.preventDefault(); onClose() }}
     onPointerDown={event => event.stopPropagation()}>
-    <header className="agentic-dialog-shell__header">
-      <h2 id={titleId} className="agentic-dialog-shell__title">{title}</h2>
+    <header className={DIALOG.header}>
+      <h2 id={titleId} className={DIALOG.title}>{title}</h2>
       <PanelControlButton control="close" onAction={onClose} />
     </header>
-    <section className="agentic-dialog-shell__content">{children}</section>
-    {footer != null && <footer className="agentic-dialog-shell__footer">{footer}</footer>}
+    <section className={DIALOG.content}>{children}</section>
+    {footer != null && <footer className={DIALOG.footer}>{footer}</footer>}
   </dialog>
 }

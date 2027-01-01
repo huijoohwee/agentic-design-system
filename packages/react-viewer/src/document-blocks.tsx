@@ -1,3 +1,4 @@
+import { createColumnResizeHandle } from '../../../site/collection-layout.js'
 import React from 'react'
 import { SemanticSelect } from '../../react-dropdown/src/index'
 import '../../../site/vendor/shared-ui-profile.css'
@@ -44,4 +45,28 @@ export function TableToolbar({ children, label }: { children: React.ReactNode; l
 
 export function TableColumnHeader({ children, ...props }: Omit<React.ThHTMLAttributes<HTMLTableCellElement>, 'className'>) {
   return <th scope="col" {...props} className="agentic-table-column-header">{children}</th>
+}
+
+export type ColumnResizeHandleProps = {
+  label: string; width: number; min?: number; max?: number; tabIndex?: number
+  /** Reads the real width when a resize starts, for a column that sizes itself. */
+  measure?: () => number
+  onPreview: (width: number) => void; onCommit: (width: number) => void; onReset?: () => void
+}
+/** The shared column edge inside a React heading. The heading has to be positioned. */
+export function ColumnResizeHandle({ label, width, min, max, tabIndex, ...callbacks }: ColumnResizeHandleProps) {
+  const host = React.useRef<HTMLSpanElement>(null), latest = React.useRef(callbacks), first = React.useRef(width)
+  const handle = React.useRef<ReturnType<typeof createColumnResizeHandle> | null>(null)
+  latest.current = callbacks
+  React.useEffect(() => {
+    if (!host.current) return
+    const made = createColumnResizeHandle(host.current.ownerDocument, { label, width: first.current, min, max, tabIndex,
+      onPreview: next => latest.current.onPreview(next), onCommit: next => latest.current.onCommit(next), onReset: () => latest.current.onReset?.() })
+    handle.current = made
+    host.current.append(made.element)
+    return () => { handle.current = null; made.destroy() }
+  }, [label, min, max, tabIndex])
+  React.useEffect(() => { first.current = width; handle.current?.setWidth(width) }, [width])
+  const measure = () => { const now = latest.current.measure?.(); if (now) handle.current?.setWidth(now) }
+  return <span ref={host} style={{ display: 'contents' }} onPointerDownCapture={measure} onFocusCapture={measure} />
 }
