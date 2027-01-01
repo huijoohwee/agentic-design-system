@@ -255,6 +255,30 @@ test('each component has one guide and one usage, and only here', () => {
   for (const file of ['registry-previews.js', 'registry-query.js']) assert.doesNotMatch(read(file), /\b(?:guide|provide|prefer|avoid|terms|usage):/u, file)
 })
 
+/** Each mechanism has one implementation. A second one is a variant, even when it looks the same today. */
+const MECHANISMS = [
+  ['drawing an icon', /createElementNS\([^)]*['"]svg['"]\)/u, ['toolbar-icons.js']],
+  ['opening a modal dialog', /\.showModal\(/u, ['dialog-shell.js', 'react-panels/src/DialogShell.tsx']],
+  ['dialog markup', /agentic-dialog-shell__/u, ['dialog-shell.js', 'dialog-shell.css']],
+  ['a color palette surface', /className\s*=\s*\{?['"`]agentic-color-palette/u, ['color.js', 'react-rich-text/src/index.tsx']],
+  ['dragging an edge', /(?:col|row)-resize\b/u, ['collection-layout.css']],
+  ['replacing the context menu', /addEventListener\(['"]contextmenu['"]/u, ['command-menu.js']],
+  ['a tab list', /setAttribute\('role', 'tablist'\)|role="tablist"/u, ['floating-panel.js', 'react-panels/src/FloatingPanelTabs.tsx']],
+  ['a menu popup', /setAttribute\('role', 'menu'\)/u, ['command-menu.js', 'native-select.js']],
+]
+function mechanismProblems(files) {
+  return MECHANISMS.flatMap(([name, pattern, owners]) => files.filter(([path, text]) => pattern.test(text) && !owners.includes(path)).map(([path]) => `${path} repeats ${name}`))
+}
+
+test('each shared mechanism has one implementation, and a second one fails', () => {
+  const packages = new URL('../packages/', import.meta.url)
+  const files = [...readdirSync(site).filter(name => /\.(?:m?js|css)$/u.test(name) && !/^(?:app|registry-previews|component-catalog)\.js$/u.test(name)).map(name => [name, read(name)]),
+    ...readdirSync(packages, { recursive: true }).filter(path => /\.tsx?$/u.test(path) && !/node_modules/u.test(path)).map(path => [path, readFileSync(new URL(path, packages), 'utf8')])]
+  assert.deepEqual(mechanismProblems(files), [])
+  for (const [name, pattern, owners] of MECHANISMS) assert.ok(files.some(([path, text]) => owners.includes(path) && pattern.test(text)), `nothing owns ${name}`)
+  assert.deepEqual(mechanismProblems([['copy.js', "host.addEventListener('contextmenu', open); dialog.showModal()"]]), ['copy.js repeats opening a modal dialog', 'copy.js repeats replacing the context menu'])
+})
+
 test('a common name leads to one component, so nobody has to build a second', () => {
   const names = COMPONENT_RECORDS.flatMap(({ name, terms }) => [name.toLowerCase(), ...terms])
   for (const { name, terms } of COMPONENT_RECORDS) assert.ok(terms.length > 0, `${name} has no common name`)

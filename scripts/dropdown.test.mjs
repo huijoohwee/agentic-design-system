@@ -7,7 +7,7 @@ test('shared menu sections expand and collapse with nested keyboard focus', asyn
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {})
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 800 } })
-    const assets = new Set(['/dropdown-menu.js', '/icons.json', '/vendor/shared-ui-profile.css'])
+    const assets = new Set(['/dropdown-menu.js', '/toolbar-icons.js', '/icons.json', '/vendor/shared-ui-profile.css'])
     await page.route('http://localhost/**', async route => {
       const path = new URL(route.request().url()).pathname
       if (path === '/') return route.fulfill({ contentType: 'text/html', body: `<!doctype html>
@@ -56,7 +56,7 @@ test('the native dropdown keeps form values and uses the shared menu in both the
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {})
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 800 } })
-    const assets = new Set(['/native-select.js', '/dropdown-menu.js', '/icons.json', '/vendor/shared-ui-profile.css'])
+    const assets = new Set(['/native-select.js', '/dropdown-menu.js', '/toolbar-icons.js', '/icons.json', '/vendor/shared-ui-profile.css'])
     await page.route('http://localhost/**', async route => {
       const pathname = new URL(route.request().url()).pathname
       if (pathname === '/') return route.fulfill({ contentType: 'text/html', body: `<!doctype html>

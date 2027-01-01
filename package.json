@@ -36,7 +36,33 @@
       "types": "./packages/react-feedback/src/index.tsx",
       "import": "./packages/react-feedback/src/index.tsx"
     },
+    "./dialog": {
+      "types": "./site/dialog.d.ts",
+      "import": "./site/dialog.js"
+    },
+    "./dialog-shell": {
+      "types": "./site/dialog-shell.d.ts",
+      "import": "./site/dialog-shell.js"
+    },
     "./dialog-shell.css": "./site/dialog-shell.css",
+    "./command-menu": {
+      "types": "./site/command-menu.d.ts",
+      "import": "./site/command-menu.js"
+    },
+    "./command-ribbon": {
+      "types": "./site/command-ribbon.d.ts",
+      "import": "./site/command-ribbon.js"
+    },
+    "./command-ribbon.css": "./site/command-ribbon.css",
+    "./zoom-control": {
+      "types": "./site/zoom-control.d.ts",
+      "import": "./site/zoom-control.js"
+    },
+    "./worksheet": {
+      "types": "./site/worksheet.d.ts",
+      "import": "./site/worksheet.js"
+    },
+    "./worksheet.css": "./site/worksheet.css",
     "./inline-chip.css": "./site/inline-chip.css",
     "./toolbar.css": "./site/toolbar.css",
     "./panels.css": "./site/panels.css",

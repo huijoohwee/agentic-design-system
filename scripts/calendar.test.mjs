@@ -8,7 +8,7 @@ test('The ISO date navigator shares the color palette frame in light and dark', 
   const browser = await chromium.launch(executablePath ? { executablePath } : {});
   try {
     const page = await browser.newPage({ viewport: { width: 320, height: 640 }, colorScheme: 'light' });
-    const assets = new Set(['/calendar.mjs', '/calendar.css', '/popover-surface.css', '/color.js', '/rich-text.css', '/toolbar-icons.js', '/icons.json', '/vendor/shared-ui-profile.css']);
+    const assets = new Set(['/calendar.mjs', '/calendar.css', '/popover-surface.css', '/color.js', '/hover-text.js', '/dropdown-menu.js', '/rich-text.css', '/toolbar-icons.js', '/icons.json', '/vendor/shared-ui-profile.css']);
     await page.route('http://localhost/**', route => {
       const { pathname } = new URL(route.request().url());
       if (!assets.has(pathname)) {

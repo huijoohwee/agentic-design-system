@@ -48,6 +48,17 @@ export function createColumnResizeHandle(doc: Document, options: {
   onCommit: (width: number) => void;
   onReset?: () => void;
 }): { element: HTMLButtonElement; setWidth(width: number): number; destroy(): void };
+export function createRowResizeHandle(doc: Document, options: {
+  label: string;
+  height: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  tabIndex?: number;
+  onPreview: (height: number) => void;
+  onCommit: (height: number) => void;
+  onReset?: () => void;
+}): { element: HTMLButtonElement; setHeight(height: number): number; destroy(): void };
 
 export function createComparisonTray(doc: Document, options?: {
   label?: string;
