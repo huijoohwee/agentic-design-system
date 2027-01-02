@@ -119,8 +119,8 @@ test('each token and section appears once in the catalog', () => {
   assert.equal(place('--kg-text-primary'), 'colors')
   assert.equal(place('--kg-text-base'), 'typography')
   assert.equal(place('--kg-control-height'), 'sizing')
-  assert.equal(place('--kg-motion-fast'), 'motion')
-  assert.equal(place('--island-shadow'), 'shadows')
+  assert.equal(place('--kg-motion-duration-fast'), 'motion')
+  assert.equal(place('--kg-shadow-raised'), 'shadows')
   assert.equal(reader.resolve(reader.get('--kg-canvas-bg'), 'black'), '#000000')
   const bound = buildTokenCatalog(profiles, new Map([['--agentic-theme-panel-bg', 'var(--kg-panel-bg)']])).reader
   assert.equal(bound.describe(bound.get('--agentic-panel-background'), 'dark'), 'kg-panel-bg')
@@ -237,7 +237,7 @@ test('no stylesheet restates, replaces or bypasses a registered value', () => {
 
 test('Base data views and shared surfaces cannot drift apart', () => {
   const pairs = { border: 'kg-border', 'text-primary': 'kg-text-primary', 'text-secondary': 'kg-text-secondary', 'text-tertiary': 'kg-text-tertiary',
-    surface: 'kg-panel-bg', 'table-header-bg': 'kg-table-header-bg', selected: 'kg-table-row-selected-bg', accent: 'kg-accent', 'row-hover': 'agentic-control-hover-background' }
+    surface: 'kg-panel-bg', 'table-header-bg': 'kg-media-panel-header-bg', selected: 'kg-accent-soft-bg', accent: 'kg-accent', 'row-hover': 'agentic-control-hover-background' }
   for (const [base, shared] of Object.entries(pairs)) for (const theme of ['light', 'dark', 'black']) {
     const value = name => compact(catalog.resolve(catalog.get('--' + name), theme))
     assert.equal(value('agentic-base-' + base), value(shared), `${base} in ${theme}`)

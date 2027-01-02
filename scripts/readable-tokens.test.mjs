@@ -104,18 +104,18 @@ function contrast(text, ground, theme) {
   return (high + .05) / (low + .05)
 }
 
-const SURFACES = ['kg-panel-bg', 'app-bg', 'island-bg', 'kg-table-header-bg', 'agentic-control-hover-background', 'agentic-control-selected-background']
+const SURFACES = ['kg-panel-bg', 'kg-app-bg', 'kg-surface-bg', 'kg-media-panel-header-bg', 'agentic-control-hover-background', 'agentic-control-selected-background']
 const COMMERCE = ['commerce-surface', 'commerce-canvas', 'commerce-surface-subtle', 'commerce-accent-soft', 'commerce-active-nav']
 const PALETTE = [...['primary', 'success', 'info', 'example', 'neutral', 'warning', 'danger'].map(id => 'intent-' + id)]
 const PAIRS = [
   ['agentic-text-subtle', SURFACES, 4.5],
-  ['agentic-intent-danger-text', ['kg-panel-bg', 'island-bg', 'agentic-control-hover-background'], 4.5],
+  ['agentic-intent-danger-text', ['kg-panel-bg', 'kg-surface-bg', 'agentic-control-hover-background'], 4.5],
   ['agentic-on-action-solid', ['agentic-action-solid', 'agentic-action-solid-hover'], 4.5],
   // The filled part of a bar and the thumb of a switch must stand out from the unfilled part.
   ...['agentic-action-solid', 'agentic-text-subtle', 'agentic-dashboard-success', 'agentic-dashboard-warning', 'agentic-dashboard-danger'].map(id => [id, ['agentic-control-track'], 3]),
   ['agentic-control-focus', SURFACES, 3],
   ['agentic-theme-control-border', SURFACES, 3],
-  ['kg-canvas-edge-stroke-strong', ['app-bg'], 3],
+  ['kg-canvas-edge-stroke-strong', ['kg-app-bg'], 3],
   ...PALETTE.map(id => [`agentic-${id}-text`, [`agentic-${id}-bg`, 'kg-panel-bg'], 4.5]),
 ]
 

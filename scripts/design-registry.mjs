@@ -182,8 +182,8 @@ function assertMachineInvocation(catalog, profiles) {
   if (bySection.results.length !== 1 || bySection.results[0].id !== "section:/tokens") fail("/section search is ambiguous");
   try { searchRegistry(catalog, profiles, "//remote"); fail("external section syntax was not rejected"); }
   catch (error) { if (!(error instanceof TypeError) || error.message.includes("external section syntax")) throw error; }
-  const directRecord = getRegistryRecord(catalog, profiles, "token:graph:app-bg", "token");
-  if (directRecord.canonicalKey !== "graph:app-bg") fail("exact Graph token lookup drift");
+  const directRecord = getRegistryRecord(catalog, profiles, "token:graph:kg-app-bg", "token");
+  if (directRecord.canonicalKey !== "graph:kg-app-bg") fail("exact Graph token lookup drift");
   for (const definition of REGISTRY_TOOL_DEFINITIONS) {
     if (definition.annotations?.readOnlyHint !== true) fail(`tool ${definition.name} must be read-only`);
   }
