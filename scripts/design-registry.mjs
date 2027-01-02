@@ -182,8 +182,8 @@ function assertMachineInvocation(catalog, profiles) {
   if (bySection.results.length !== 1 || bySection.results[0].id !== "section:/tokens") fail("/section search is ambiguous");
   try { searchRegistry(catalog, profiles, "//remote"); fail("external section syntax was not rejected"); }
   catch (error) { if (!(error instanceof TypeError) || error.message.includes("external section syntax")) throw error; }
-  const directRecord = getRegistryRecord(catalog, profiles, "token:graph:kg-app-bg", "token");
-  if (directRecord.canonicalKey !== "graph:kg-app-bg") fail("exact Graph token lookup drift");
+  const directRecord = getRegistryRecord(catalog, profiles, "token:graph:app-bg", "token");
+  if (directRecord.canonicalKey !== "graph:app-bg") fail("exact Graph token lookup drift");
   for (const definition of REGISTRY_TOOL_DEFINITIONS) {
     if (definition.annotations?.readOnlyHint !== true) fail(`tool ${definition.name} must be read-only`);
   }
@@ -325,7 +325,7 @@ function assertRegistry(registry) {
     path: "public/local-first/commerce-theme.css", digest: "sha256:c512ee76dc6160ff41e8bac9706b8e8d0b9e56f42b6c4b128594605e19c93474",
   })) fail("Commerce rights or consumer pin evidence");
   if (base.id !== "base" || base.owner !== registry.owner || base.repository !== registry.owner
-    || base.revision !== "5319c839789787b74ad3e02196688ba12b251c99" || base.source !== "./tokens/base-profile.json"
+    || base.revision !== "0957a983dcbe91b061ee11efda9276abe7b9e568" || base.source !== "./tokens/base-profile.json"
     || base.status !== "candidate" || base.rights !== "cleared" || base.scope.join(",") !== "shared-data-view"
     || base.permissionEvidence !== "User instruction on 2026-10-29 to centralize the named product repositories; Base MIT license is pinned to the source revision. User instruction on 2026-11-21 converges Base local literal colors into the central base-profile v2 with light, dark and black values aligned to the Graph theme palette, rendered with light-dark() and a black variant override."
     || base.licenseEvidence.length !== 2 || base.consumerPins.length !== 0
