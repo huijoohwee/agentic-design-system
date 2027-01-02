@@ -24,7 +24,6 @@ const EXPECTED_KEYS = Object.freeze([
   "data-view.border",
   "data-view.row-hover",
   "data-view.table-header-bg",
-  "data-view.table-sticky-header-bg",
   "data-view.text-primary",
   "data-view.text-secondary",
   "data-view.text-tertiary",
@@ -63,7 +62,7 @@ function parseProfile(source) {
   const profile = JSON.parse(source);
   exactKeys(profile, ["schema", "id", "version", "status", "scope", "source", "license", "tokens"], "root");
   if (profile.schema !== "agentic-design-system/base-profile/v2" || profile.id !== "base"
-    || profile.version !== "0.2.0" || profile.status !== "candidate") fail("identity");
+    || profile.version !== "0.3.0" || profile.status !== "candidate") fail("identity");
   exactKeys(profile.scope, ["repository", "surfaces"], "scope");
   if (profile.scope.repository !== "github.com/huijoohwee/agentic-base"
     || JSON.stringify(profile.scope.surfaces) !== JSON.stringify(["shared-data-view"])) fail("scope");
